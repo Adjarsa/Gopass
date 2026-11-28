@@ -177,7 +177,8 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:6px}
 .slot .tm{font-weight:800}
 .slot.off{background:#EEF0F2;color:var(--muted)}
 .slot.off b{text-decoration:line-through}
-.tablebox{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.tablebox span[dir=ltr]{white-space:nowrap}
+.tablebox{position:relative;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:start;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
 th{font-size:13px;color:var(--muted)}
@@ -350,6 +351,9 @@ eShortPw: ["Le mot de passe doit faire au moins 8 caractères.", "The password m
 eFull: ["Ce cours est complet.", "This class is full.", "هذه الحصة مكتملة."],
 eAlready: ["Vous avez déjà réservé ce cours.", "You already booked this class.", "لقد حجزت هذه الحصة من قبل."],
 eGone: ["Cet élément n'est plus disponible.", "This item is no longer available.", "هذا العنصر لم يعد متاحًا."],
+ePaidAlready: ["Ce reversement est déjà marqué comme réglé.", "This payout is already marked as paid.", "هذا التحويل مسجّل كمدفوع مسبقًا."],
+eNothingDue: ["Aucun montant à reverser pour ce mois.", "Nothing to pay out for this month.", "لا يوجد مبلغ للتحويل لهذا الشهر."],
+stPaid: ["Reversement réglé le", "Payout settled on", "تم تسديد التحويل بتاريخ"],
 eNet: ["Connexion impossible. Vérifiez votre réseau et réessayez.", "Connection failed. Check your network and try again.", "تعذّر الاتصال. تحقق من الشبكة وحاول مجددًا."],
 auth: ["Connectez-vous pour continuer.", "Log in to continue.", "سجّل الدخول للمتابعة."],
 forbidden: ["Cette action est réservée aux membres.", "This action is for members only.", "هذا الإجراء خاص بالأعضاء."],
@@ -653,11 +657,13 @@ PAGES["espace-studio"] = function () {
     field("c-cap", t("cap"), 'name="capacity" type="number" min="1" max="60" value="12"') + field("c-spots", t("cSpots"), 'name="spots" type="number" min="1" max="60" value="4"') +
     field("c-ref", t("cRef"), 'name="reference_price" type="number" min="100" max="50000" step="50" value="800"') +
     '<p class="small" style="flex:1 1 100%">' + t("refHint") + '</p><button class="btn dark" type="submit">' + t("add") + "</button></form>" + note("addclass") +
-    "<h2>" + t("statement") + "</h2>" + (lines ? '<div class="tablebox"><table><thead><tr><th>' + t("cDate") + "</th><th>" + t("cTitle") + "</th><th></th><th>" + t("stTotal") + "</th></tr></thead><tbody>" + lines + '</tbody><tfoot><tr><td colspan="3">' + t("stTotal") + '</td><td class="num">' + money(D.statement.total) + "</td></tr></tfoot></table></div>" : '<p class="notice">' + t("noLines") + "</p>") +
+    "<h2>" + t("statement") + "</h2>" + (lines ? '<div class="tablebox"><table><thead><tr><th>' + t("cDate") + "</th><th>" + t("cTitle") + "</th><th></th><th>" + t("stTotal") + "</th></tr></thead><tbody>" + lines + '</tbody><tfoot><tr><td colspan="3">' + t("stTotal") + '</td><td class="num">' + money(D.statement.total) + "</td></tr></tfoot></table></div>" + (D.statement.paid_at ? '<p class="ok">' + t("stPaid") + " " + esc(fmtDate(new Date(D.statement.paid_at))) + "</p>" : "") : '<p class="notice">' + t("noLines") + "</p>") +
     '<div class="row"><a class="btn small" href="#compte">' + t("pwTitle") + '</a><button class="btn small" data-act="logout">' + t("logout") + "</button></div></div>";
 };
 
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
+var LOGNAME = { "studio.create": "Studio créé", "studio.update": "Studio modifié", "studio.edit": "Studio suspendu ou réactivé", "application.approve": "Demande validée", "plan.create": "Formule créée", "plan.edit": "Formule modifiée",
+  "series.credits": "Prix en crédits modifié", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé" };
 PAGES.admin = function () {
   if (!D.me || D.me.role !== "admin" || !D.adm) {
     return '<div class="wrap page"><h1>Administration</h1><p class="lead">Accès réservé à l\'équipe Gopass.</p><p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></p></div>";
@@ -665,7 +671,7 @@ PAGES.admin = function () {
   var a = D.adm;
   function table(head, rows) { return rows.length ? '<div class="tablebox"><table><thead><tr>' + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>" : '<p class="notice">Rien à afficher.</p>'; }
   var planOpts = a.plans.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name[0]) + " · " + p.credits + " crédits · " + p.price + " DA</option>"; }).join("");
-  var studios = a.studios.map(function (s) { return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.city) + "</td><td>" + Math.round(s.payout_rate * 100) + ' %</td><td><button class="btn small" data-act="adm-studio" data-id="' + s.id + '" data-on="' + (s.active ? "0" : "1") + '">' + (s.active ? "Suspendre" : "Réactiver") + "</button></td></tr>"; });
+  var studios = a.studios.map(function (s) { return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.city) + "</td><td>" + Math.round(s.payout_rate * 100) + ' %</td><td><div class="row"><button class="btn small" data-act="adm-studio-edit" data-id="' + s.id + '">Modifier</button><button class="btn small" data-act="adm-studio" data-id="' + s.id + '" data-on="' + (s.active ? "0" : "1") + '">' + (s.active ? "Suspendre" : "Réactiver") + "</button></div></td></tr>"; });
   var plans = a.plans.map(function (p) {
     return '<form class="cols" data-form="adm-plan" data-id="' + p.id + '" novalidate>' + field("pl-fr-" + p.id, "Nom (FR)", 'name="name_fr" value="' + esc(p.name[0]) + '"') + field("pl-en-" + p.id, "Nom (EN)", 'name="name_en" value="' + esc(p.name[1]) + '"') + field("pl-ar-" + p.id, "Nom (AR)", 'name="name_ar" value="' + esc(p.name[2]) + '"') +
       field("pl-cr-" + p.id, "Crédits", 'name="credits" type="number" min="1" value="' + p.credits + '"') + field("pl-pr-" + p.id, "Prix (DA)", 'name="price_dzd" type="number" min="100" value="' + p.price + '"') +
@@ -674,11 +680,19 @@ PAGES.admin = function () {
       '<button class="btn dark small" type="submit">Enregistrer</button></form>';
   }).join("");
   var series = a.series.map(function (s) { return "<tr><td>" + esc(s.studio) + "</td><td>" + esc(s.title) + "</td><td>" + s.reference_price + ' DA</td><td><form class="inline" data-form="adm-credits" data-id="' + s.id + '" novalidate><label class="sr" for="sc-' + s.id + '">Crédits</label><input id="sc-' + s.id + '" name="credits" type="number" min="1" max="100" value="' + s.credits + '"><button class="btn small" type="submit">OK</button></form></td></tr>'; });
-  var members = (D.members || []).map(function (m) { return "<tr><td>" + esc(m.name) + '</td><td dir="ltr">' + esc(m.email) + "</td><td>" + m.credits + "</td><td>" + esc(m.plan || "") + '</td><td><form class="inline" data-form="adm-adjust" data-id="' + m.id + '" novalidate><label class="sr" for="ad-' + m.id + '">Crédits à ajouter ou retirer</label><input id="ad-' + m.id + '" name="delta" type="number" placeholder="+/-" style="width:80px"><label class="sr" for="ar-' + m.id + '">Motif</label><input id="ar-' + m.id + '" name="reason" placeholder="Motif"><button class="btn small" type="submit">OK</button></form></td></tr>'; });
+  var members = (D.members || []).map(function (m) { return '<tr><td><button class="btn small" data-act="adm-member" data-id="' + m.id + '">' + esc(m.name) + "</button></td>" + '<td dir="ltr">' + esc(m.email) + "</td><td>" + m.credits + "</td><td>" + esc(m.plan || "") + '</td><td><form class="inline" data-form="adm-adjust" data-id="' + m.id + '" novalidate><label class="sr" for="ad-' + m.id + '">Crédits à ajouter ou retirer</label><input id="ad-' + m.id + '" name="delta" type="number" placeholder="+/-" style="width:80px"><label class="sr" for="ar-' + m.id + '">Motif</label><input id="ar-' + m.id + '" name="reason" placeholder="Motif"><button class="btn small" type="submit">OK</button></form></td></tr>'; });
   var apps = a.applications.map(function (x) { return "<tr><td>" + esc(x.name) + "</td><td>" + esc(x.city) + '</td><td dir="ltr">' + esc(x.email) + "</td><td>" + esc(x.disciplines) + "</td><td>" + (x.handled ? "Traité" : '<div class="row"><button class="btn dark small" data-act="adm-approve" data-id="' + x.id + '">Valider</button><button class="btn small" data-act="adm-handled" data-id="application:' + x.id + '">Classer sans suite</button></div>') + "</td></tr>"; });
   var msgs = a.messages.map(function (x) { return "<tr><td>" + esc(x.name) + '</td><td dir="ltr">' + esc(x.email) + "</td><td>" + esc(x.message) + "</td><td>" + (x.handled ? "Traité" : '<button class="btn small" data-act="adm-handled" data-id="message:' + x.id + '">Marquer traité</button>') + "</td></tr>"; });
   var pays = a.payments.map(function (p) { return "<tr><td>" + esc(p.at.slice(0, 16).replace("T", " ")) + '</td><td dir="ltr">' + esc(p.email) + "</td><td>" + esc(p.plan) + "</td><td>" + p.amount + " DA</td><td>" + (p.method === "cash" ? "Espèces" : "En ligne") + "</td><td>" + ({ paid: "Payé", pending: "En attente", failed: "Échoué" }[p.status] || p.status) + "</td></tr>"; });
-  var sts = (D.statements || []).map(function (s) { return "<tr><td>" + esc(s.studio) + "</td><td>" + s.count + '</td><td class="num">' + s.total + " DA</td></tr>"; });
+  var stm = D.stMonth || thisMonth();
+  var sts = (D.statements || []).map(function (s) {
+    var act = s.paid_at ? '<span class="ok">Réglé le ' + esc(s.paid_at.slice(0, 10)) + " · " + s.paid_amount + ' DA</span> <button class="btn small" data-act="adm-unpay" data-id="' + s.studio_id + '">Annuler</button>'
+      : (s.total > 0 ? '<button class="btn dark small" data-act="adm-pay" data-id="' + s.studio_id + '">Marquer réglé</button>' : "—");
+    return "<tr><td>" + esc(s.studio) + "</td><td>" + s.count + '</td><td class="num">' + s.total + " DA</td><td>" + act + "</td></tr>";
+  });
+  var logs = (D.logs || []).map(function (l) { return '<tr><td dir="ltr">' + esc(l.at.slice(0, 16).replace("T", " ")) + "</td><td>" + esc(LOGNAME[l.action] || l.action) + "</td><td>" + esc(l.detail) + "</td></tr>"; });
+  var newPlan = '<h3>Ajouter une formule</h3><form class="cols" data-form="adm-plan-new" novalidate>' + field("np-fr", "Nom (FR)", 'name="name_fr"') + field("np-en", "Nom (EN)", 'name="name_en"') + field("np-ar", "Nom (AR)", 'name="name_ar" dir="rtl"') +
+    field("np-cr", "Crédits", 'name="credits" type="number" min="1"') + field("np-pr", "Prix (DA)", 'name="price_dzd" type="number" min="100"') + '<button class="btn dark" type="submit">Créer la formule</button></form>' + note("adm-plan-new");
   return '<div class="wrap page"><h1>Administration</h1>' +
     '<div class="stat"><div><span class="small">Membres</span><b>' + a.counts.members + '</b></div><div><span class="small">Studios actifs</span><b>' + a.counts.studios + '</b></div><div><span class="small">Réservations</span><b>' + a.counts.bookings + '</b></div><div><span class="small">Paiements reçus</span><b>' + a.counts.paid + "</b></div></div>" +
     "<h2>Enregistrer un paiement en espèces</h2>" + '<form class="cols" data-form="adm-cash" novalidate>' + field("cash-email", "E-mail du membre", 'name="email" type="email" dir="ltr"') + '<div class="field"><label for="cash-plan">Formule</label><select id="cash-plan" name="plan_id">' + planOpts + '</select></div><button class="btn dark" type="submit">Activer la formule</button></form>' + note("adm-cash") +
@@ -686,12 +700,13 @@ PAGES.admin = function () {
     '<h3>Ajouter un studio et son gérant</h3><form class="cols" data-form="adm-studio" novalidate>' + field("ns-name", "Nom du studio", 'name="name"') + field("ns-city", "Ville", 'name="city"') + field("ns-area", "Quartier", 'name="area"') + field("ns-desc", "Description", 'name="description"', "wide") +
     field("ns-mn", "Nom du gérant", 'name="manager_name"') + field("ns-me", "E-mail du gérant", 'name="manager_email" type="email" dir="ltr"') + field("ns-mp", "Mot de passe provisoire (8 caractères min.)", 'name="manager_password" type="text" dir="ltr" autocomplete="off"') + '<button class="btn dark" type="submit">Créer le studio</button></form>' + note("adm-studio") +
     "<h2>Demandes de studios</h2><p class=\"small\">« Valider » crée le studio et le compte du gérant, puis affiche ses identifiants à lui transmettre.</p>" + table(["Studio", "Ville", "E-mail", "Disciplines", ""], apps) +
-    "<h2>Formules</h2>" + plans + note("adm-plan") +
+    "<h2>Formules</h2>" + plans + note("adm-plan") + newPlan +
     "<h2>Prix des cours en crédits</h2>" + table(["Studio", "Cours", "Tarif de référence", "Crédits"], series) + note("adm-credits") +
-    "<h2>Membres</h2>" + '<form class="cols" data-form="adm-search" novalidate>' + field("ms-q", "Rechercher par nom ou e-mail", 'name="q"') + '<button class="btn" type="submit">Rechercher</button></form>' + table(["Nom", "E-mail", "Crédits", "Formule", "Ajuster les crédits"], members) + note("adm-adjust") +
-    "<h2>Paiements</h2>" + table(["Date", "Membre", "Formule", "Montant", "Moyen", "État"], pays) +
-    "<h2>Relevés mensuels des studios</h2>" + '<form class="cols" data-form="adm-statements" novalidate>' + field("st-month", "Mois", 'name="month" type="month" value="' + thisMonth() + '"') + '<button class="btn" type="submit">Afficher</button></form>' + (D.statements ? table(["Studio", "Réservations dues", "Montant à reverser"], sts) : "") +
+    "<h2>Membres</h2>" + '<form class="cols" data-form="adm-search" novalidate>' + field("ms-q", "Rechercher par nom ou e-mail", 'name="q"') + '<button class="btn" type="submit">Rechercher</button></form><p class="small">Touchez un nom pour ouvrir la fiche du membre.</p>' + table(["Nom", "E-mail", "Crédits", "Formule", "Ajuster les crédits"], members) + note("adm-adjust") + '<p><a class="btn small" href="/api/admin/export/members.csv" download>Exporter les membres (CSV)</a></p>' +
+    "<h2>Paiements</h2>" + table(["Date", "Membre", "Formule", "Montant", "Moyen", "État"], pays) + '<p><a class="btn small" href="/api/admin/export/payments.csv" download>Exporter tous les paiements (CSV)</a></p>' +
+    "<h2>Relevés mensuels des studios</h2>" + '<form class="cols" data-form="adm-statements" novalidate>' + field("st-month", "Mois", 'name="month" type="month" value="' + thisMonth() + '"') + '<button class="btn" type="submit">Afficher</button></form>' + (D.statements ? "<p class=\"small\">Mois affiché : <b dir=\"ltr\">" + esc(stm) + "</b>. « Marquer réglé » fige le montant une fois le virement fait au studio.</p>" + table(["Studio", "Réservations dues", "Montant à reverser", "Reversement"], sts) + '<p><a class="btn small" href="/api/admin/export/statements.csv?month=' + encodeURIComponent(stm) + '" download>Exporter les relevés (CSV)</a></p>' : "") + note("adm-statements") +
     "<h2>Messages reçus</h2>" + table(["Nom", "E-mail", "Message", ""], msgs) +
+    "<h2>Journal des actions</h2>" + (D.logs ? table(["Date", "Action", "Détail"], logs) : '<p><button class="btn small" data-act="adm-logs">Afficher le journal</button></p>') +
     '<p><button class="btn small" data-act="logout">' + t("logout") + "</button></p></div>";
 };
 
@@ -816,6 +831,32 @@ var ACT = {
       '<p class="small">Le studio et le compte du gérant seront créés. Un mot de passe provisoire vous sera affiché une seule fois.</p><p class="err" id="apErr" role="status"></p>' +
       '<button class="btn dark" type="submit">Valider le studio</button></form><button class="btn small" data-act="dlg-close">' + t("back") + "</button>");
   },
+  "adm-studio-edit": function (id) {
+    var x = D.adm.studios.filter(function (a) { return String(a.id) === String(id); })[0]; if (!x) { return; }
+    openDlg("<h2>Modifier le studio</h2>" + '<form class="dform" data-form="adm-studio-edit" data-id="' + x.id + '" novalidate>' + field("es-name", "Nom du studio", 'name="name" value="' + esc(x.name) + '"') + field("es-city", "Ville", 'name="city" value="' + esc(x.city) + '"') + field("es-area", "Quartier", 'name="area" value="' + esc(x.area || "") + '"') +
+      '<div class="field"><label for="es-desc">Description</label><textarea id="es-desc" name="description" rows="4" maxlength="2000">' + esc(x.desc || "") + "</textarea></div>" + field("es-rate", "Part reversée au studio (%)", 'name="rate" type="number" min="0" max="100" value="' + Math.round(x.payout_rate * 100) + '"') +
+      '<p class="small">Le nouveau taux s\'applique aux relevés non encore réglés.</p><p class="err" role="status"></p><button class="btn dark" type="submit">Enregistrer</button></form><button class="btn small" data-act="dlg-close">' + t("back") + "</button>");
+  },
+  "adm-member": function (id) {
+    run(async function () {
+      var m = await api("GET", "/admin/members/" + id);
+      function tb(head, rows) { return rows.length ? '<div class="tablebox"><table><thead><tr>' + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>" : '<p class="small">Aucun.</p>'; }
+      var ST = { booked: "Réservé", past: "Passé", attended: "Présent", cancelled: "Annulé", no_show: "Absent", studio_cancelled: "Annulé par le studio" };
+      var when = function (x) { return '<span dir="ltr">' + esc(x.slice(0, 16).replace("T", " ")) + "</span>"; };
+      openDlg("<h2>" + esc(m.name) + '</h2><p><span dir="ltr">' + esc(m.email) + "</span><br>Inscrit le " + esc(m.since.slice(0, 10)) + "<br><b>" + m.credits + " crédits</b>" + (m.plan ? " · " + esc(m.plan) + (m.plan_expires ? " jusqu'au " + esc(m.plan_expires.slice(0, 10)) : "") : " · aucune formule") + "</p>" +
+        "<h3>Réservations</h3>" + tb(["Date", "Cours", "Studio", "État"], m.bookings.map(function (b) { return "<tr><td>" + when(b.start) + "</td><td>" + esc(b.title) + "</td><td>" + esc(b.studio) + "</td><td>" + esc(ST[b.status] || b.status) + "</td></tr>"; })) +
+        "<h3>Mouvements de crédits</h3>" + tb(["Date", "Crédits", "Motif"], m.ledger.map(function (e) { return "<tr><td>" + when(e.at) + '</td><td class="num" dir="ltr">' + (e.delta > 0 ? "+" : "") + e.delta + "</td><td>" + esc(e.reason) + "</td></tr>"; })) +
+        "<h3>Paiements</h3>" + tb(["Date", "Formule", "Montant", "Moyen", "État"], m.payments.map(function (p) { return "<tr><td>" + when(p.at) + "</td><td>" + esc(p.plan) + "</td><td>" + p.amount + " DA</td><td>" + (p.method === "cash" ? "Espèces" : "En ligne") + "</td><td>" + ({ paid: "Payé", pending: "En attente", failed: "Échoué" }[p.status] || p.status) + "</td></tr>"; })) +
+        '<p><button class="btn dark" data-act="dlg-close">Fermer</button></p>');
+    });
+  },
+  "adm-pay": function (id) {
+    var x = (D.statements || []).filter(function (a) { return String(a.studio_id) === String(id); })[0]; if (!x) { return; }
+    confirmDlg("Marquer ce reversement comme réglé ?", "<p><b>" + esc(x.studio) + '</b><br><span dir="ltr">' + esc(D.stMonth) + "</span> · " + x.total + " DA</p><p class=\"small\">À faire une fois le virement envoyé au studio.</p>", "adm-pay-yes", id);
+  },
+  "adm-pay-yes": function (id) { closeDlg(); run(async function () { await api("POST", "/admin/payouts", { studio_id: Number(id), month: D.stMonth }); D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(D.stMonth)); D.logs = null; await show(false); }, "Reversement marqué comme réglé."); },
+  "adm-unpay": function (id) { run(async function () { await api("POST", "/admin/payouts/undo", { studio_id: Number(id), month: D.stMonth }); D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(D.stMonth)); D.logs = null; await show(false); }, "Reversement annulé."); },
+  "adm-logs": function () { run(async function () { D.logs = await api("GET", "/admin/logs"); await show(false); }); },
   "adm-handled": function (id) { var p = id.split(":"); run(async function () { await api("POST", "/admin/handled", { kind: p[0], id: Number(p[1]) }); await show(false); }); },
   "dlg-close": function () { closeDlg(); }
 };
@@ -886,7 +927,18 @@ var FORMS = {
   "adm-credits": { key: "adm-credits", run: async function (f) { var c = num(f, "credits"); if (!(c >= 1)) { return { ok: false, text: "Nombre de crédits invalide." }; } await api("PATCH", "/admin/series/" + f.getAttribute("data-id"), { credits: c }); await loadSessions(); return { ok: true, text: "Prix en crédits mis à jour pour les séances à venir." }; } },
   "adm-adjust": { key: "adm-adjust", run: async function (f) { var d = num(f, "delta"), r = val(f, "reason"); if (!d || r.length < 3) { return { ok: false, text: "Indiquez un nombre de crédits et un motif." }; } await api("POST", "/admin/members/" + f.getAttribute("data-id") + "/credits", { delta: d, reason: r }); D.members = await api("GET", "/admin/members"); return { ok: true, text: "Crédits ajustés." }; } },
   "adm-search": { key: "adm-adjust", run: async function (f) { D.members = await api("GET", "/admin/members?q=" + encodeURIComponent(val(f, "q"))); } },
-  "adm-statements": { key: "adm-statements", run: async function (f) { D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(val(f, "month"))); } }
+  "adm-statements": { key: "adm-statements", run: async function (f) { var m = val(f, "month"); if (!/^\d{4}-\d{2}$/.test(m)) { return { ok: false, text: "Choisissez un mois." }; } D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(m)); D.stMonth = m; } },
+  "adm-plan-new": { key: "adm-plan-new", run: async function (f) {
+    var b = { name_fr: val(f, "name_fr"), name_en: val(f, "name_en"), name_ar: val(f, "name_ar"), credits: num(f, "credits"), price_dzd: num(f, "price_dzd"), is_active: true, sort: 99 };
+    if (!b.name_fr || !b.name_en || !b.name_ar || !(b.credits >= 1) || !(b.price_dzd >= 100)) { return { ok: false, text: "Renseignez les trois noms, le nombre de crédits et le prix." }; }
+    await api("POST", "/admin/plans", b); await loadPublic(); D.logs = null; return { ok: true, text: "Formule créée : elle est proposée aux membres." };
+  } },
+  "adm-studio-edit": { key: "adm-studio-edit", dlg: true, run: async function (f) {
+    var r = num(f, "rate"), b = { name: val(f, "name"), city: val(f, "city"), area: val(f, "area"), description: val(f, "description"), payout_rate: r / 100 };
+    if (b.name.length < 2 || b.city.length < 2 || !(r >= 0 && r <= 100)) { return { ok: false, text: "Indiquez un nom, une ville et un taux entre 0 et 100." }; }
+    await api("PUT", "/admin/studios/" + f.getAttribute("data-id"), b); await loadPublic(); D.logs = null; if (D.stMonth) { D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(D.stMonth)); }
+    return { ok: true, text: "Studio modifié." };
+  } }
 };
 
 document.addEventListener("click", function (ev) {
@@ -923,6 +975,10 @@ document.addEventListener("submit", async function (ev) {
   var res = null;
   try { res = await def.run(f); } catch (e) { res = { ok: false, text: errText(e) }; }
   busy = false;
+  if (def.dlg) {
+    if (res && !res.ok) { var box = f.querySelector(".err"); if (box) { box.textContent = res.text; } return; }
+    closeDlg(); if (res) { toast(res.text); } await show(false); return;
+  }
   if (res) { formMsg[def.key] = res; }
   await show(false);
   if (res && !res.ok) { var again = document.querySelector('[data-form="' + name + '"]'); var first = again && again.querySelector("input, textarea"); if (first) { first.focus(); } }

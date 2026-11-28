@@ -229,6 +229,18 @@ class ContactMessage(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
 
 
+class Payout(Base):
+    """Reversement mensuel réglé à un studio."""
+    __tablename__ = "payouts"
+    __table_args__ = (UniqueConstraint("studio_id", "month", name="uq_payout_month"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), index=True)
+    month: Mapped[str] = mapped_column(String(7))  # "2026-11"
+    amount: Mapped[int] = mapped_column(Integer)
+    paid_by: Mapped[int] = mapped_column(Integer)
+    paid_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+
+
 class AdminLog(Base):
     __tablename__ = "admin_logs"
     id: Mapped[int] = mapped_column(primary_key=True)

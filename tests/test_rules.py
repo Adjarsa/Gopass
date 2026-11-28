@@ -188,3 +188,45 @@ def test_application_approval_and_password_change():
         dup = [a for a in admin.get("/api/admin/overview").json()["applications"] if a["name"] == "Doublon"][0]["id"]
         r = admin.post(f"/api/admin/applications/{dup}/approve", json={})
         assert r.status_code == 409 and r.json()["detail"] == "eEmailUsed"
+
+
+def test_admin_console():
+    with client() as admin, client() as member:
+        login(admin, "admin@test.dz")
+        month = core.now_local().strftime("%Y-%m")
+        ov = admin.get("/api/admin/overview").json()
+        studio = [s for s in ov["studios"] if s["name"] == "Studio Test"][0]
+        # --- modification d'un studio
+        body = {"name": "Studio Test", "city": "Alger", "area": "Hydra", "description": "Reformer en petit groupe.", "payout_rate": 0.8}
+        assert member.put(f"/api/admin/studios/{studio['id']}", json=body).status_code == 401
+        assert admin.put(f"/api/admin/studios/{studio['id']}", json=dict(body, payout_rate=1.5)).status_code == 422
+        assert admin.put(f"/api/admin/studios/{studio['id']}", json=body).status_code == 200
+        after = [s for s in admin.get("/api/admin/overview").json()["studios"] if s["id"] == studio["id"]][0]
+        assert after["desc"] == "Reformer en petit groupe." and after["payout_rate"] == 0.8
+        # --- fiche membre : réservations, mouvements de crédits, paiements
+        uid = admin.get("/api/admin/members", params={"q": "lina@test.dz"}).json()[0]["id"]
+        detail = admin.get(f"/api/admin/members/{uid}").json()
+        assert detail["email"] == "lina@test.dz" and len(detail["bookings"]) == 3 and detail["payments"][0]["method"] == "cash"
+        assert sum(e["delta"] for e in detail["ledger"]) == detail["credits"]          # le journal explique le solde
+        # --- reversement : 2 réservations dues à 3 200 DA, au nouveau taux de 80 %
+        st = [s for s in admin.get("/api/admin/statements", params={"month": month}).json() if s["studio_id"] == studio["id"]][0]
+        assert st["total"] == 5120 and st["paid_at"] is None
+        assert admin.post("/api/admin/payouts", json={"studio_id": studio["id"], "month": month}).status_code == 200
+        assert admin.post("/api/admin/payouts", json={"studio_id": studio["id"], "month": month}).status_code == 409
+        st = [s for s in admin.get("/api/admin/statements", params={"month": month}).json() if s["studio_id"] == studio["id"]][0]
+        assert st["paid_at"] and st["paid_amount"] == 5120
+        assert admin.post("/api/admin/payouts/undo", json={"studio_id": studio["id"], "month": month}).status_code == 200
+        zen = [s for s in admin.get("/api/admin/overview").json()["studios"] if s["name"] == "Studio Zen"][0]
+        assert admin.post("/api/admin/payouts", json={"studio_id": zen["id"], "month": month}).status_code == 422   # rien à reverser
+        # --- nouvelle formule
+        plan = {"name_fr": "Essai", "name_en": "Trial", "name_ar": "تجربة", "credits": 4, "price_dzd": 1800, "is_active": True, "sort": 0}
+        assert admin.post("/api/admin/plans", json=plan).status_code == 200
+        assert "Essai" in [p["name"][0] for p in member.get("/api/plans").json()]
+        # --- exports et journal
+        r = admin.get("/api/admin/export/members.csv")
+        assert r.status_code == 200 and "lina@test.dz" in r.text and r.text.startswith("\ufeff") and "attachment" in r.headers["content-disposition"]
+        assert "Espèces" in admin.get("/api/admin/export/payments.csv").text
+        assert "Studio Test" in admin.get("/api/admin/export/statements.csv", params={"month": month}).text
+        assert member.get("/api/admin/export/members.csv").status_code == 401
+        actions = [l["action"] for l in admin.get("/api/admin/logs").json()]
+        assert {"studio.update", "payout.paid", "payout.undo", "plan.create"} <= set(actions)

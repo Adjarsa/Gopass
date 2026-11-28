@@ -1,6 +1,8 @@
 """Routes de l'API Gopass."""
+import csv
 import hashlib
 import hmac
+import io
 import json
 import re
 import secrets
@@ -8,13 +10,14 @@ from datetime import datetime, timedelta
 
 import httpx
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
+from fastapi.responses import Response as RawResponse
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import logic
 from .core import (COOKIE, DISCIPLINES, IS_SQLITE, TOKEN_DAYS, AdminLog, Booking, ClassSession, ContactMessage,
-                   CreditEntry, Payment, Plan, Series, Studio, StudioApplication, User, check_password, get_db,
+                   CreditEntry, Payment, Payout, Plan, Series, Studio, StudioApplication, User, check_password, get_db,
                    hash_password, make_token, now_local, read_token, settings)
 
 router = APIRouter(prefix="/api")
@@ -498,7 +501,10 @@ def checkin(data: CodeIn, user: User = Depends(studio_user), db: Session = Depen
 def studio_statement(month: str, user: User = Depends(studio_user), db: Session = Depends(get_db)):
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
         raise HTTPException(422, "month")
-    return logic.statement(db, db.get(Studio, user.studio_id), month)
+    st = logic.statement(db, db.get(Studio, user.studio_id), month)
+    payout = db.scalar(select(Payout).where(Payout.studio_id == user.studio_id, Payout.month == month))
+    st["paid_at"] = payout.paid_at.isoformat() if payout else None
+    return st
 
 
 # ---------------------------------------------------------------- administration
@@ -704,15 +710,145 @@ def cash(data: CashIn, tasks: BackgroundTasks, admin: User = Depends(admin_user)
     return {"ok": True}
 
 
-@router.get("/admin/statements")
-def statements(month: str, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
-    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
-        raise HTTPException(422, "month")
+MONTH_RE = r"\d{4}-(0[1-9]|1[0-2])"
+
+
+def all_statements(db, month):
+    paid = {p.studio_id: p for p in db.scalars(select(Payout).where(Payout.month == month)).all()}
     out = []
     for studio in db.scalars(select(Studio).order_by(Studio.name)).all():
         st = logic.statement(db, studio, month)
-        out.append({"studio": studio.name, "count": len(st["lines"]), "total": st["total"]})
+        payout = paid.get(studio.id)
+        out.append({"studio_id": studio.id, "studio": studio.name, "count": len(st["lines"]), "total": st["total"],
+                    "paid_at": payout.paid_at.isoformat() if payout else None,
+                    "paid_amount": payout.amount if payout else None})
     return out
+
+
+@router.get("/admin/statements")
+def statements(month: str, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    if not re.fullmatch(MONTH_RE, month):
+        raise HTTPException(422, "month")
+    return all_statements(db, month)
+
+
+class PayoutIn(BaseModel):
+    studio_id: int
+    month: str
+
+
+@router.post("/admin/payouts")
+def mark_paid(data: PayoutIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    """Marque le reversement d'un mois comme réglé. Le montant est figé à ce moment-là."""
+    studio = db.get(Studio, data.studio_id)
+    if not studio or not re.fullmatch(MONTH_RE, data.month):
+        raise HTTPException(404, "eGone")
+    if db.scalar(select(Payout.id).where(Payout.studio_id == studio.id, Payout.month == data.month)):
+        raise HTTPException(409, "ePaidAlready")
+    total = logic.statement(db, studio, data.month)["total"]
+    if total <= 0:
+        raise HTTPException(422, "eNothingDue")
+    db.add(Payout(studio_id=studio.id, month=data.month, amount=total, paid_by=admin.id))
+    log(db, admin, "payout.paid", f"{studio.name} {data.month} {total} DA")
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/admin/payouts/undo")
+def unmark_paid(data: PayoutIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    payout = db.scalar(select(Payout).where(Payout.studio_id == data.studio_id, Payout.month == data.month))
+    if not payout:
+        raise HTTPException(404, "eGone")
+    log(db, admin, "payout.undo", f"studio {data.studio_id} {data.month} {payout.amount} DA")
+    db.delete(payout)
+    db.commit()
+    return {"ok": True}
+
+
+class StudioEdit(BaseModel):
+    name: str = Field(min_length=2, max_length=120)
+    city: str = Field(min_length=2, max_length=80)
+    area: str = Field(default="", max_length=120)
+    description: str = Field(default="", max_length=2000)
+    payout_rate: float = Field(ge=0, le=1)
+
+
+@router.put("/admin/studios/{studio_id}")
+def update_studio(studio_id: int, data: StudioEdit, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    studio = db.get(Studio, studio_id)
+    if not studio:
+        raise HTTPException(404, "eGone")
+    studio.name, studio.city, studio.area = data.name.strip(), data.city.strip(), data.area.strip()
+    studio.description, studio.payout_rate = data.description.strip(), data.payout_rate
+    log(db, admin, "studio.update", f"{studio.name} ({studio.city}) reversement {data.payout_rate:.0%}")
+    db.commit()
+    return {"ok": True}
+
+
+@router.get("/admin/members/{user_id}")
+def member_detail(user_id: int, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    user = db.scalar(select(User).where(User.id == user_id, User.role == "member"))
+    if not user:
+        raise HTTPException(404, "eGone")
+    bookings = db.scalars(select(Booking).where(Booking.user_id == user.id).order_by(Booking.id.desc()).limit(100)).all()
+    entries = db.scalars(select(CreditEntry).where(CreditEntry.user_id == user.id).order_by(CreditEntry.id.desc()).limit(100)).all()
+    payments = db.scalars(select(Payment).where(Payment.user_id == user.id).order_by(Payment.id.desc()).limit(50)).all()
+    return {"id": user.id, "name": user.name, "email": user.email, "credits": user.credits, "active": user.is_active,
+            "plan": user.plan.name_fr if user.plan else None,
+            "plan_expires": user.plan_expires_at.isoformat() if user.plan_expires_at else None,
+            "since": user.created_at.isoformat(),
+            "bookings": [out_booking(b) for b in bookings],
+            "ledger": [{"delta": e.delta, "reason": e.reason, "at": e.created_at.isoformat()} for e in entries],
+            "payments": [{"plan": p.plan.name_fr, "amount": p.amount, "method": p.method, "status": p.status,
+                          "at": p.created_at.isoformat()} for p in payments]}
+
+
+@router.get("/admin/logs")
+def logs(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    rows = db.scalars(select(AdminLog).order_by(AdminLog.id.desc()).limit(200)).all()
+    return [{"at": r.created_at.isoformat(), "action": r.action, "detail": r.detail} for r in rows]
+
+
+def csv_response(filename, header, rows):
+    buf = io.StringIO()
+    writer = csv.writer(buf, delimiter=";")
+    writer.writerow(header)
+    writer.writerows(rows)
+    # BOM UTF-8 et point-virgule : le fichier s'ouvre correctement dans Excel en français.
+    return RawResponse("\ufeff" + buf.getvalue(), media_type="text/csv; charset=utf-8",
+                       headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
+def safe_cell(value):
+    """Neutralise les cellules qui commenceraient par un signe de formule dans un tableur."""
+    text = "" if value is None else str(value)
+    return "'" + text if text[:1] in ("=", "+", "-", "@") else text
+
+
+@router.get("/admin/export/members.csv")
+def export_members(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    rows = db.scalars(select(User).where(User.role == "member", User.is_active).order_by(User.id)).all()
+    return csv_response("gopass-membres.csv", ["Nom", "E-mail", "Crédits", "Formule", "Fin de formule", "Inscrit le"],
+                        [[safe_cell(u.name), safe_cell(u.email), u.credits, u.plan.name_fr if u.plan else "",
+                          u.plan_expires_at.strftime("%Y-%m-%d") if u.plan_expires_at else "",
+                          u.created_at.strftime("%Y-%m-%d")] for u in rows])
+
+
+@router.get("/admin/export/payments.csv")
+def export_payments(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    rows = db.scalars(select(Payment).order_by(Payment.id)).all()
+    return csv_response("gopass-paiements.csv", ["Date", "Membre", "Formule", "Montant (DA)", "Crédits", "Moyen", "État"],
+                        [[p.created_at.strftime("%Y-%m-%d %H:%M"), safe_cell(p.user.email), p.plan.name_fr, p.amount, p.credits,
+                          "Espèces" if p.method == "cash" else "En ligne",
+                          {"paid": "Payé", "pending": "En attente", "failed": "Échoué"}.get(p.status, p.status)] for p in rows])
+
+
+@router.get("/admin/export/statements.csv")
+def export_statements(month: str, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    if not re.fullmatch(MONTH_RE, month):
+        raise HTTPException(422, "month")
+    return csv_response(f"gopass-releves-{month}.csv", ["Studio", "Réservations dues", "Montant à reverser (DA)", "Réglé le"],
+                        [[safe_cell(s["studio"]), s["count"], s["total"], (s["paid_at"] or "")[:10]] for s in all_statements(db, month)])
 
 
 class HandledIn(BaseModel):
