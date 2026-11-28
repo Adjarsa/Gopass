@@ -16,7 +16,7 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from . import logic
+from . import logic, push
 from .core import (COOKIE, DISCIPLINES, IS_SQLITE, TOKEN_DAYS, AdminLog, Booking, ClassSession, ContactMessage,
                    CreditEntry, Favorite, Payment, Payout, Plan, Review, Series, Waitlist, Studio, StudioApplication, User, check_password, get_db,
                    hash_password, make_reset_token, make_token, now_local, read_reset_token, read_token, settings, RESET_MINUTES)
@@ -130,6 +130,7 @@ def notify_promoted(tasks, promoted):
         s = b.session
         tasks.add_task(logic.send_mail, u.email, "wait_ok", u.lang, title=s.title,
                        when=s.starts_at.strftime("%d/%m/%Y %H:%M"), studio=s.studio.name, code=b.code)
+        tasks.add_task(push.notify, u.id, "wait_ok", title=s.title, when=s.starts_at.strftime("%d/%m %H:%M"))
 
 
 # ---------------------------------------------------------------- public
@@ -137,7 +138,7 @@ def notify_promoted(tasks, promoted):
 def config():
     return {"cancel_hours": settings.cancel_hours, "online_payment": bool(settings.chargily_secret_key),
             "window_days": settings.window_days, "disciplines": DISCIPLINES, "mail": settings.mail_enabled,
-            "referral_credits": settings.referral_credits}
+            "referral_credits": settings.referral_credits, "push": push.enabled()}
 
 
 @router.get("/plans")
@@ -448,6 +449,8 @@ def notify_cancelled(tasks, affected):
     for u, s in affected:
         tasks.add_task(logic.send_mail, u.email, "studio_cancelled", u.lang, title=s.title,
                        when=s.starts_at.strftime("%d/%m/%Y %H:%M"), studio=s.studio.name)
+        tasks.add_task(push.notify, u.id, "studio_cancelled", title=s.title, when=s.starts_at.strftime("%d/%m %H:%M"),
+                       studio=s.studio.name)
 
 
 @router.get("/studio/dashboard")

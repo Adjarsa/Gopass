@@ -491,6 +491,10 @@ refTitle: ["Invitez une amie", "Invite a friend", "ادعُ صديقة"], refSha
 refP1: ["Vous recevez chacune", "You each get", "تحصل كل منكما على"], refP2: ["dès sa première formule.", "as soon as she buys her first plan.", "عند شرائها أول اشتراك."],
 refText: ["Rejoins-moi sur Gopass : un seul pass pour tous les studios.", "Join me on Gopass: one pass for every studio.", "انضمي إليّ على Gopass: بطاقة واحدة لكل الاستوديوهات."],
 refHello: ["Vous avez été invitée : des crédits vous seront offerts à votre première formule.", "You were invited: bonus credits come with your first plan.", "تمت دعوتك: ستحصلين على أرصدة هدية مع أول اشتراك."],
+pushT: ["Notifications", "Notifications", "الإشعارات"],
+pushP: ["Place libérée, rappel avant un cours, séance annulée : soyez prévenu tout de suite.", "A spot opens up, a reminder before class, a cancelled class: know right away.", "توفّر مكان، تذكير قبل الحصة، إلغاء حصة: اعلم بذلك فورًا."],
+pushOn: ["Activer les notifications", "Turn on notifications", "تفعيل الإشعارات"], pushOk: ["Notifications activées.", "Notifications are on.", "تم تفعيل الإشعارات."],
+pushDenied: ["Notifications refusées. Vous pouvez les autoriser dans les réglages du téléphone.", "Notifications are blocked. You can allow them in your phone settings.", "الإشعارات مرفوضة. يمكنك السماح بها من إعدادات الهاتف."],
 myCard: ["Ma fiche studio", "My studio page", "صفحة الاستوديو"], cardP: ["Ce que les membres voient sur la page de votre studio.", "What members see on your studio page.", "ما يراه الأعضاء في صفحة الاستوديو."],
 photoT: ["Photo du studio", "Studio photo", "صورة الاستوديو"], photoBtn: ["Choisir une photo", "Choose a photo", "اختر صورة"], photoOk: ["Photo enregistrée.", "Photo saved.", "تم حفظ الصورة."],
 ePhoto: ["Photo refusée : utilisez une image JPEG, PNG ou WebP.", "Photo rejected: use a JPEG, PNG or WebP image.", "رُفضت الصورة: استخدم صورة JPEG أو PNG أو WebP."],
@@ -872,7 +876,7 @@ PAGES.compte = function () {
     var q = qrSvg("GOPASS:" + first.code), fst = studioById(first.studio_id);
     ticket = "<h2>" + t("nextBooking") + '</h2><article class="ticket"><div class="t-top"><span class="ok num">' + esc(fmtDay(dateOf(first.start))) + ', <span dir="ltr">' + timeOf(first.start) + "</span></span><b>" + esc(first.title) + '</b><span class="small">' + esc(first.studio) + "</span></div>" +
       '<div class="t-mid"><div class="t-qr"' + (q ? ' role="img" aria-label="QR code ' + esc(first.code) + '"' : "") + ">" + q + '</div><div style="display:flex;flex-direction:column;gap:6px"><span class="small">' + t("codeHint") + '</span><span class="t-code">' + esc(first.code) + '</span><span class="small num">' + credits(first.credits) + "</span></div></div>" +
-      '<div class="t-acts"><button type="button" data-act="ticket" data-id="' + first.id + '">' + t("enlarge") + '</button><button type="button" data-act="ics" data-id="' + first.id + '">' + t("calendar") + "</button>" +
+      '<div class="t-acts"><button type="button" data-act="ticket" data-id="' + first.id + '">' + t("enlarge") + "</button>" + (NATIVE ? "" : '<button type="button" data-act="ics" data-id="' + first.id + '">' + t("calendar") + "</button>") +
       (fst && fst.lat != null ? '<button type="button" data-act="route" data-id="' + fst.id + '">' + t("route") + "</button>" : "") + '<button type="button" class="danger" data-act="cancel" data-id="' + first.id + '">' + t("cancel") + "</button></div></article>";
   }
   var rest = up.slice(1);
@@ -880,8 +884,9 @@ PAGES.compte = function () {
     return '<a class="tt-row" href="#seance=' + w.session_id + '"><span class="tt-when"><span class="tt-time">' + timeOf(w.start) + '</span><span class="tt-sub">' + esc(shortDay(dateOf(w.start))) + '</span></span><span class="tt-main"><span class="tt-title">' + esc(w.title) + '</span><span class="tt-place">' + esc(w.studio) + " · " + credits(w.credits) + '</span></span><span class="tt-side"><span class="tt-state mine">' + t("waitMine") + w.position + "</span></span></a>"; }).join("");
   var favs = (me.favorites || []).map(studioById).filter(Boolean).map(function (x) {
     return '<a class="tt-row" style="grid-template-columns:minmax(0,1fr) auto" href="#studio=' + x.id + '"><span class="tt-main"><span class="tt-title">' + esc(x.name) + '</span><span class="tt-place">' + esc(x.area ? x.area + ", " + x.city : x.city) + '</span></span><span class="tt-side">' + rating(x) + "</span></a>"; }).join("");
+  var pushBox = NATIVE && D.cfg.push && PUSH.state && PUSH.state !== "granted" && PUSH.state !== "off" ? '<section class="notice" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px"><div style="flex:1 1 220px"><b>' + t("pushT") + '</b><p class="small">' + t("pushP") + '</p></div><button class="btn small dark" data-act="push-on">' + t("pushOn") + "</button></section>" : "";
   var refBox = me.referral ? '<section class="notice" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px"><div style="flex:1 1 220px"><b>' + t("refTitle") + '</b><p class="small">' + t("refP1") + " " + credits(me.referral.credits) + " " + t("refP2") + '</p></div><button class="btn small" data-act="ref-share">' + t("refShare") + "</button></section>" : "";
-  return '<div class="wrap page narrow"><h1>' + t("hello") + " " + esc(me.name) + "</h1>" + wallet +
+  return '<div class="wrap page narrow"><h1>' + t("hello") + " " + esc(me.name) + "</h1>" + wallet + pushBox +
     (first ? ticket : "<h2>" + t("upcoming") + '</h2><div class="empty"><p>' + t("noUpcoming") + '</p><a class="btn dark" href="#cours">' + t("ctaClasses") + "</a></div>") +
     (rest.length ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("otherBookings") + "</h2></div>" + rest.map(row).join("") + "</div>" : "") +
     (waits ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("waitTitle") + "</h2></div>" + waits + "</div>" : "") +
@@ -1046,6 +1051,44 @@ async function show(isNav) {
   } catch (e) { toast(errText(e)); }
   render(isNav);
 }
+/* ================= Application iOS / Android (Capacitor) : notifications push ================= */
+var NATIVE = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+var PUSH = { plugin: null, state: "", token: "", loading: null };
+function pushPlugin() {
+  if (!NATIVE) { return Promise.reject(new Error("web")); }
+  /* Le greffon est un Proxy : le renvoyer tel quel depuis une promesse le ferait prendre pour une promesse. D'où l'objet { p }. */
+  if (PUSH.plugin) { return Promise.resolve({ p: PUSH.plugin }); }
+  if (!PUSH.loading) {
+    PUSH.loading = loadScript("/vendor/capacitor.js").then(function () {
+      PUSH.plugin = window.capacitorExports.registerPlugin("FirebaseMessaging");
+      PUSH.plugin.addListener("tokenReceived", function (ev) { if (ev && ev.token) { saveToken(ev.token); } });
+      PUSH.plugin.addListener("notificationActionPerformed", function (ev) {
+        var r = ev && ev.notification && ev.notification.data && ev.notification.data.route;
+        reload().then(function () { location.hash = ROUTES.indexOf(r) !== -1 ? r : "compte"; });
+      });
+      return { p: PUSH.plugin };
+    });
+  }
+  return PUSH.loading;
+}
+function saveToken(token) {
+  PUSH.token = token; try { localStorage.setItem("gopass-push", token); } catch (e) {}
+  if (D.me) { api("POST", "/push/token", { token: token, platform: window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : "" }).catch(function () {}); }
+}
+/* Au démarrage et après une connexion : si l'autorisation est déjà donnée, on rattache l'appareil au compte. */
+async function syncPush(ask) {
+  if (!NATIVE || !D.cfg.push || !D.me) { return; }
+  try {
+    var plugin = (await pushPlugin()).p, st = (await plugin.checkPermissions()).receive;
+    if (st !== "granted" && ask) { st = (await plugin.requestPermissions()).receive; }
+    PUSH.state = st;
+    if (st === "granted") { var r = await plugin.getToken(); if (r && r.token) { saveToken(r.token); } }
+  } catch (e) { PUSH.state = "off"; }
+}
+async function dropPush() {
+  var token = PUSH.token; try { token = token || localStorage.getItem("gopass-push") || ""; } catch (e) {}
+  if (token) { try { await api("DELETE", "/push/token", { token: token }); } catch (e) {} }
+}
 /* ================= Carte (Leaflet, chargé seulement quand on en a besoin) ================= */
 var leafletReady = null;
 function loadScript(src) { return new Promise(function (ok, ko) { var el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = ko; document.head.appendChild(el); }); }
@@ -1149,7 +1192,8 @@ var ACT = {
   },
   "reset-cancel": function () { D.resetToken = null; formMsg = {}; render(false); },
   "auth-mode": function () { AUTH = AUTH === "register" ? "login" : "register"; formMsg = {}; render(false); },
-  logout: function () { run(async function () { await api("POST", "/auth/logout"); D.me = null; D.dash = null; D.adm = null; D.members = null; await loadSessions(); go("accueil"); }); },
+  "push-on": function () { run(async function () { await syncPush(true); render(false); toast(t(PUSH.state === "granted" ? "pushOk" : "pushDenied")); }); },
+  logout: function () { run(async function () { await dropPush(); await api("POST", "/auth/logout"); D.me = null; D.dash = null; D.adm = null; D.members = null; await loadSessions(); go("accueil"); }); },
   book: function (id) {
     var c = D.sessions.filter(function (x) { return String(x.id) === String(id); })[0]; if (!c) { return; }
     if (!D.me) { toast(t("needAccount")); go("compte"); return; }
@@ -1306,13 +1350,14 @@ var FORMS = {
     var ref = ""; try { ref = localStorage.getItem("gopass-ref") || ""; } catch (e) {}
     D.me = await api("POST", "/auth/register", { name: name, email: email, password: pw, lang: lang, ref: ref }); await loadSessions();
     try { localStorage.removeItem("gopass-ref"); } catch (e) {}
+    await syncPush(false);
   } },
   login: { key: "auth", run: async function (f) {
     var email = val(f, "email").toLowerCase(), pw = f.elements.password.value;
     if (!EMAIL_RE.test(email) || !pw) { return bad("eLogin"); }
     try { D.me = await api("POST", "/auth/login", { email: email, password: pw }); }
     catch (e) { if (e.status === 422) { return bad("eLogin"); } throw e; }
-    await loadSessions();
+    await loadSessions(); await syncPush(false);
     if (D.me.role === "studio") { location.hash = "espace-studio"; } else if (D.me.role === "admin") { location.hash = "admin"; }
   } },
   forgot: { key: "forgot", dlg: true, stay: function () { return t("fgTitle"); }, run: async function (f) {
@@ -1460,6 +1505,7 @@ window.addEventListener("hashchange", function () { formMsg = {}; closeDlg(); sh
   try { paid = new URLSearchParams(location.search).get("paiement"); if (paid) { history.replaceState(null, "", location.pathname + location.hash); } } catch (e) {}
   try { await Promise.all([loadPublic(), loadMe()]); } catch (e) { toast(errText(e)); }
   D.ready = true;
+  syncPush(false).then(function () { if (PUSH.state && route() === "compte") { render(false); } });
   await show(false);
   if (paid === "ok") { toast(t("payOk")); } else if (paid === "echec") { toast(t("payKo")); }
 })();

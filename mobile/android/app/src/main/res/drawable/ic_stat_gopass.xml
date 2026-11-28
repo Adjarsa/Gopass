@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Icône de notification : blanche sur fond transparent, comme Android le demande. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M7,2h10a5,5 0,0 1,5 5v10a5,5 0,0 1,-5 5H7a5,5 0,0 1,-5 -5V7a5,5 0,0 1,5 -5zM10,7.5a2.5,2.5 0,0 0,-2.5 2.5v4a2.5,2.5 0,0 0,2.5 2.5h4a2.5,2.5 0,0 0,2.5 -2.5v-4a2.5,2.5 0,0 0,-2.5 -2.5zM10.5,10h3a0.5,0.5 0,0 1,0.5 0.5v3a0.5,0.5 0,0 1,-0.5 0.5h-3a0.5,0.5 0,0 1,-0.5 -0.5v-3a0.5,0.5 0,0 1,0.5 -0.5z"/>
+</vector>

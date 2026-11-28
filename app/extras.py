@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from . import logic
 from .api import admin_user, current_user, log, out_me, out_studio, rule, studio_user
-from .core import (Booking, Favorite, Review, Series, Studio, StudioMedia, StudioPlace, User, get_db,
+from .core import (Booking, DeviceToken, Favorite, Review, Series, Studio, StudioMedia, StudioPlace, User, get_db,
                    now_local, settings)
 
 router = APIRouter(prefix="/api")
@@ -185,6 +185,33 @@ def admin_put_profile(studio_id: int, data: ProfileIn, admin: User = Depends(adm
     save_profile(db, studio, data)
     log(db, admin, "studio.profile", studio.name)
     db.commit()
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- notifications push (applications)
+class TokenIn(BaseModel):
+    token: str = Field(min_length=20, max_length=400)
+    platform: str = Field(default="", max_length=10)
+
+
+@router.post("/push/token")
+def save_token(data: TokenIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Rattache l'appareil à la personne connectée. Un appareil ne reçoit que pour un seul compte."""
+    row = db.scalar(select(DeviceToken).where(DeviceToken.token == data.token))
+    if row:
+        row.user_id, row.platform, row.updated_at = user.id, data.platform, now_local()
+    else:
+        db.add(DeviceToken(user_id=user.id, token=data.token, platform=data.platform))
+    db.commit()
+    return {"ok": True}
+
+
+@router.delete("/push/token")
+def drop_token(data: TokenIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    row = db.scalar(select(DeviceToken).where(DeviceToken.token == data.token, DeviceToken.user_id == user.id))
+    if row:
+        db.delete(row)
+        db.commit()
     return {"ok": True}
 
 

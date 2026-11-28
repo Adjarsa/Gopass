@@ -1,4 +1,5 @@
 """Application Gopass : API + site servis par le même service."""
+import asyncio
 import os
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -7,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 
-from . import logic
+from . import logic, push
 from .api import router
 from .extras import router as extras_router
 from .core import Base, Plan, Series, SessionLocal, Studio, User, engine, hash_password, settings
@@ -70,11 +71,24 @@ def seed():
         db.commit()
 
 
+async def reminders():
+    """Toutes les cinq minutes : rappels avant un cours et formules qui expirent bientôt."""
+    while True:
+        await asyncio.sleep(300)
+        try:
+            await asyncio.to_thread(push.send_due)
+        except Exception as exc:
+            print("reminder error:", type(exc).__name__)
+
+
 @asynccontextmanager
 async def lifespan(app):
     Base.metadata.create_all(engine)
     seed()
+    task = asyncio.create_task(reminders()) if push.enabled() else None
     yield
+    if task:
+        task.cancel()
 
 
 app = FastAPI(title="Gopass", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)

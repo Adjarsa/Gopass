@@ -36,6 +36,8 @@ class Settings:
     smtp_password = _env("SMTP_PASSWORD")
     mail_from = _env("MAIL_FROM")
     referral_credits = int(_env("REFERRAL_CREDITS", "0"))  # crédits offerts au parrain et au filleul ; 0 = parrainage fermé
+    # Notifications push des applications : contenu du fichier « compte de service » de Firebase (JSON), tel quel.
+    firebase_service_account = _env("FIREBASE_SERVICE_ACCOUNT")
     brevo_api_key = _env("BREVO_API_KEY")  # envoi par API HTTPS (Railway bloque SMTP hors offre Pro)
 
     @property
@@ -302,6 +304,26 @@ class ReferralUse(Base):
     referrer_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
     rewarded_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class DeviceToken(Base):
+    """Appareil d'un utilisateur autorisé à recevoir des notifications (jeton Firebase)."""
+    __tablename__ = "device_tokens"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    token: Mapped[str] = mapped_column(String(400), unique=True)
+    platform: Mapped[str] = mapped_column(String(10), default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+
+
+class PushSent(Base):
+    """Rappels déjà envoyés, pour ne jamais envoyer deux fois le même."""
+    __tablename__ = "push_sent"
+    __table_args__ = (UniqueConstraint("kind", "ref", name="uq_push_once"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    kind: Mapped[str] = mapped_column(String(20))
+    ref: Mapped[str] = mapped_column(String(60))
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
 
 
 class Payout(Base):

@@ -1,0 +1,22 @@
+{
+  "name": "gopass-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Applications iOS et Android de Gopass (Capacitor) : elles affichent le site Gopass et gèrent les notifications.",
+  "scripts": {
+    "sync": "cap sync",
+    "android": "cap open android",
+    "ios": "cap open ios"
+  },
+  "dependencies": {
+    "@capacitor-firebase/messaging": "8.6.0",
+    "@capacitor/android": "8.6.3",
+    "@capacitor/core": "8.6.3",
+    "@capacitor/ios": "8.6.3",
+    "firebase": "^12.6.0"
+  },
+  "devDependencies": {
+    "@capacitor/assets": "4.0.0",
+    "@capacitor/cli": "8.6.3"
+  }
+}

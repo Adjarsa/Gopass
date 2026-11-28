@@ -56,6 +56,10 @@ La commande de démarrage et le contrôle de santé (`/health`) sont dans `railw
 **Ce dépôt est public : aucune clé ni aucun mot de passe ne doit y être écrit.** Tout se saisit dans les variables Railway.
 
 
+## Applications iOS et Android
+
+Le dossier `mobile/` contient les applications pour l'App Store et Google Play (une enveloppe autour du site, avec les notifications push). Tout est expliqué dans [`mobile/README.md`](mobile/README.md) : comptes à créer, notifications, publication. Railway ignore ce dossier.
+
 ## Parrainage, carte et photos
 
 - **Parrainage** : fermé par défaut. Pour l'ouvrir, ajouter la variable `REFERRAL_CREDITS` dans Railway (par exemple `2`) : c'est le nombre de crédits offerts au parrain et au filleul, versés au premier paiement du filleul.

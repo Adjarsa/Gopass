@@ -388,3 +388,57 @@ def test_referral(monkeypatch):
         assert godmother.get("/api/me").json()["credits"] == 3
         assert admin.post("/api/admin/payments/cash", json={"email": "x@test.dz", "plan_id": plan_id}).status_code == 200
         assert other.get("/api/me").json()["credits"] == credits
+
+
+def test_push_notifications(monkeypatch):
+    from app import push
+    sent = []
+    with client() as admin, client() as a, client() as stranger, client() as manager:
+        login(admin, "admin@test.dz")
+        _member(a, "push@test.dz")
+        plan_id = admin.get("/api/plans").json()[0]["id"]
+        assert admin.post("/api/admin/payments/cash", json={"email": "push@test.dz", "plan_id": plan_id}).status_code == 200
+        token = "fcm-token-" + "x" * 40
+        # --- sans Firebase configuré : rien ne part, rien ne casse
+        assert admin.get("/api/config").json()["push"] is False
+        assert stranger.post("/api/push/token", json={"token": token}).status_code == 401
+        assert a.post("/api/push/token", json={"token": token, "platform": "android"}).status_code == 200
+        uid = a.get("/api/me").json()["id"]
+        assert push.notify(uid, "reminder", title="Yoga", time="18:30", studio="Zen") == 0
+        # --- Firebase configuré (envoi simulé)
+        monkeypatch.setattr(core.settings, "firebase_service_account", '{"project_id": "p"}')
+        results = {"default": "ok"}
+        monkeypatch.setattr(push, "deliver", lambda tok, title, body, route: (sent.append((tok, title, body, route)), results.get(tok, "ok"))[1])
+        assert admin.get("/api/config").json()["push"] is True
+        assert push.notify(uid, "reminder", title="Yoga", time="18:30", studio="Zen") == 1
+        assert sent[-1] == (token, "C'est bientôt l'heure", "Yoga à 18:30, Zen. Pensez à votre QR code.", "compte")
+        # --- rappel avant un cours : une seule fois
+        login(manager, "file@test.dz")
+        start = core.now_local() + timedelta(hours=1)
+        with core.SessionLocal() as db:
+            studio_id = db.scalar(select(core.User.studio_id).where(core.User.email == "file@test.dz"))
+            s = core.ClassSession(studio_id=studio_id, discipline="yoga", title="Yoga du soir", starts_at=start, duration=60,
+                                  capacity=5, gopass_spots=5, reference_price=400, credits=1)
+            db.add(s); db.commit(); sid = s.id
+        assert a.post("/api/bookings", json={"session_id": sid}).status_code == 200
+        sent.clear()
+        assert push.send_due() >= 1 and [x for x in sent if x[1] == "C'est bientôt l'heure" and "Yoga du soir" in x[2]]
+        sent.clear()
+        push.send_due()
+        assert not [x for x in sent if "Yoga du soir" in x[2]]
+        # --- annulation par le studio : notification ; jeton périmé : supprimé
+        results[token] = "gone"
+        sent.clear()
+        assert manager.post(f"/api/studio/sessions/{sid}/cancel").status_code == 200
+        assert [x for x in sent if x[1] == "Séance annulée"]
+        with core.SessionLocal() as db:
+            assert db.scalar(select(core.DeviceToken.id).where(core.DeviceToken.token == token)) is None
+        # --- un appareil ne reçoit que pour le dernier compte connecté ; la déconnexion le détache
+        results.clear()
+        assert a.post("/api/push/token", json={"token": token}).status_code == 200
+        assert admin.post("/api/push/token", json={"token": token}).status_code == 200
+        assert push.notify(uid, "reminder", title="Yoga", time="18:30", studio="Zen") == 0
+        assert a.request("DELETE", "/api/push/token", json={"token": token}).status_code == 200      # pas le sien : sans effet
+        assert admin.request("DELETE", "/api/push/token", json={"token": token}).status_code == 200
+        with core.SessionLocal() as db:
+            assert db.scalar(select(core.DeviceToken.id).where(core.DeviceToken.token == token)) is None

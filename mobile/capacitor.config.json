@@ -1,0 +1,18 @@
+{
+  "appId": "dz.gopass.app",
+  "appName": "Gopass",
+  "webDir": "www",
+  "backgroundColor": "#FFFFFF",
+  "server": {
+    "url": "https://web-production-b083ecf1.up.railway.app",
+    "errorPath": "hors-ligne.html",
+    "allowNavigation": ["pay.chargily.net", "pay.chargily.com", "*.chargily.net", "*.chargily.com"]
+  },
+  "ios": { "contentInset": "never" },
+  "plugins": {
+    "FirebaseMessaging": { "presentationOptions": ["alert", "badge", "sound"] }
+  },
+  "experimental": {
+    "ios": { "spm": { "packageOptions": { "@capacitor-firebase/messaging": { "symlink": true } } } }
+  }
+}

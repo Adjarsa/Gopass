@@ -1,0 +1,7 @@
+node_modules/
+# Fichiers privés : jamais dans le dépôt (le dépôt est public)
+android/app/google-services.json
+ios/App/App/GoogleService-Info.plist
+*.jks
+*.keystore
+*.p8
