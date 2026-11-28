@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 import bcrypt
 import jwt
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, String, Text, UniqueConstraint, create_engine
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, LargeBinary, String, Text, UniqueConstraint, create_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 
@@ -35,6 +35,7 @@ class Settings:
     smtp_user = _env("SMTP_USER")
     smtp_password = _env("SMTP_PASSWORD")
     mail_from = _env("MAIL_FROM")
+    referral_credits = int(_env("REFERRAL_CREDITS", "0"))  # crédits offerts au parrain et au filleul ; 0 = parrainage fermé
     brevo_api_key = _env("BREVO_API_KEY")  # envoi par API HTTPS (Railway bloque SMTP hors offre Pro)
 
     @property
@@ -233,6 +234,74 @@ class ContactMessage(Base):
     message: Mapped[str] = mapped_column(Text)
     handled: Mapped[bool] = mapped_column(Boolean, default=False)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+
+
+# Les tables ci-dessous ont été ajoutées après la mise en ligne : elles sont créées au démarrage,
+# sans modifier les tables existantes.
+class Waitlist(Base):
+    """File d'attente d'une séance complète, dans l'ordre d'inscription."""
+    __tablename__ = "waitlist"
+    __table_args__ = (UniqueConstraint("session_id", "user_id", name="uq_wait"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("sessions.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+    session: Mapped[ClassSession] = relationship()
+
+
+class Favorite(Base):
+    __tablename__ = "favorites"
+    __table_args__ = (UniqueConstraint("user_id", "studio_id", name="uq_fav"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"))
+
+
+class Review(Base):
+    """Avis laissé après une séance dont l'arrivée a été validée : un avis par réservation."""
+    __tablename__ = "reviews"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), index=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id"), unique=True)
+    rating: Mapped[int] = mapped_column(Integer)
+    comment: Mapped[str] = mapped_column(Text, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+    user: Mapped[User] = relationship()
+    studio: Mapped[Studio] = relationship()
+
+
+class StudioMedia(Base):
+    """Photo du studio, gardée en base : le disque de l'hébergeur est effacé à chaque déploiement."""
+    __tablename__ = "studio_media"
+    studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), primary_key=True)
+    content_type: Mapped[str] = mapped_column(String(30))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+
+
+class StudioPlace(Base):
+    __tablename__ = "studio_places"
+    studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), primary_key=True)
+    address: Mapped[str] = mapped_column(String(200), default="")
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lng: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+
+class Referral(Base):
+    """Code de parrainage d'un membre."""
+    __tablename__ = "referrals"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    code: Mapped[str] = mapped_column(String(12), unique=True, index=True)
+
+
+class ReferralUse(Base):
+    """Un filleul et son parrain. La récompense part au premier paiement du filleul."""
+    __tablename__ = "referral_uses"
+    referred_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    referrer_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+    rewarded_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 class Payout(Base):

@@ -218,6 +218,34 @@ td.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 tfoot td{font-weight:600;border-bottom:0}
 form.inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 form.inline input{min-height:44px;padding:6px 10px;border-radius:8px;border:1px solid var(--line2);font:inherit;font-size:15px;width:140px}
+.cover{position:relative;height:220px;background:var(--mist);display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:64px;font-weight:600;color:var(--line2)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .over{position:absolute;top:14px;display:flex;align-items:center;justify-content:center;width:44px;height:44px;background:#fff;border:0;border-radius:8px;color:var(--ink);cursor:pointer;text-decoration:none}
+.cover .over.start{inset-inline-start:16px}.cover .over.end{inset-inline-end:16px}
+html[dir="rtl"] .flip{transform:scaleX(-1)}
+.thumb{flex:none;width:76px;height:76px;border-radius:8px;background:var(--mist);object-fit:cover;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:600}
+.heart{flex:none;width:44px;height:44px;background:none;border:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--ink)}
+.heart[aria-pressed="true"]{color:var(--accent)}.heart[aria-pressed="true"] path{fill:currentColor}
+.rate{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.srow{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;column-gap:14px;align-items:start;padding:14px 0;border-bottom:1px solid var(--line)}
+.srow a.main{display:flex;flex-direction:column;gap:4px;min-width:0;text-decoration:none;color:var(--ink)}
+.seg{display:inline-grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--ink);border-radius:8px;overflow:hidden}
+.seg button{min-height:44px;padding:0 16px;background:#fff;border:0;font:inherit;font-size:14px;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:500}
+#map,#pickmap{height:340px;border-radius:var(--r);border:1px solid var(--line);background:var(--mist);z-index:0}
+#pickmap{height:260px}
+.pin{background:var(--ink);color:#fff;border-radius:15px;padding:0 10px;height:30px;display:inline-flex;align-items:center;font:600 13px/1 var(--body);white-space:nowrap;box-shadow:0 0 0 2px #fff;transform:translate(-50%,-50%)}
+.pin.me{background:var(--accent);color:var(--ink)}
+.leaflet-container{font-family:var(--body)}
+.buybar{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:1px solid var(--line)}
+.stars{display:flex;gap:4px;direction:ltr;justify-content:flex-start}
+.stars label{cursor:pointer;color:var(--line2);display:flex;min-width:44px;min-height:44px;align-items:center;justify-content:center}
+.stars input{position:absolute;opacity:0;width:1px;height:1px}
+.stars label.on{color:var(--accent)}.stars input:focus-visible+svg{outline:3px solid var(--ink);outline-offset:3px;border-radius:4px}
+.review{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.people{font-size:14px;font-weight:300}
+#scanbox{position:relative;background:#000;border-radius:var(--r);overflow:hidden;aspect-ratio:1/1}
+#scanbox video{width:100%;height:100%;object-fit:cover;display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tabbar{display:none}
 @media (max-width:760px){
@@ -230,6 +258,8 @@ form.inline input{min-height:44px;padding:6px 10px;border-radius:8px;border:1px 
   .hero{padding-block:8px 0}
   .search select{max-width:36%;padding:0 8px}.search button{padding:0 14px}.search button span{display:none}
   body{padding-bottom:66px}
+  .cover{margin-inline:-20px;height:210px}
+  .buybar{position:sticky;bottom:60px;background:#fff;margin-inline:-20px;padding:14px 20px 16px;z-index:5}
   #toast{bottom:80px}
   dialog{margin:auto auto 0;max-width:100%;border-radius:16px 16px 0 0;max-height:92vh;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
   .ticket .t-mid{grid-template-columns:112px minmax(0,1fr);column-gap:14px}.ticket .t-qr svg{width:112px;height:112px}.ticket .t-code{font-size:20px}
@@ -431,6 +461,45 @@ pwCurrent: ["Mot de passe actuel", "Current password", "كلمة المرور ا
 pwNew: ["Nouveau mot de passe", "New password", "كلمة المرور الجديدة"],
 pwSave: ["Mettre à jour", "Update", "تحديث"],
 pwOk: ["Mot de passe mis à jour.", "Password updated.", "تم تحديث كلمة المرور."],
+waitJoin: ["M'inscrire sur la liste d'attente", "Join the waiting list", "انضم إلى قائمة الانتظار"],
+waitLeave: ["Quitter la liste d'attente", "Leave the waiting list", "غادر قائمة الانتظار"],
+waitInfo: ["Si une place se libère, vous êtes inscrit automatiquement et vos crédits sont débités. Vous êtes prévenu par e-mail et pouvez quitter la liste à tout moment.", "If a spot opens up, you are booked automatically and your credits are charged. You get an email and can leave the list at any time.", "إذا توفّر مكان، يتم تسجيلك تلقائيًا وتُخصم أرصدتك. تصلك رسالة ويمكنك مغادرة القائمة في أي وقت."],
+waitYou: ["Vous êtes sur la liste d'attente, en position", "You are on the waiting list, position", "أنت في قائمة الانتظار، الترتيب"],
+waitTag: ["Liste d'attente", "Waiting list", "قائمة الانتظار"], waitMine: ["En attente, n°", "Waiting, no.", "في الانتظار، رقم"],
+waitOk: ["Vous êtes sur la liste d'attente.", "You are on the waiting list.", "تمت إضافتك إلى قائمة الانتظار."], waitGone: ["Vous avez quitté la liste d'attente.", "You left the waiting list.", "غادرت قائمة الانتظار."],
+waitTitle: ["Listes d'attente", "Waiting lists", "قوائم الانتظار"],
+waitClosedP: ["Complet. La liste d'attente est fermée à l'approche du cours.", "Full. The waiting list closes shortly before the class.", "مكتمل. تُغلق قائمة الانتظار قبيل الحصة."],
+eWaitClosed: ["La liste d'attente est fermée pour ce cours.", "The waiting list is closed for this class.", "قائمة الانتظار مغلقة لهذه الحصة."],
+eNotFull: ["Il reste des places : réservez directement.", "There are spots left: book directly.", "ما زالت هناك أماكن: احجز مباشرة."],
+favAdd: ["Ajouter aux favoris", "Add to favourites", "أضف إلى المفضلة"], favDel: ["Retirer des favoris", "Remove from favourites", "أزل من المفضلة"],
+favTitle: ["Mes studios favoris", "My favourite studios", "استوديوهاتي المفضلة"], favOnly: ["Favoris", "Favourites", "المفضلة"],
+favLogin: ["Connectez-vous pour garder vos studios favoris.", "Log in to keep your favourite studios.", "سجّل الدخول لحفظ استوديوهاتك المفضلة."],
+vList: ["Liste", "List", "قائمة"], vMap: ["Carte", "Map", "خريطة"], nearMe: ["Autour de moi", "Near me", "بالقرب مني"],
+geoNo: ["Position indisponible. Autorisez la localisation dans votre navigateur.", "Location unavailable. Allow location access in your browser.", "الموقع غير متاح. اسمح بتحديد الموقع في متصفحك."],
+mapEmpty: ["Les studios n'ont pas encore indiqué leur position.", "Studios have not set their location yet.", "لم تحدد الاستوديوهات موقعها بعد."],
+mapFail: ["La carte n'a pas pu se charger.", "The map could not load.", "تعذّر تحميل الخريطة."],
+km: ["km", "km", "كم"], route: ["Itinéraire", "Directions", "الاتجاهات"], calendar: ["Calendrier", "Calendar", "التقويم"],
+reviewsT: ["Avis", "Reviews", "التقييمات"], noReviews: ["Pas encore d'avis.", "No reviews yet.", "لا توجد تقييمات بعد."],
+reviewsHint: ["Les avis viennent de membres dont la présence a été validée par le studio.", "Reviews come from members whose attendance was confirmed by the studio.", "التقييمات من أعضاء أكّد الاستوديو حضورهم."],
+reviewBtn: ["Donner mon avis", "Leave a review", "أضف تقييمي"], reviewTitle: ["Votre avis sur", "Your review of", "تقييمك لـ"],
+reviewNote: ["Note", "Rating", "التقييم"], reviewText: ["Commentaire (facultatif)", "Comment (optional)", "تعليق (اختياري)"], reviewSend: ["Publier mon avis", "Post my review", "انشر تقييمي"],
+reviewOk: ["Merci, votre avis est publié.", "Thank you, your review is posted.", "شكرًا، تم نشر تقييمك."], reviewPick: ["Choisissez une note de 1 à 5.", "Pick a rating from 1 to 5.", "اختر تقييمًا من 1 إلى 5."],
+eReviewNo: ["Un avis se donne après une séance à laquelle vous avez assisté.", "You can review after a class you attended.", "يمكنك التقييم بعد حصة حضرتها."], eReviewDone: ["Vous avez déjà donné votre avis sur cette séance.", "You already reviewed this class.", "لقد قيّمت هذه الحصة من قبل."],
+onN: ["sur", "from", "من"], upcomingAt: ["Prochains cours", "Upcoming classes", "الحصص القادمة"], aboutStudio: ["À propos du studio", "About the studio", "عن الاستوديو"],
+notFound: ["Cette page n'est plus disponible.", "This page is no longer available.", "هذه الصفحة لم تعد متاحة."],
+refTitle: ["Invitez une amie", "Invite a friend", "ادعُ صديقة"], refShare: ["Partager mon lien", "Share my link", "شارك رابطي"], refCopied: ["Lien copié.", "Link copied.", "تم نسخ الرابط."],
+refP1: ["Vous recevez chacune", "You each get", "تحصل كل منكما على"], refP2: ["dès sa première formule.", "as soon as she buys her first plan.", "عند شرائها أول اشتراك."],
+refText: ["Rejoins-moi sur Gopass : un seul pass pour tous les studios.", "Join me on Gopass: one pass for every studio.", "انضمي إليّ على Gopass: بطاقة واحدة لكل الاستوديوهات."],
+refHello: ["Vous avez été invitée : des crédits vous seront offerts à votre première formule.", "You were invited: bonus credits come with your first plan.", "تمت دعوتك: ستحصلين على أرصدة هدية مع أول اشتراك."],
+myCard: ["Ma fiche studio", "My studio page", "صفحة الاستوديو"], cardP: ["Ce que les membres voient sur la page de votre studio.", "What members see on your studio page.", "ما يراه الأعضاء في صفحة الاستوديو."],
+photoT: ["Photo du studio", "Studio photo", "صورة الاستوديو"], photoBtn: ["Choisir une photo", "Choose a photo", "اختر صورة"], photoOk: ["Photo enregistrée.", "Photo saved.", "تم حفظ الصورة."],
+ePhoto: ["Photo refusée : utilisez une image JPEG, PNG ou WebP.", "Photo rejected: use a JPEG, PNG or WebP image.", "رُفضت الصورة: استخدم صورة JPEG أو PNG أو WebP."],
+pArea: ["Quartier", "Area", "الحي"], pDesc: ["Description", "Description", "الوصف"], pAddr: ["Adresse", "Address", "العنوان"],
+pPos: ["Position sur la carte", "Position on the map", "الموقع على الخريطة"], pPosHint: ["Touchez la carte à l'endroit du studio.", "Tap the map where the studio is.", "اضغط على الخريطة في مكان الاستوديو."],
+pPosSet: ["Position enregistrée.", "Position set.", "تم تحديد الموقع."], pPosNone: ["Aucune position.", "No position yet.", "لا يوجد موقع."], cardOk: ["Fiche enregistrée.", "Page saved.", "تم حفظ الصفحة."],
+scan: ["Scanner le QR code", "Scan the QR code", "امسح رمز QR"], scanP: ["Placez le QR code du membre devant la caméra.", "Hold the member's QR code in front of the camera.", "ضع رمز QR الخاص بالعضو أمام الكاميرا."],
+scanNo: ["Caméra indisponible. Saisissez le code à la main.", "Camera unavailable. Type the code instead.", "الكاميرا غير متاحة. أدخل الرمز يدويًا."],
+peopleT: ["Inscrits", "Booked", "المسجّلون"], peopleNone: ["Personne pour l'instant.", "Nobody yet.", "لا أحد حتى الآن."], arrived: ["arrivé", "arrived", "حضر"], waitingN: ["en liste d'attente", "on the waiting list", "في قائمة الانتظار"],
 tMorning: ["Matin", "Morning", "صباحًا"], tAfternoon: ["Après-midi", "Afternoon", "بعد الظهر"], tEvening: ["Soir", "Evening", "مساءً"],
 all: ["Tout", "All", "الكل"], allCities: ["Toutes les villes", "All cities", "كل المدن"],
 searchPh: ["Discipline, studio, quartier", "Activity, studio, area", "نشاط، استوديو، حي"], searchGo: ["Rechercher", "Search", "بحث"],
@@ -534,6 +603,13 @@ function route() {
     D.resetToken = h.slice(7); h = "compte";
     try { history.replaceState(null, "", location.pathname + "#compte"); } catch (e) {}
   }
+  var m = /^(seance|studio)=(\d+)$/.exec(h);
+  if (m) { D.pageId = m[2]; return m[1]; }
+  if (h.indexOf("parrain=") === 0) { /* lien de parrainage : on garde le code pour l'inscription */
+    try { localStorage.setItem("gopass-ref", h.slice(8).replace(/[^A-Za-z0-9]/g, "").slice(0, 12)); } catch (e) {}
+    AUTH = "register"; h = "compte";
+    try { history.replaceState(null, "", location.pathname + "#compte"); } catch (e) {}
+  }
   return ROUTES.indexOf(h) !== -1 ? h : "accueil"; }
 function go(r) { if (route() === r) { show(false); } else { location.hash = r; } }
 function isMember() { return D.me && D.me.role === "member"; }
@@ -543,6 +619,7 @@ function toast(msg) { var el = document.getElementById("toastMsg"); el.textConte
 var dlg = document.getElementById("dlg"), dlgBody = document.getElementById("dlgBody");
 function openDlg(html) { dlgBody.innerHTML = html; if (dlg.showModal) { if (!dlg.open) { dlg.showModal(); } } else { dlg.setAttribute("open", ""); } }
 function closeDlg() { dlg.removeAttribute("data-lock"); if (dlg.open) { dlg.close(); } }
+dlg.addEventListener("close", function () { if (typeof stopScan === "function") { stopScan(); } });
 
 /* ================= Appels au serveur ================= */
 async function api(method, path, body) {
@@ -591,12 +668,35 @@ function placeOf(c) { return c.studio + (c.area ? ", " + c.area : (c.city ? ", "
 function ttRow(c, sub) {
   var state;
   if (c.mine) { state = '<span class="tt-state mine">' + t("booked") + "</span>"; }
-  else if (c.left <= 0) { state = '<span class="tt-state off">' + t("full") + "</span>"; }
+  else if (c.wait) { state = '<span class="tt-state mine">' + t("waitMine") + c.wait + "</span>"; }
+  else if (c.left <= 0) { state = '<span class="tt-state' + (c.wait_open ? " mine" : " off") + '">' + t(c.wait_open ? "waitTag" : "full") + "</span>"; }
   else { state = '<span class="tt-state' + (c.left <= 2 ? " few" : "") + '">' + places(c.left) + "</span>"; }
-  return '<button type="button" class="tt-row" data-act="open" data-id="' + c.id + '"><span class="tt-when"><span class="tt-time">' + timeOf(c.start) + '</span><span class="tt-sub">' + (sub === "day" ? esc(shortDay(dateOf(c.start))) : c.duration + " " + t("min")) + "</span></span>" +
+  return '<a class="tt-row" href="#seance=' + c.id + '"><span class="tt-when"><span class="tt-time">' + timeOf(c.start) + '</span><span class="tt-sub">' + (sub === "day" ? esc(shortDay(dateOf(c.start))) : c.duration + " " + t("min")) + "</span></span>" +
     '<span class="tt-main"><span class="tt-title">' + esc(c.title) + '</span><span class="tt-place">' + esc(placeOf(c)) + "</span></span>" +
-    '<span class="tt-side"><span class="tt-cred">' + credits(c.credits) + "</span>" + state + "</span></button>";
+    '<span class="tt-side"><span class="tt-cred">' + credits(c.credits) + "</span>" + state + "</span></a>";
 }
+var STAR = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="m7 1.2 1.8 3.7 4 .6-2.9 2.8.7 4L7 10.4l-3.6 1.9.7-4L1.2 5.5l4-.6Z" fill="currentColor"/></svg>';
+function studioById(id) { return D.studios.filter(function (x) { return String(x.id) === String(id); })[0] || null; }
+function isFav(id) { return Boolean(D.me && D.me.favorites && D.me.favorites.indexOf(Number(id)) !== -1); }
+function heart(x, cls) {
+  var on = isFav(x.id);
+  return '<button type="button" class="' + (cls || "heart") + '" data-act="fav" data-id="' + x.id + '" aria-pressed="' + on + '" aria-label="' + t(on ? "favDel" : "favAdd") + " : " + esc(x.name) + '"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16.5s-6-3.6-6-8a3.4 3.4 0 0 1 6-2.1 3.4 3.4 0 0 1 6 2.1c0 4.4-6 8-6 8Z" fill="' + (on ? "#FF6B35" : "none") + '" stroke="' + (on ? "#FF6B35" : "currentColor") + '" stroke-width="1.6" stroke-linejoin="round"/></svg></button>';
+}
+function rating(x) { return x && x.reviews ? '<span class="rate">' + STAR + '<span dir="ltr">' + String(x.rating).replace(".", lang === "fr" ? "," : ".") + "</span> " + t("onN") + " " + x.reviews + " " + t("reviewsT").toLowerCase() + "</span>" : ""; }
+function cover(x, backHref) {
+  return '<div class="cover">' + (x && x.photo ? '<img src="' + esc(x.photo) + '" alt="">' : '<span aria-hidden="true">' + esc(((x && x.name) || "g").charAt(0).toUpperCase()) + "</span>") +
+    '<a class="over start" href="#' + backHref + '" aria-label="' + t("back") + '"><svg class="flip" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.5 5.5 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>' +
+    (x ? heart(x, "over end") : "") + "</div>";
+}
+function mapsUrl(x) { return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.lat + "," + x.lng); }
+function distKm(a, b) { /* distance à vol d'oiseau */
+  var R = 6371, p = Math.PI / 180, dLat = (b.lat - a.lat) * p, dLng = (b.lng - a.lng) * p;
+  var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(a.lat * p) * Math.cos(b.lat * p) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function kmText(v) { return (v < 10 ? v.toFixed(1) : String(Math.round(v))).replace(".", lang === "fr" ? "," : ".") + " " + t("km"); }
+function hasRef() { try { return Boolean(localStorage.getItem("gopass-ref")); } catch (e) { return false; } }
+function missing() { return '<div class="wrap page narrow"><div class="empty"><p>' + t("notFound") + '</p><a class="btn dark" href="#cours">' + t("ctaClasses") + "</a></div></div>"; }
 function cityOptions(cur) {
   var cities = [];
   D.studios.forEach(function (x) { if (cities.indexOf(x.city) === -1) { cities.push(x.city); } });
@@ -669,16 +769,62 @@ PAGES.cours = function () {
 };
 
 PAGES.studios = function () {
-  var rows = D.studios.map(function (x) {
-    return '<article class="item" style="align-items:flex-start;flex-wrap:nowrap"><span class="mono" aria-hidden="true">' + esc((x.name || "?").charAt(0).toUpperCase()) + '</span><div class="grow" style="display:flex;flex-direction:column;gap:4px"><h3>' + esc(x.name) + '</h3><p class="meta"><span>' + esc(x.area ? x.area + ", " + x.city : x.city) + "</span></p>" +
-      (x.disciplines.length ? '<p class="small" style="color:var(--ink)">' + esc(x.disciplines.map(discName).join(", ")) + "</p>" : "") + (x.desc ? '<p class="small">' + esc(x.desc) + "</p>" : "") +
-      '<div style="margin-top:6px"><button class="btn small" data-act="studio-classes" data-id="' + x.id + '">' + t("seeClasses") + "</button></div></div></article>";
+  var view = D.studioView || "list", list = D.studios.slice();
+  if (D.favOnly) { list = list.filter(function (x) { return isFav(x.id); }); }
+  if (D.geo) { list.forEach(function (x) { x.km = x.lat != null ? distKm(D.geo, x) : null; }); list.sort(function (a, b) { return (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km); }); }
+  var rows = list.map(function (x) {
+    var nx = D.sessions.filter(function (c) { return c.studio_id === x.id; })[0];
+    return '<article class="srow">' + (x.photo ? '<img class="thumb" src="' + esc(x.photo) + '" alt="" loading="lazy">' : '<span class="thumb" aria-hidden="true">' + esc((x.name || "?").charAt(0).toUpperCase()) + "</span>") +
+      '<a class="main" href="#studio=' + x.id + '"><h3>' + esc(x.name) + '</h3><span class="small">' + esc(x.area ? x.area + ", " + x.city : x.city) + (D.geo && x.km != null ? " · " + kmText(x.km) : "") + "</span>" + rating(x) +
+      (x.disciplines.length ? '<span class="small">' + esc(x.disciplines.map(discName).join(", ")) + "</span>" : "") +
+      (nx ? '<span class="tt-state num">' + esc(shortDay(dateOf(nx.start))) + ', <span dir="ltr">' + timeOf(nx.start) + "</span> · " + credits(nx.credits) + "</span>" : "") + "</a>" + heart(x) + "</article>";
   }).join("");
-  return '<div class="wrap page narrow"><h1>' + t("studiosTitle") + "</h1>" + (rows ? '<div class="list" style="border-top:2px solid var(--ink)">' + rows + "</div>" : '<div class="empty"><p>' + t("noStudios") + "</p></div>") +
+  var tools = '<div class="between" style="align-items:center"><div class="seg" role="group" aria-label="' + t("vList") + " / " + t("vMap") + '"><button type="button" data-act="studio-view" data-id="list" aria-pressed="' + (view === "list") + '">' + t("vList") + '</button><button type="button" data-act="studio-view" data-id="map" aria-pressed="' + (view === "map") + '">' + t("vMap") + "</button></div>" +
+    '<div class="row"><button type="button" class="btn small' + (D.geo ? " dark" : "") + '" data-act="near" aria-pressed="' + Boolean(D.geo) + '">' + t("nearMe") + "</button>" + (isMember() ? '<button type="button" class="btn small' + (D.favOnly ? " dark" : "") + '" data-act="fav-only" aria-pressed="' + Boolean(D.favOnly) + '">' + t("favOnly") + "</button>" : "") + "</div></div>";
+  return '<div class="wrap page narrow" style="gap:16px"><h1>' + t("studiosTitle") + "</h1>" + tools + (view === "map" ? '<div id="map" role="region" aria-label="' + t("vMap") + '"></div><p class="small" id="mapNote"></p>' : "") +
+    (rows ? '<div style="border-top:2px solid var(--ink)">' + rows + "</div>" : '<div class="empty"><p>' + t("noStudios") + "</p></div>") +
     '<section style="display:flex;flex-direction:column;gap:16px;margin-top:24px"><h2>' + t("partnerTitle") + '</h2><p class="lead">' + t("partnerP") + "</p>" +
     '<form class="stack" data-form="partner" novalidate>' + field("p-name", t("pName"), 'name="name" autocomplete="organization"') + field("p-city", t("pCity"), 'name="city"') +
     field("p-email", t("pEmail"), 'name="email" type="email" dir="ltr" autocomplete="email"') + field("p-disc", t("pDisc"), 'name="disciplines"') +
     '<button class="btn dark" type="submit">' + t("send") + "</button>" + note("partner") + "</form></section></div>";
+};
+
+PAGES.seance = function () {
+  var c = D.sessions.filter(function (x) { return String(x.id) === String(D.pageId); })[0]; if (!c) { return missing(); }
+  var st = studioById(c.studio_id), member = isMember(), enough = member && D.me.credits >= c.credits, full = c.left <= 0, cta, state;
+  if (c.mine) { state = '<p class="tt-state mine">' + t("booked") + "</p>"; cta = '<a class="btn dark block" href="#compte">' + t("showQr") + "</a>"; }
+  else if (c.wait) { state = '<p class="tt-state mine">' + t("waitYou") + " " + c.wait + ".</p>"; cta = '<button class="btn block" data-act="wait-leave" data-id="' + c.id + '">' + t("waitLeave") + "</button>"; }
+  else if (full && !c.wait_open) { state = '<p class="tt-state off">' + t("full") + "</p>"; cta = '<p class="notice">' + t("waitClosedP") + "</p>"; }
+  else {
+    state = full ? '<p class="tt-state off">' + t("full") + "</p>" : '<p class="tt-state' + (c.left <= 2 ? " few" : "") + '">' + places(c.left) + "</p>";
+    if (!D.me) { cta = '<button class="btn accent block" data-act="need-login">' + t("loginToBook") + "</button>"; }
+    else if (!member) { cta = '<p class="notice">' + t("forbidden") + "</p>"; }
+    else if (!enough) { cta = '<p class="err">' + t("needCredits") + '</p><a class="btn accent block" href="#formules">' + t("topUpToBook") + "</a>"; }
+    else if (full) { cta = '<p class="small">' + t("waitInfo") + '</p><button class="btn dark block" style="min-height:54px;font-size:16px" data-act="wait-join" data-id="' + c.id + '">' + t("waitJoin") + "</button>"; }
+    else { cta = '<button class="btn accent block" style="min-height:54px;font-size:17px" data-act="book-yes" data-id="' + c.id + '">' + t("bookThis") + "</button>"; }
+  }
+  var side = member && !c.mine ? '<span class="small num">' + (enough ? t("after") + " " + credits(D.me.credits - c.credits) : t("youHave") + " " + credits(D.me.credits)) + "</span>" : "";
+  var where = st ? [st.address, st.area, st.city].filter(Boolean).join(", ") : (c.area ? c.area + ", " + c.city : c.city);
+  return '<div class="wrap page narrow" style="gap:18px;padding-top:0">' + cover(st || { id: c.studio_id, name: c.studio }, "cours") + '<div style="display:flex;flex-direction:column;gap:6px">' + state + "<h1>" + esc(c.title) + '</h1><p class="num" style="font-size:17px">' + esc(fmtDay(dateOf(c.start))) + ', <span dir="ltr">' + timeOf(c.start) + "</span></p></div>" +
+    '<div class="between" style="align-items:center;padding:14px 0;border-block:1px solid var(--line)"><a href="#studio=' + c.studio_id + '" style="display:flex;flex-direction:column;gap:3px;text-decoration:none;min-width:0"><b style="font-weight:500;font-size:16px">' + esc(c.studio) + '</b><span class="small">' + esc(where) + "</span>" + rating(st) + "</a>" +
+    (st && st.lat != null ? '<a class="btn small" href="' + mapsUrl(st) + '" target="_blank" rel="noopener">' + t("route") + "</a>" : "") + "</div>" +
+    '<dl class="facts"><div><dt>' + t("dDuration") + '</dt><dd class="num">' + c.duration + " " + t("min") + "</dd></div><div><dt>" + t("fDisc") + "</dt><dd>" + esc(discName(c.discipline)) + "</dd></div><div><dt>" + t("dPlaces") + '</dt><dd class="num">' + c.left + " / " + c.spots + "</dd></div></dl>" +
+    (st && st.desc ? '<div style="display:flex;flex-direction:column;gap:6px"><h2 style="font-size:17px">' + t("aboutStudio") + '</h2><p class="muted" style="font-weight:300">' + esc(st.desc) + "</p></div>" : "") +
+    '<p class="notice">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + "</p>" +
+    '<div class="buybar"><div class="total"><b>' + credits(c.credits) + "</b>" + side + "</div>" + cta + "</div></div>";
+};
+
+PAGES.studio = function () {
+  var x = D.studioDetail && String(D.studioDetail.id) === String(D.pageId) ? D.studioDetail : null; if (!x) { return missing(); }
+  var next = D.sessions.filter(function (c) { return String(c.studio_id) === String(x.id); }).slice(0, 12).map(function (c) { return ttRow(c, "day"); }).join("");
+  var revs = x.review_list.map(function (r) {
+    return '<div class="review"><div class="between"><b style="font-weight:500">' + esc(r.name) + '</b><span class="rate" role="img" aria-label="' + r.rating + ' / 5">' + STAR + '<span dir="ltr">' + r.rating + ' / 5</span></span></div>' + (r.comment ? '<p style="font-weight:300">' + esc(r.comment) + "</p>" : "") + '<span class="small">' + esc(fmtDate(dateOf(r.at))) + "</span></div>"; }).join("");
+  return '<div class="wrap page narrow" style="gap:18px;padding-top:0">' + cover(x, "studios") + '<div style="display:flex;flex-direction:column;gap:6px"><h1>' + esc(x.name) + '</h1><p class="muted">' + esc([x.address, x.area, x.city].filter(Boolean).join(", ")) + "</p>" + rating(x) + "</div>" +
+    (x.disciplines.length ? '<p class="row">' + x.disciplines.map(function (d) { return '<span class="badge">' + esc(discName(d)) + "</span>"; }).join("") + "</p>" : "") +
+    (x.desc ? '<p style="font-weight:300">' + esc(x.desc) + "</p>" : "") +
+    (x.lat != null ? '<div><a class="btn" href="' + mapsUrl(x) + '" target="_blank" rel="noopener">' + t("route") + "</a></div>" : "") +
+    '<div><div class="tt-head"><h2>' + t("upcomingAt") + "</h2></div>" + (next || '<div class="empty"><p>' + t("noClass") + "</p></div>") + "</div>" +
+    '<div><div class="tt-head"><h2>' + t("reviewsT") + "</h2>" + rating(x) + "</div>" + (revs || '<div class="empty"><p>' + t("noReviews") + "</p></div>") + '<p class="small" style="margin-top:10px">' + t("reviewsHint") + "</p></div></div>";
 };
 
 PAGES.formules = function () {
@@ -697,7 +843,7 @@ PAGES.compte = function () {
       '<form class="stack" data-form="' + (reg ? "signup" : "login") + '" novalidate>' + (reg ? field("u-name", t("name"), 'name="name" autocomplete="given-name"') : "") +
       field("u-email", t("email"), 'name="email" type="email" dir="ltr" autocomplete="email"') +
       field("u-pw", t("password"), 'name="password" type="password" dir="ltr" autocomplete="' + (reg ? "new-password" : "current-password") + '"') +
-      (reg ? '<p class="small">' + t("pwHint") + "</p>" : "") +
+      (reg ? '<p class="small">' + t("pwHint") + "</p>" + (hasRef() && D.cfg.referral_credits ? '<p class="notice">' + t("refHello") + "</p>" : "") : "") +
       '<button class="btn dark" type="submit">' + t(reg ? "create" : "loginBtn") + "</button>" + note("auth") +
       (reg ? "" : '<p><button type="button" class="link" data-act="forgot">' + t("fgLink") + "</button></p>") +
       '<p class="small">' + t(reg ? "haveAccount" : "noAccount") + ' <button type="button" class="btn small" data-act="auth-mode">' + t(reg ? "loginBtn" : "create") + "</button></p></form></div>";
@@ -711,6 +857,9 @@ PAGES.compte = function () {
   function row(b) {
     var d = dateOf(b.start);
     var open = b.upcoming ? '<button type="button" class="tt-row" data-act="ticket" data-id="' + b.id + '">' : '<div class="tt-row" style="cursor:default">';
+    if (b.can_review) {
+      return '<div class="tt-row" style="cursor:default"><span class="tt-when"><span class="tt-time">' + timeOf(b.start) + '</span><span class="tt-sub">' + esc(shortDay(d)) + '</span></span><span class="tt-main"><span class="tt-title">' + esc(b.title) + '</span><span class="tt-place">' + esc(b.studio) + '</span></span><button class="btn small" data-act="review" data-id="' + b.id + '">' + t("reviewBtn") + "</button></div>";
+    }
     return open + '<span class="tt-when"><span class="tt-time">' + timeOf(b.start) + '</span><span class="tt-sub">' + esc(shortDay(d)) + '</span></span><span class="tt-main"><span class="tt-title">' + esc(b.title) + '</span><span class="tt-place">' + esc(b.studio) + " · " + credits(b.credits) + "</span></span>" +
       '<span class="tt-side"><span class="tt-state' + (b.upcoming ? "" : " off") + '">' + statusLabel(b) + "</span></span>" + (b.upcoming ? "</button>" : "</div>");
   }
@@ -720,16 +869,24 @@ PAGES.compte = function () {
     '<p class="small num">' + (me.plan ? esc(tr(me.plan.name)) + (me.plan_expires ? ". " + t("expires") + " " + esc(fmtDate(dateOf(me.plan_expires))) + "." : "") : t("noPlan")) + "</p></section>";
   var first = up[0], ticket = "";
   if (first) {
-    var q = qrSvg("GOPASS:" + first.code);
+    var q = qrSvg("GOPASS:" + first.code), fst = studioById(first.studio_id);
     ticket = "<h2>" + t("nextBooking") + '</h2><article class="ticket"><div class="t-top"><span class="ok num">' + esc(fmtDay(dateOf(first.start))) + ', <span dir="ltr">' + timeOf(first.start) + "</span></span><b>" + esc(first.title) + '</b><span class="small">' + esc(first.studio) + "</span></div>" +
       '<div class="t-mid"><div class="t-qr"' + (q ? ' role="img" aria-label="QR code ' + esc(first.code) + '"' : "") + ">" + q + '</div><div style="display:flex;flex-direction:column;gap:6px"><span class="small">' + t("codeHint") + '</span><span class="t-code">' + esc(first.code) + '</span><span class="small num">' + credits(first.credits) + "</span></div></div>" +
-      '<div class="t-acts"><button type="button" data-act="ticket" data-id="' + first.id + '">' + t("enlarge") + '</button><button type="button" class="danger" data-act="cancel" data-id="' + first.id + '">' + t("cancel") + "</button></div></article>";
+      '<div class="t-acts"><button type="button" data-act="ticket" data-id="' + first.id + '">' + t("enlarge") + '</button><button type="button" data-act="ics" data-id="' + first.id + '">' + t("calendar") + "</button>" +
+      (fst && fst.lat != null ? '<button type="button" data-act="route" data-id="' + fst.id + '">' + t("route") + "</button>" : "") + '<button type="button" class="danger" data-act="cancel" data-id="' + first.id + '">' + t("cancel") + "</button></div></article>";
   }
   var rest = up.slice(1);
+  var waits = (me.waitlist || []).map(function (w) {
+    return '<a class="tt-row" href="#seance=' + w.session_id + '"><span class="tt-when"><span class="tt-time">' + timeOf(w.start) + '</span><span class="tt-sub">' + esc(shortDay(dateOf(w.start))) + '</span></span><span class="tt-main"><span class="tt-title">' + esc(w.title) + '</span><span class="tt-place">' + esc(w.studio) + " · " + credits(w.credits) + '</span></span><span class="tt-side"><span class="tt-state mine">' + t("waitMine") + w.position + "</span></span></a>"; }).join("");
+  var favs = (me.favorites || []).map(studioById).filter(Boolean).map(function (x) {
+    return '<a class="tt-row" style="grid-template-columns:minmax(0,1fr) auto" href="#studio=' + x.id + '"><span class="tt-main"><span class="tt-title">' + esc(x.name) + '</span><span class="tt-place">' + esc(x.area ? x.area + ", " + x.city : x.city) + '</span></span><span class="tt-side">' + rating(x) + "</span></a>"; }).join("");
+  var refBox = me.referral ? '<section class="notice" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px"><div style="flex:1 1 220px"><b>' + t("refTitle") + '</b><p class="small">' + t("refP1") + " " + credits(me.referral.credits) + " " + t("refP2") + '</p></div><button class="btn small" data-act="ref-share">' + t("refShare") + "</button></section>" : "";
   return '<div class="wrap page narrow"><h1>' + t("hello") + " " + esc(me.name) + "</h1>" + wallet +
     (first ? ticket : "<h2>" + t("upcoming") + '</h2><div class="empty"><p>' + t("noUpcoming") + '</p><a class="btn dark" href="#cours">' + t("ctaClasses") + "</a></div>") +
     (rest.length ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("otherBookings") + "</h2></div>" + rest.map(row).join("") + "</div>" : "") +
+    (waits ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("waitTitle") + "</h2></div>" + waits + "</div>" : "") +
     (hist.length ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("history") + "</h2></div>" + hist.map(row).join("") + "</div>" : "") +
+    (favs ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("favTitle") + "</h2></div>" + favs + "</div>" : "") + refBox +
     "<details><summary>" + t("settings") + '</summary><div class="inner" style="display:flex;flex-direction:column;gap:16px">' + pwForm() +
     '<div class="row"><button class="btn small" data-act="logout">' + t("logout") + '</button><button class="btn small danger" data-act="del-account">' + t("delAccount") + "</button></div></div></details></div>";
 };
@@ -758,7 +915,7 @@ PAGES["espace-studio"] = function () {
   return '<div class="wrap page"><h1>' + esc(st.name) + '</h1><p class="lead">' + t("esP") + "</p>" +
     '<div class="stat"><div><span class="small">' + t("esClasses") + "</span><b>" + dash.stats.upcoming + '</b></div><div><span class="small">' + t("esBookings") + "</span><b>" + dash.stats.bookings + '</b></div><div><span class="small">' + t("esChecked") + "</span><b>" + dash.stats.attended + "</b></div></div>" +
     "<h2>" + t("checkTitle") + '</h2><p class="small">' + t("checkHint") + "</p>" +
-    '<form class="cols" data-form="checkin" novalidate>' + field("ck-code", t("checkLabel"), 'name="code" dir="ltr" autocomplete="off" placeholder="GP-XXXXXX"', "") + '<button class="btn dark" type="submit">' + t("check") + "</button></form>" + note("checkin") +
+    '<form class="cols" data-form="checkin" novalidate>' + field("ck-code", t("checkLabel"), 'name="code" dir="ltr" autocomplete="off" placeholder="GP-XXXXXX"', "") + '<button class="btn dark" type="submit">' + t("check") + '</button><button class="btn" type="button" data-act="scan">' + t("scan") + "</button></form>" + note("checkin") +
     "<h2>" + t("planTitle") + '</h2><p class="small">' + t("planHint") + '</p><div class="planner"><div class="week">' + (week || '<p class="notice">' + t("noSlot") + "</p>") + "</div></div>" +
     "<h2>" + t("seriesTitle") + '</h2><div class="list">' + (ser || '<p class="notice">' + t("noSeries") + "</p>") + "</div>" +
     "<h2>" + t("addTitle") + '</h2><form class="cols" data-form="addclass" novalidate>' + field("c-title", t("cTitle"), 'name="title"') +
@@ -771,12 +928,20 @@ PAGES["espace-studio"] = function () {
     field("c-ref", t("cRef"), 'name="reference_price" type="number" min="100" max="50000" step="50" value="800"') +
     '<p class="small" style="flex:1 1 100%">' + t("refHint") + '</p><button class="btn dark" type="submit">' + t("add") + "</button></form>" + note("addclass") +
     "<h2>" + t("statement") + "</h2>" + (lines ? '<div class="tablebox"><table><thead><tr><th>' + t("cDate") + "</th><th>" + t("cTitle") + "</th><th></th><th>" + t("stTotal") + "</th></tr></thead><tbody>" + lines + '</tbody><tfoot><tr><td colspan="3">' + t("stTotal") + '</td><td class="num">' + money(D.statement.total) + "</td></tr></tfoot></table></div>" + (D.statement.paid_at ? '<p class="ok">' + t("stPaid") + " " + esc(fmtDate(new Date(D.statement.paid_at))) + "</p>" : "") : '<p class="notice">' + t("noLines") + "</p>") +
-    '<div class="row"><a class="btn small" href="#compte">' + t("pwTitle") + '</a><button class="btn small" data-act="logout">' + t("logout") + "</button></div></div>";
+    "<h2>" + t("myCard") + '</h2><p class="small">' + t("cardP") + "</p>" +
+    '<div class="row" style="align-items:flex-start">' + (st.photo ? '<img class="thumb" style="width:120px;height:90px" src="' + esc(st.photo) + '" alt="">' : '<span class="thumb" style="width:120px;height:90px" aria-hidden="true">' + esc(st.name.charAt(0).toUpperCase()) + "</span>") +
+    '<div style="display:flex;flex-direction:column;gap:8px"><label class="btn small" for="ph-file" style="cursor:pointer">' + t("photoBtn") + '</label><input class="sr" id="ph-file" type="file" accept="image/jpeg,image/png,image/webp" data-photo="1">' + note("photo") + "</div></div>" +
+    '<form class="cols" data-form="profile" novalidate>' + field("pf-area", t("pArea"), 'name="area" value="' + esc(st.area || "") + '"') + field("pf-addr", t("pAddr"), 'name="address" value="' + esc(st.address || "") + '"') +
+    '<div class="field wide"><label for="pf-desc">' + t("pDesc") + '</label><textarea id="pf-desc" name="description" rows="4" maxlength="2000">' + esc(st.desc || "") + "</textarea></div>" +
+    '<div class="field wide"><span style="font-size:14px;font-weight:500">' + t("pPos") + '</span><p class="small">' + t("pPosHint") + ' <span id="posState" role="status">' + (st.lat != null ? t("pPosSet") : t("pPosNone")) + '</span></p><div id="pickmap"></div></div>' +
+    '<input type="hidden" name="lat" value="' + (st.lat != null ? st.lat : "") + '"><input type="hidden" name="lng" value="' + (st.lng != null ? st.lng : "") + '">' +
+    '<button class="btn dark" type="submit">' + t("save") + "</button></form>" + note("profile") +
+    '<div class="row"><a class="btn small" href="#studio=' + st.id + '">' + t("seeClasses") + '</a><a class="btn small" href="#compte">' + t("pwTitle") + '</a><button class="btn small" data-act="logout">' + t("logout") + "</button></div></div>";
 };
 
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
 var LOGNAME = { "studio.create": "Studio créé", "studio.update": "Studio modifié", "studio.edit": "Studio suspendu ou réactivé", "application.approve": "Demande validée", "plan.create": "Formule créée", "plan.edit": "Formule modifiée",
-  "series.credits": "Prix en crédits modifié", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé" };
+  "series.credits": "Prix en crédits modifié", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
 PAGES.admin = function () {
   if (!D.me || D.me.role !== "admin" || !D.adm) {
     return '<div class="wrap page"><h1>Administration</h1><p class="lead">Accès réservé à l\'équipe Gopass.</p><p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></p></div>";
@@ -819,6 +984,7 @@ PAGES.admin = function () {
     "<h2>Paiements</h2>" + table(["Date", "Membre", "Formule", "Montant", "Moyen", "État"], pays) + '<p><a class="btn small" href="/api/admin/export/payments.csv" download>Exporter tous les paiements (CSV)</a></p>' +
     "<h2>Relevés mensuels des studios</h2>" + '<form class="cols" data-form="adm-statements" novalidate>' + field("st-month", "Mois", 'name="month" type="month" value="' + thisMonth() + '"') + '<button class="btn" type="submit">Afficher</button></form>' + (D.statements ? "<p class=\"small\">Mois affiché : <b dir=\"ltr\">" + esc(stm) + "</b>. « Marquer réglé » fige le montant une fois le virement fait au studio.</p>" + table(["Studio", "Réservations dues", "Montant à reverser", "Reversement"], sts) + '<p><a class="btn small" href="/api/admin/export/statements.csv?month=' + encodeURIComponent(stm) + '" download>Exporter les relevés (CSV)</a></p>' : "") + note("adm-statements") +
     "<h2>Messages reçus</h2>" + table(["Nom", "E-mail", "Message", ""], msgs) +
+    "<h2>Avis des membres</h2>" + (D.reviews ? table(["Date", "Studio", "Membre", "Note", "Commentaire", ""], D.reviews.map(function (r) { return '<tr><td dir="ltr">' + esc(r.at.slice(0, 10)) + "</td><td>" + esc(r.studio) + '</td><td dir="ltr">' + esc(r.email) + "</td><td>" + r.rating + " / 5</td><td>" + esc(r.comment) + '</td><td><button class="btn small danger" data-act="adm-review-del" data-id="' + r.id + '">Supprimer</button></td></tr>'; })) : '<p><button class="btn small" data-act="adm-reviews">Afficher les avis</button></p>') +
     "<h2>Journal des actions</h2>" + (D.logs ? table(["Date", "Action", "Détail"], logs) : '<p><button class="btn small" data-act="adm-logs">Afficher le journal</button></p>') +
     '<p><button class="btn small" data-act="logout">' + t("logout") + "</button></p></div>";
 };
@@ -841,6 +1007,7 @@ PAGES.confidentialite = function () {
 /* ================= Rendu ================= */
 function renderChrome() {
   var r = route();
+  if (r === "seance") { r = "cours"; } else if (r === "studio") { r = "studios"; }
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   function link(id, key) { return '<a class="link" href="#' + id + '"' + (r === id ? ' aria-current="page"' : "") + ">" + t(key) + "</a>"; }
@@ -867,6 +1034,7 @@ function render(isNav) {
   var app = document.getElementById("app");
   app.innerHTML = D.ready ? PAGES[route()]() : '<div class="wrap page"><p class="notice">' + t("loading") + "</p></div>";
   if (isNav) { window.scrollTo(0, 0); try { app.focus({ preventScroll: true }); } catch (e) {} }
+  if (D.ready) { drawStudioMap(); drawPickMap(); }
 }
 /* Charge ce dont la page a besoin, puis l'affiche. */
 async function show(isNav) {
@@ -874,8 +1042,55 @@ async function show(isNav) {
   try {
     if (r === "espace-studio" && D.me && D.me.role === "studio") { await loadDash(); }
     if (r === "admin" && D.me && D.me.role === "admin") { await loadAdmin(); }
+    if (r === "studio" && D.ready) { try { D.studioDetail = await api("GET", "/studios/" + D.pageId); } catch (e) { D.studioDetail = null; } }
   } catch (e) { toast(errText(e)); }
   render(isNav);
+}
+/* ================= Carte (Leaflet, chargé seulement quand on en a besoin) ================= */
+var leafletReady = null;
+function loadScript(src) { return new Promise(function (ok, ko) { var el = document.createElement("script"); el.src = src; el.onload = ok; el.onerror = ko; document.head.appendChild(el); }); }
+function ensureLeaflet() {
+  if (!leafletReady) {
+    var css = document.createElement("link"); css.rel = "stylesheet"; css.href = "/vendor/leaflet/leaflet.css"; document.head.appendChild(css);
+    leafletReady = loadScript("/vendor/leaflet/leaflet.js").catch(function (e) { leafletReady = null; throw e; });
+  }
+  return leafletReady;
+}
+function baseMap(id, center, zoom) {
+  var map = window.L.map(id, { scrollWheelZoom: false }).setView(center, zoom);
+  window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).addTo(map);
+  return map;
+}
+function pinIcon(label, me) { return window.L.divIcon({ className: "", html: '<span class="pin' + (me ? " me" : "") + '">' + esc(label) + "</span>", iconSize: [0, 0] }); }
+var ALGIERS = [36.7538, 3.0588];
+function drawStudioMap() {
+  var box = document.getElementById("map"); if (!box) { return; }
+  var pts = D.studios.filter(function (x) { return x.lat != null && x.lng != null && (!D.favOnly || isFav(x.id)); });
+  ensureLeaflet().then(function () {
+    if (!document.getElementById("map") || box !== document.getElementById("map")) { return; }
+    var map = baseMap("map", D.geo ? [D.geo.lat, D.geo.lng] : ALGIERS, 11), bounds = [];
+    pts.forEach(function (x) {
+      bounds.push([x.lat, x.lng]);
+      window.L.marker([x.lat, x.lng], { icon: pinIcon(x.name), title: x.name, keyboard: true }).addTo(map).on("click", function () { location.hash = "studio=" + x.id; });
+    });
+    if (D.geo) { bounds.push([D.geo.lat, D.geo.lng]); window.L.marker([D.geo.lat, D.geo.lng], { icon: pinIcon("•", true), interactive: false }).addTo(map); }
+    if (bounds.length > 1) { map.fitBounds(bounds, { padding: [40, 40], maxZoom: 14 }); } else if (bounds.length === 1) { map.setView(bounds[0], 14); }
+    var note = document.getElementById("mapNote"); if (note && !pts.length) { note.textContent = t("mapEmpty"); }
+  }).catch(function () { var note = document.getElementById("mapNote"); if (note) { note.textContent = t("mapFail"); } });
+}
+/* Dans l'espace studio : toucher la carte place le studio. */
+function drawPickMap() {
+  var box = document.getElementById("pickmap"), f = document.querySelector('[data-form="profile"]'); if (!box || !f) { return; }
+  ensureLeaflet().then(function () {
+    if (box !== document.getElementById("pickmap")) { return; }
+    var lat = parseFloat(f.elements.lat.value), lng = parseFloat(f.elements.lng.value), has = !isNaN(lat) && !isNaN(lng);
+    var map = baseMap("pickmap", has ? [lat, lng] : ALGIERS, has ? 15 : 11), mark = has ? window.L.marker([lat, lng], { icon: pinIcon(D.dash.studio.name) }).addTo(map) : null;
+    map.on("click", function (ev) {
+      f.elements.lat.value = ev.latlng.lat.toFixed(6); f.elements.lng.value = ev.latlng.lng.toFixed(6);
+      if (mark) { mark.setLatLng(ev.latlng); } else { mark = window.L.marker(ev.latlng, { icon: pinIcon(D.dash.studio.name) }).addTo(map); }
+      var st = document.getElementById("posState"); if (st) { st.textContent = t("pPosSet"); }
+    });
+  }).catch(function () { box.textContent = t("mapFail"); });
 }
 async function reload() { await Promise.all([loadMe(), loadSessions()]); await show(false); }
 
@@ -898,23 +1113,34 @@ var ACT = {
   "studio-classes": function (id) { F = { city: "", disc: "", day: "", studio: id, q: "" }; go("cours"); },
   "clear-studio": function () { F.studio = ""; F.q = ""; render(false); },
   "clear-all": function () { F = { city: "", disc: "", day: F.day, studio: "", q: "" }; render(false); },
-  /* Fiche d'une séance : tout ce qu'il faut savoir, puis la réservation en un geste. */
-  open: function (id) {
-    var c = D.sessions.filter(function (x) { return String(x.id) === String(id); })[0]; if (!c) { return; }
-    var member = isMember(), enough = member && D.me.credits >= c.credits, cta;
-    if (c.mine) { cta = '<a class="btn dark block" href="#compte" data-act="dlg-go" data-id="compte">' + t("showQr") + "</a>"; }
-    else if (c.left <= 0) { cta = '<p class="notice">' + t("full") + "</p>"; }
-    else if (!D.me) { cta = '<button class="btn accent block" data-act="dlg-go" data-id="compte">' + t("loginToBook") + "</button>"; }
-    else if (!member) { cta = '<p class="notice">' + t("forbidden") + "</p>"; }
-    else if (!enough) { cta = '<p class="err">' + t("needCredits") + '</p><button class="btn accent block" data-act="dlg-go" data-id="formules">' + t("topUpToBook") + "</button>"; }
-    else { cta = '<button class="btn accent block" style="min-height:54px;font-size:17px" data-act="book-yes" data-id="' + c.id + '">' + t("bookThis") + "</button>"; }
-    openDlg('<p class="tt-state' + (c.left <= 2 ? " few" : "") + '">' + (c.mine ? t("booked") : (c.left <= 0 ? t("full") : places(c.left))) + "</p><h2>" + esc(c.title) + "</h2>" +
-      '<dl class="facts"><div><dt>' + t("dWhen") + "</dt><dd>" + esc(fmtDay(dateOf(c.start))) + ', <span dir="ltr">' + timeOf(c.start) + "</span></dd></div><div><dt>" + t("dDuration") + '</dt><dd class="num">' + c.duration + " " + t("min") + "</dd></div><div><dt>" + t("dWhere") + "</dt><dd>" + esc(c.studio) + "<br><span class=\"small\">" + esc(c.area ? c.area + ", " + c.city : c.city) + "</span></dd></div></dl>" +
-      '<p class="small">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + "</p>" +
-      '<div class="total"><b>' + credits(c.credits) + "</b>" + (member && !c.mine ? '<span class="small num">' + (enough ? t("after") + " " + credits(D.me.credits - c.credits) : t("youHave") + " " + credits(D.me.credits)) + "</span>" : "") + "</div>" +
-      cta + '<button class="btn quiet block" data-act="dlg-close">' + t("back") + "</button>");
+  "need-login": function () { AUTH = "login"; toast(t("needAccount")); go("compte"); },
+  "wait-join": function (id) { run(async function () { try { D.me = await api("POST", "/sessions/" + id + "/waitlist"); } finally { await loadSessions(); render(false); } }, t("waitOk")); },
+  "wait-leave": function (id) { run(async function () { try { D.me = await api("DELETE", "/sessions/" + id + "/waitlist"); } finally { await loadSessions(); render(false); } }, t("waitGone")); },
+  fav: function (id) {
+    if (!isMember()) { toast(t("favLogin")); return; }
+    run(async function () { D.me = await api("POST", "/studios/" + id + "/favorite", { on: !isFav(id) }); render(false); });
   },
-  "dlg-go": function (id) { closeDlg(); if (id === "compte" && !D.me) { AUTH = "login"; toast(t("needAccount")); } go(id); },
+  "fav-only": function () { D.favOnly = !D.favOnly; render(false); },
+  "studio-view": function (id) { D.studioView = id; render(false); },
+  near: function () {
+    if (D.geo) { D.geo = null; render(false); return; }
+    if (!navigator.geolocation) { toast(t("geoNo")); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) { D.geo = { lat: pos.coords.latitude, lng: pos.coords.longitude }; render(false); }, function () { toast(t("geoNo")); }, { timeout: 10000, maximumAge: 300000 });
+  },
+  ics: function (id) { location.href = "/api/bookings/" + id + "/calendar.ics"; },
+  route: function (id) { var x = studioById(id); if (x && x.lat != null) { window.open(mapsUrl(x), "_blank", "noopener"); } },
+  "ref-share": function () {
+    var url = location.origin + "/#parrain=" + D.me.referral.code;
+    if (navigator.share) { navigator.share({ title: "Gopass", text: t("refText"), url: url }).catch(function () {}); return; }
+    if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { toast(t("refCopied")); }, function () { openDlg("<h2>" + t("refTitle") + '</h2><p dir="ltr" style="word-break:break-all">' + esc(url) + '</p><button class="btn dark" data-act="dlg-close">' + t("close") + "</button>"); }); return; }
+    openDlg("<h2>" + t("refTitle") + '</h2><p dir="ltr" style="word-break:break-all">' + esc(url) + '</p><button class="btn dark" data-act="dlg-close">' + t("close") + "</button>");
+  },
+  review: function (id) {
+    var b = D.me.bookings.filter(function (x) { return String(x.id) === String(id); })[0]; if (!b) { return; }
+    var stars = [1, 2, 3, 4, 5].map(function (n) { return '<label data-star="' + n + '"><input type="radio" name="rating" value="' + n + '" aria-label="' + n + ' / 5"><svg width="30" height="30" viewBox="0 0 14 14" aria-hidden="true"><path d="m7 1.2 1.8 3.7 4 .6-2.9 2.8.7 4L7 10.4l-3.6 1.9.7-4L1.2 5.5l4-.6Z" fill="currentColor"/></svg></label>'; }).join("");
+    openDlg("<h2>" + t("reviewTitle") + " " + esc(b.studio) + '</h2><p class="small">' + esc(b.title) + ", " + esc(fmtDay(dateOf(b.start))) + '</p><form class="dform" data-form="review" data-id="' + b.id + '" novalidate><fieldset><legend>' + t("reviewNote") + '</legend><div class="stars">' + stars + "</div></fieldset>" +
+      '<div class="field"><label for="rv-text">' + t("reviewText") + '</label><textarea id="rv-text" name="comment" rows="3" maxlength="600"></textarea></div><p class="err" role="status"></p><button class="btn dark" type="submit">' + t("reviewSend") + '</button></form><button class="btn small quiet" data-act="dlg-close">' + t("back") + "</button>");
+  },
   forgot: function () {
     if (!D.cfg.mail) { openDlg("<h2>" + t("fgTitle") + "</h2><p>" + t("fgOff") + '</p><div class="row"><a class="btn dark" href="#contact">' + t("nContact") + '</a><button class="btn" data-act="dlg-close">' + t("back") + "</button></div>"); return; }
     var cur = document.getElementById("u-email");
@@ -931,7 +1157,7 @@ var ACT = {
     if (D.me.credits < c.credits) { toast(t("needCredits")); go("formules"); return; }
     confirmDlg(t("confirmBook"), "<p><b>" + esc(c.title) + "</b><br>" + esc(c.studio) + "<br>" + esc(fmtDay(dateOf(c.start))) + ' · <span dir="ltr">' + timeOf(c.start) + "</span></p><p>" + t("cost") + " <b>" + credits(c.credits) + "</b><br>" + t("after") + " <b>" + credits(D.me.credits - c.credits) + '</b></p><p class="small">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + "</p>", "book-yes", c.id);
   },
-  "book-yes": function (id) { closeDlg(); run(async function () { try { D.me = await api("POST", "/bookings", { session_id: Number(id) }); } finally { await loadSessions(); render(false); } }, t("bookedOk")); },
+  "book-yes": function (id) { closeDlg(); run(async function () { try { D.me = await api("POST", "/bookings", { session_id: Number(id) }); } finally { await loadSessions(); render(false); window.scrollTo(0, 0); } }, t("bookedOk")); },
   ticket: function (id) {
     var b = D.me.bookings.filter(function (x) { return String(x.id) === String(id); })[0]; if (!b) { return; }
     var q = qrSvg("GOPASS:" + b.code);
@@ -955,6 +1181,7 @@ var ACT = {
   slot: function (id) {
     var c = D.dash.sessions.filter(function (x) { return String(x.id) === String(id); })[0]; if (!c) { return; }
     openDlg("<h2>" + t("slotTitle") + "</h2><p><b>" + esc(c.title) + "</b><br>" + esc(fmtDay(dateOf(c.start))) + ' · <span dir="ltr">' + timeOf(c.start) + "</span><br>" + (c.recurring ? t("recurring") : t("once")) + " · " + credits(c.credits) + "</p>" +
+      "<div><b>" + t("peopleT") + '</b><p class="people">' + (c.people && c.people.length ? c.people.map(function (x) { return esc(x.name) + (x.here ? " (" + t("arrived") + ")" : ""); }).join(", ") : t("peopleNone")) + (c.waiting ? "<br>" + c.waiting + " " + t("waitingN") : "") + "</p></div>" +
       '<form class="dform" data-form="slot" data-id="' + c.id + '" novalidate><div class="field"><label for="s-spots">' + t("gSpots") + '</label><input id="s-spots" name="spots" type="number" min="1" max="' + c.capacity + '" value="' + c.spots + '"><span class="small">' + t("capIs") + " " + c.capacity + " · " + t("bookedCount") + " " + c.taken + '</span></div><p class="err" id="slotErr" role="status"></p>' +
       '<button class="btn dark" type="submit">' + t("save") + '</button></form><div class="row"><button class="btn small danger" data-act="remove" data-id="' + c.id + '">' + t("cancelSlot") + '</button><button class="btn small" data-act="dlg-close">' + t("back") + "</button></div>");
   },
@@ -996,10 +1223,76 @@ var ACT = {
   },
   "adm-pay-yes": function (id) { closeDlg(); run(async function () { await api("POST", "/admin/payouts", { studio_id: Number(id), month: D.stMonth }); D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(D.stMonth)); D.logs = null; await show(false); }, "Reversement marqué comme réglé."); },
   "adm-unpay": function (id) { run(async function () { await api("POST", "/admin/payouts/undo", { studio_id: Number(id), month: D.stMonth }); D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(D.stMonth)); D.logs = null; await show(false); }, "Reversement annulé."); },
+  "adm-reviews": function () { run(async function () { D.reviews = await api("GET", "/admin/reviews"); await show(false); }); },
+  "adm-review-del": function (id) { confirmDlg("Supprimer cet avis ?", "<p>L'avis disparaît de la page du studio et de sa note. Cette action est définitive.</p>", "adm-review-del-yes", id); },
+  "adm-review-del-yes": function (id) { closeDlg(); run(async function () { await api("DELETE", "/admin/reviews/" + id); D.reviews = await api("GET", "/admin/reviews"); D.logs = null; await loadPublic(); await show(false); }, "Avis supprimé."); },
   "adm-logs": function () { run(async function () { D.logs = await api("GET", "/admin/logs"); await show(false); }); },
   "adm-handled": function (id) { var p = id.split(":"); run(async function () { await api("POST", "/admin/handled", { kind: p[0], id: Number(p[1]) }); await show(false); }); },
+  scan: function () {
+    openDlg("<h2>" + t("scan") + '</h2><p class="small">' + t("scanP") + '</p><div id="scanbox"><video id="scanvid" playsinline muted></video></div><p class="err" id="scanErr" role="status"></p><button class="btn dark" data-act="dlg-close">' + t("close") + "</button>");
+    startScan();
+  },
   "dlg-close": function () { closeDlg(); }
 };
+/* Lecture du QR code par la caméra du téléphone ou de l'ordinateur du studio. */
+var scan = null;
+function stopScan() { if (scan) { scan.on = false; if (scan.stream) { scan.stream.getTracks().forEach(function (tr) { tr.stop(); }); } scan = null; } }
+function readQr(img) { var r = window.jsQR ? window.jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" }) : null; return r ? r.data : ""; }
+function codeFromQr(text) { var m = /^GOPASS:(GP-[A-Z0-9]{4,10})$/.exec((text || "").trim().toUpperCase()); return m ? m[1] : ""; }
+async function startScan() {
+  var mine = scan = { on: true, stream: null }, err = function () { var el = document.getElementById("scanErr"); if (el) { el.textContent = t("scanNo"); } };
+  try {
+    if (!window.jsQR) { await loadScript("/vendor/jsqr.js"); }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { throw new Error("no camera"); }
+    mine.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
+    var video = document.getElementById("scanvid");
+    if (!mine.on || !video) { stopScan(); return; }
+    video.srcObject = mine.stream; await video.play();
+    var canvas = document.createElement("canvas"), ctx = canvas.getContext("2d", { willReadFrequently: true });
+    var tick = function () {
+      if (!mine.on) { return; }
+      if (video.videoWidth) {
+        var w = Math.min(640, video.videoWidth), h = Math.round(w * video.videoHeight / video.videoWidth);
+        canvas.width = w; canvas.height = h; ctx.drawImage(video, 0, 0, w, h);
+        var code = codeFromQr(readQr(ctx.getImageData(0, 0, w, h)));
+        if (code) { stopScan(); closeDlg(); checkCode(code); return; }
+      }
+      setTimeout(tick, 220);
+    };
+    tick();
+  } catch (e) { if (scan === mine) { stopScan(); } err(); }
+}
+function checkCode(code) {
+  run(async function () {
+    try { var r = await api("POST", "/studio/checkin", { code: code }); formMsg = {}; formMsg.checkin = { ok: true, text: t("checkOk") + " " + r.name + " — " + r.title }; }
+    catch (e) { formMsg = {}; formMsg.checkin = { ok: false, text: errText(e) }; }
+    await show(false);
+  });
+}
+/* La photo est réduite sur l'appareil avant l'envoi : le fichier d'origine n'est jamais transmis tel quel. */
+function shrinkPhoto(file) {
+  return new Promise(function (ok, ko) {
+    var img = new Image(), url = URL.createObjectURL(file);
+    img.onload = function () {
+      var k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(function (b) { if (b && b.size <= 650000) { ok(b); } else { c.toBlob(function (b2) { if (b2) { ok(b2); } else { ko(new Error("photo")); } }, "image/jpeg", 0.6); } }, "image/jpeg", 0.82);
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); ko(new Error("photo")); };
+    img.src = url;
+  });
+}
+async function sendPhoto(file) {
+  if (busy) { return; } busy = true; formMsg = {};
+  try {
+    var blob = await shrinkPhoto(file);
+    var res = await fetch("/api/studio/photo", { method: "PUT", credentials: "same-origin", headers: { "Content-Type": "image/jpeg" }, body: blob });
+    if (!res.ok) { throw new Error("photo"); }
+    formMsg.photo = { ok: true, text: t("photoOk") }; await loadPublic();
+  } catch (e) { formMsg.photo = { ok: false, text: t("ePhoto") }; }
+  busy = false; await show(false);
+}
 
 var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function val(form, name) { var el = form.elements[name]; return el ? (el.value || "").trim() : ""; }
@@ -1010,7 +1303,9 @@ var FORMS = {
   signup: { key: "auth", run: async function (f) {
     var name = val(f, "name"), email = val(f, "email").toLowerCase(), pw = f.elements.password.value;
     if (!name) { return bad("required"); } if (!EMAIL_RE.test(email)) { return bad("badEmail"); } if (pw.length < 8) { return bad("eShortPw"); }
-    D.me = await api("POST", "/auth/register", { name: name, email: email, password: pw, lang: lang }); await loadSessions();
+    var ref = ""; try { ref = localStorage.getItem("gopass-ref") || ""; } catch (e) {}
+    D.me = await api("POST", "/auth/register", { name: name, email: email, password: pw, lang: lang, ref: ref }); await loadSessions();
+    try { localStorage.removeItem("gopass-ref"); } catch (e) {}
   } },
   login: { key: "auth", run: async function (f) {
     var email = val(f, "email").toLowerCase(), pw = f.elements.password.value;
@@ -1032,6 +1327,11 @@ var FORMS = {
     if (D.me) { try { await api("POST", "/auth/logout"); } catch (e) {} D.me = null; }
     formMsg = {}; formMsg.auth = { ok: true, text: t("rsOk") }; return null;
   } },
+  review: { key: "review", dlg: true, run: async function (f) {
+    var r = f.querySelector('input[name="rating"]:checked'); if (!r) { return bad("reviewPick"); }
+    D.me = await api("POST", "/reviews", { booking_id: Number(f.getAttribute("data-id")), rating: Number(r.value), comment: val(f, "comment") });
+    await loadPublic(); return { ok: true, text: t("reviewOk") };
+  } },
   search: { key: "search", run: async function (f) { F = { city: val(f, "city"), disc: "", day: "", studio: "", q: val(f, "q") }; if (route() === "cours") { return null; } location.hash = "cours"; return null; } },
   password: { key: "password", run: async function (f) {
     var cur = f.elements.current.value, nw = f.elements["new"].value;
@@ -1047,6 +1347,11 @@ var FORMS = {
     var b = { name: val(f, "name"), email: val(f, "email").toLowerCase(), message: val(f, "message") };
     if (!b.name || b.message.length < 2) { return bad("required"); } if (!EMAIL_RE.test(b.email)) { return bad("badEmail"); }
     await api("POST", "/contact", b); return { ok: true, text: t("sent") };
+  } },
+  profile: { key: "profile", run: async function (f) {
+    var lat = parseFloat(val(f, "lat")), lng = parseFloat(val(f, "lng"));
+    await api("PUT", "/studio/profile", { area: val(f, "area"), address: val(f, "address"), description: val(f, "description"), lat: isNaN(lat) ? null : lat, lng: isNaN(lng) ? null : lng });
+    await loadPublic(); return { ok: true, text: t("cardOk") };
   } },
   checkin: { key: "checkin", run: async function (f) {
     var code = val(f, "code"); if (code.length < 3) { return bad("checkNo"); }
@@ -1138,6 +1443,8 @@ document.addEventListener("submit", async function (ev) {
   if (res && !res.ok) { var again = document.querySelector('[data-form="' + name + '"]'); var first = again && again.querySelector("input, textarea"); if (first) { first.focus(); } }
 });
 document.addEventListener("change", function (ev) {
+  if (ev.target.hasAttribute && ev.target.hasAttribute("data-photo") && ev.target.files && ev.target.files[0]) { sendPhoto(ev.target.files[0]); return; }
+  if (ev.target.name === "rating") { var n = Number(ev.target.value); [].forEach.call(document.querySelectorAll(".stars label"), function (l) { l.className = Number(l.getAttribute("data-star")) <= n ? "on" : ""; }); }
   var el = ev.target;
   if (el.hasAttribute("data-filter")) { F[el.getAttribute("data-filter")] = el.value; render(false); var again = document.getElementById(el.id); if (again) { again.focus(); } }
   else if (el.id === "c-mode") { var w = el.value === "weekly"; document.getElementById("c-days-box").hidden = !w; document.getElementById("c-date-box").hidden = w; }

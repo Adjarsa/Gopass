@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from . import logic
 from .core import (COOKIE, DISCIPLINES, IS_SQLITE, TOKEN_DAYS, AdminLog, Booking, ClassSession, ContactMessage,
-                   CreditEntry, Payment, Payout, Plan, Series, Studio, StudioApplication, User, check_password, get_db,
+                   CreditEntry, Favorite, Payment, Payout, Plan, Review, Series, Waitlist, Studio, StudioApplication, User, check_password, get_db,
                    hash_password, make_reset_token, make_token, now_local, read_reset_token, read_token, settings, RESET_MINUTES)
 
 router = APIRouter(prefix="/api")
@@ -103,17 +103,41 @@ def out_booking(b):
 
 def out_me(db, user):
     bookings = db.scalars(select(Booking).where(Booking.user_id == user.id).order_by(Booking.id.desc()).limit(100)).all()
-    return {"id": user.id, "name": user.name, "email": user.email, "role": user.role, "lang": user.lang,
+    data = {"id": user.id, "name": user.name, "email": user.email, "role": user.role, "lang": user.lang,
             "credits": user.credits, "plan": out_plan(user.plan) if user.plan else None,
             "plan_expires": user.plan_expires_at.isoformat() if user.plan_expires_at else None,
             "studio_id": user.studio_id, "bookings": [out_booking(b) for b in bookings]}
+    if user.role == "member":
+        reviewed = set(db.scalars(select(Review.booking_id).where(Review.user_id == user.id)).all())
+        for b in data["bookings"]:
+            b["can_review"] = b["status"] == "attended" and b["id"] not in reviewed
+        positions = logic.wait_positions(db, user.id)
+        now = now_local()
+        waits = db.scalars(select(Waitlist).where(Waitlist.user_id == user.id).order_by(Waitlist.id)).all()
+        data["waitlist"] = [{"session_id": w.session_id, "position": positions.get(w.session_id, 1), "title": w.session.title,
+                             "start": w.session.starts_at.isoformat(), "studio": w.session.studio.name,
+                             "credits": w.session.credits}
+                            for w in waits if w.session.status == "open" and w.session.starts_at > now]
+        data["favorites"] = list(db.scalars(select(Favorite.studio_id).where(Favorite.user_id == user.id)).all())
+        if settings.referral_credits > 0:
+            data["referral"] = {"code": logic.referral_code(db, user), "credits": settings.referral_credits}
+    return data
+
+
+def notify_promoted(tasks, promoted):
+    """Prévient les membres passés de la liste d'attente à une réservation."""
+    for u, b in promoted:
+        s = b.session
+        tasks.add_task(logic.send_mail, u.email, "wait_ok", u.lang, title=s.title,
+                       when=s.starts_at.strftime("%d/%m/%Y %H:%M"), studio=s.studio.name, code=b.code)
 
 
 # ---------------------------------------------------------------- public
 @router.get("/config")
 def config():
     return {"cancel_hours": settings.cancel_hours, "online_payment": bool(settings.chargily_secret_key),
-            "window_days": settings.window_days, "disciplines": DISCIPLINES, "mail": settings.mail_enabled}
+            "window_days": settings.window_days, "disciplines": DISCIPLINES, "mail": settings.mail_enabled,
+            "referral_credits": settings.referral_credits}
 
 
 @router.get("/plans")
@@ -127,7 +151,8 @@ def studios(db: Session = Depends(get_db)):
     for sid, d in db.execute(select(Series.studio_id, Series.discipline).where(Series.is_active)).all():
         discs.setdefault(sid, set()).add(d)
     rows = db.scalars(select(Studio).where(Studio.is_active).order_by(Studio.city, Studio.name)).all()
-    return [out_studio(s, discs.get(s.id, ())) for s in rows]
+    extras = logic.studio_extras(db, [s.id for s in rows])
+    return [dict(out_studio(s, discs.get(s.id, ())), **extras[s.id]) for s in rows]
 
 
 @router.get("/sessions")
@@ -138,11 +163,18 @@ def sessions(db: Session = Depends(get_db), user: User | None = Depends(optional
         ClassSession.status == "open", Studio.is_active, ClassSession.starts_at > now,
         ClassSession.starts_at < now + timedelta(days=settings.window_days)).order_by(ClassSession.starts_at)).all()
     taken = logic.taken_map(db, [s.id for s in rows])
-    mine = set()
+    mine, waits = set(), {}
     if user:
         mine = set(db.scalars(select(Booking.session_id).where(
             Booking.user_id == user.id, Booking.status.in_(logic.ACTIVE))).all())
-    return [out_session(s, taken.get(s.id, 0), s.id in mine) for s in rows]
+        waits = logic.wait_positions(db, user.id)
+    out = []
+    for s in rows:
+        item = out_session(s, taken.get(s.id, 0), s.id in mine)
+        item["wait"] = waits.get(s.id, 0)                # mon rang dans la liste d'attente, 0 si je n'y suis pas
+        item["wait_open"] = logic.refundable(s)          # la liste d'attente ferme quand l'annulation n'est plus gratuite
+        out.append(item)
+    return out
 
 
 class ApplicationIn(BaseModel):
@@ -179,6 +211,7 @@ class RegisterIn(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=128)
     lang: str = "fr"
+    ref: str = Field(default="", max_length=12)  # code de parrainage, facultatif
 
 
 class LoginIn(BaseModel):
@@ -194,6 +227,8 @@ def register(data: RegisterIn, response: Response, db: Session = Depends(get_db)
     user = User(name=data.name.strip(), email=email, password_hash=hash_password(data.password),
                 lang=data.lang if data.lang in LANGS else "fr")
     db.add(user)
+    db.flush()
+    logic.link_referral(db, user, data.ref)
     db.commit()
     set_cookie(response, user)
     return out_me(db, user)
@@ -333,8 +368,9 @@ def create_booking(data: BookIn, tasks: BackgroundTasks, user: User = Depends(cu
 
 
 @router.post("/bookings/{booking_id}/cancel")
-def cancel(booking_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
-    rule(logic.cancel_booking, db, user.id, booking_id)
+def cancel(booking_id: int, tasks: BackgroundTasks, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    _, promoted = rule(logic.cancel_booking, db, user.id, booking_id)
+    notify_promoted(tasks, promoted)
     db.refresh(user)
     return out_me(db, user)
 
@@ -427,8 +463,23 @@ def dashboard(user: User = Depends(studio_user), db: Session = Depends(get_db)):
     counts = dict(db.execute(select(Booking.status, func.count()).join(ClassSession, ClassSession.id == Booking.session_id)
                              .where(ClassSession.studio_id == studio.id, ClassSession.starts_at >= month_start)
                              .group_by(Booking.status)).all())
-    return {"studio": out_studio(studio, {s.discipline for s in series}),
-            "sessions": [out_session(s, taken.get(s.id, 0), full=True) for s in rows],
+    ids = [s.id for s in rows]
+    people, waiting = {}, {}
+    if ids:
+        for sid, name, status in db.execute(select(Booking.session_id, User.name, Booking.status)
+                                            .join(User, User.id == Booking.user_id)
+                                            .where(Booking.session_id.in_(ids), Booking.status.in_(logic.ACTIVE))
+                                            .order_by(Booking.id)).all():
+            people.setdefault(sid, []).append({"name": name, "here": status == "attended"})
+        waiting = dict(db.execute(select(Waitlist.session_id, func.count()).where(Waitlist.session_id.in_(ids))
+                                  .group_by(Waitlist.session_id)).all())
+    sessions_out = []
+    for s in rows:
+        item = out_session(s, taken.get(s.id, 0), full=True)
+        item["people"], item["waiting"] = people.get(s.id, []), waiting.get(s.id, 0)
+        sessions_out.append(item)
+    return {"studio": dict(out_studio(studio, {s.discipline for s in series}), **logic.studio_extras(db, [studio.id])[studio.id]),
+            "sessions": sessions_out,
             "series": [{"id": s.id, "discipline": s.discipline, "title": s.title,
                         "days": [int(x) for x in s.days.split(",") if x != ""], "time": s.time, "duration": s.duration,
                         "capacity": s.capacity, "spots": s.gopass_spots, "credits": s.credits,
@@ -509,13 +560,17 @@ class SpotsIn(BaseModel):
 
 
 @router.patch("/studio/sessions/{session_id}")
-def edit_session(session_id: int, data: SpotsIn, user: User = Depends(studio_user), db: Session = Depends(get_db)):
+def edit_session(session_id: int, data: SpotsIn, tasks: BackgroundTasks, user: User = Depends(studio_user),
+                 db: Session = Depends(get_db)):
     sess = own_session(db, user, session_id, lock=True)
     taken = logic.taken_map(db, [sess.id]).get(sess.id, 0)
     if data.spots < taken or data.spots > sess.capacity:
         raise HTTPException(422, "badSlot")
     sess.gopass_spots = data.spots
+    db.flush()
+    promoted = logic.promote_waitlist(db, sess)  # des places en plus : la liste d'attente passe d'abord
     db.commit()
+    notify_promoted(tasks, promoted)
     return {"ok": True}
 
 

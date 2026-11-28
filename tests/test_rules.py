@@ -267,3 +267,124 @@ def test_forgot_password(monkeypatch):
         # remet le mot de passe d'origine pour les autres tests
         login(c, "lina@test.dz", "nouveaupasse1")
         assert c.post("/api/auth/password", json={"current": "nouveaupasse1", "new": "motdepasse1"}).status_code == 200
+
+
+def _member(c, email, plan_credits=True):
+    r = c.post("/api/auth/register", json={"name": email.split("@")[0].title(), "email": email, "password": "motdepasse1"})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def test_waitlist_favorites_reviews_and_more(monkeypatch):
+    sent = []
+    monkeypatch.setattr(logic, "send_mail", lambda to, kind, lang, **v: sent.append((to, kind)))
+    with client() as admin, client() as a, client() as b, client() as c, client() as manager:
+        login(admin, "admin@test.dz")
+        # --- un studio neuf avec une séance d'une seule place, dans 3 jours
+        r = admin.post("/api/admin/studios", json={"name": "Studio File", "city": "Alger", "area": "Hydra", "description": "",
+                                                    "manager_name": "Gérante", "manager_email": "file@test.dz", "manager_password": "motdepasse1"})
+        assert r.status_code == 200, r.text
+        login(manager, "file@test.dz")
+        day = (core.now_local() + timedelta(days=3)).strftime("%Y-%m-%d")
+        cls = {"title": "Reformer solo", "discipline": "pilates", "time": "10:00", "duration": 50, "capacity": 4, "spots": 1,
+               "reference_price": 800, "date": day}
+        assert manager.post("/api/studio/sessions", json=cls).status_code == 200
+        plan_id = admin.get("/api/plans").json()[0]["id"]
+        for cl, mail in ((a, "wa@test.dz"), (b, "wb@test.dz"), (c, "wc@test.dz")):
+            _member(cl, mail)
+            assert admin.post("/api/admin/payments/cash", json={"email": mail, "plan_id": plan_id}).status_code == 200
+        sess = [s for s in a.get("/api/sessions").json() if s["title"] == "Reformer solo"][0]
+        sid, studio_id = sess["id"], sess["studio_id"]
+        assert sess["wait"] == 0 and sess["wait_open"] is True
+        # --- liste d'attente : interdite tant qu'il reste une place, puis dans l'ordre d'arrivée
+        assert a.post(f"/api/sessions/{sid}/waitlist").status_code == 400            # pas complet
+        me_a = a.post("/api/bookings", json={"session_id": sid}).json()
+        assert b.post("/api/bookings", json={"session_id": sid}).status_code == 400  # complet
+        assert a.post(f"/api/sessions/{sid}/waitlist").status_code == 400            # déjà inscrit
+        assert b.post(f"/api/sessions/{sid}/waitlist").json()["waitlist"][0]["position"] == 1
+        assert c.post(f"/api/sessions/{sid}/waitlist").json()["waitlist"][0]["position"] == 2
+        assert b.post(f"/api/sessions/{sid}/waitlist").status_code == 200            # deux fois : sans effet
+        assert [s for s in c.get("/api/sessions").json() if s["id"] == sid][0]["wait"] == 2
+        dash = [s for s in manager.get("/api/studio/dashboard").json()["sessions"] if s["id"] == sid][0]
+        assert dash["waiting"] == 2 and dash["people"] == [{"name": "Wa", "here": False}]
+        # --- A annule : B obtient la place, est débité et prévenu ; C passe premier
+        credits_b = b.get("/api/me").json()["credits"]
+        booking_a = [x for x in me_a["bookings"] if x["upcoming"]][0]
+        assert a.post(f"/api/bookings/{booking_a['id']}/cancel").status_code == 200
+        me_b = b.get("/api/me").json()
+        assert me_b["credits"] == credits_b - sess["credits"] and me_b["waitlist"] == []
+        assert [x["title"] for x in me_b["bookings"] if x["upcoming"]] == ["Reformer solo"]
+        assert ("wb@test.dz", "wait_ok") in sent
+        assert c.get("/api/me").json()["waitlist"][0]["position"] == 1
+        # --- le studio ouvre une place de plus : C l'obtient ; quitter la liste est possible
+        slot = {"spots": 2}
+        assert manager.patch(f"/api/studio/sessions/{sid}", json=slot).status_code == 200
+        assert [x["title"] for x in c.get("/api/me").json()["bookings"] if x["upcoming"]] == ["Reformer solo"]
+        assert a.post(f"/api/sessions/{sid}/waitlist").status_code == 200
+        assert a.delete(f"/api/sessions/{sid}/waitlist").json()["waitlist"] == []
+        # --- favoris
+        assert a.post(f"/api/studios/{studio_id}/favorite", json={"on": True}).json()["favorites"] == [studio_id]
+        assert a.post(f"/api/studios/{studio_id}/favorite", json={"on": True}).json()["favorites"] == [studio_id]
+        assert a.post(f"/api/studios/{studio_id}/favorite", json={"on": False}).json()["favorites"] == []
+        assert manager.post(f"/api/studios/{studio_id}/favorite", json={"on": True}).status_code == 403
+        # --- calendrier : seulement sa propre réservation
+        bk_b = [x for x in me_b["bookings"] if x["upcoming"]][0]
+        ics = b.get(f"/api/bookings/{bk_b['id']}/calendar.ics")
+        assert ics.status_code == 200 and "BEGIN:VEVENT" in ics.text and "SUMMARY:Reformer solo" in ics.text and bk_b["code"] in ics.text
+        assert a.get(f"/api/bookings/{bk_b['id']}/calendar.ics").status_code == 404
+        # --- avis : seulement après une arrivée validée, une fois par réservation
+        assert b.post("/api/reviews", json={"booking_id": bk_b["id"], "rating": 5, "comment": "Top"}).status_code == 403
+        with core.SessionLocal() as db:
+            row = db.get(core.Booking, bk_b["id"]); row.status = "attended"; db.commit()
+        assert [x for x in b.get("/api/me").json()["bookings"] if x["id"] == bk_b["id"]][0]["can_review"] is True
+        assert b.post("/api/reviews", json={"booking_id": bk_b["id"], "rating": 6}).status_code == 422
+        assert c.post("/api/reviews", json={"booking_id": bk_b["id"], "rating": 4}).status_code == 403       # pas la sienne
+        assert b.post("/api/reviews", json={"booking_id": bk_b["id"], "rating": 4, "comment": "Très bon accueil"}).status_code == 200
+        assert b.post("/api/reviews", json={"booking_id": bk_b["id"], "rating": 1}).status_code == 400
+        detail = a.get(f"/api/studios/{studio_id}").json()
+        assert detail["rating"] == 4.0 and detail["reviews"] == 1 and detail["review_list"][0]["name"] == "Wb"
+        assert "email" not in detail["review_list"][0]
+        rid = admin.get("/api/admin/reviews").json()[0]["id"]
+        assert b.delete(f"/api/admin/reviews/{rid}").status_code == 403
+        assert admin.delete(f"/api/admin/reviews/{rid}").status_code == 200
+        assert a.get(f"/api/studios/{studio_id}").json()["reviews"] == 0
+        # --- photo : type et taille contrôlés, réservée au gérant
+        jpeg = b"\xff\xd8\xff\xe0" + b"0" * 2000
+        assert a.put("/api/studio/photo", content=jpeg, headers={"content-type": "image/jpeg"}).status_code == 403
+        assert manager.put("/api/studio/photo", content=b"<svg></svg>", headers={"content-type": "image/svg+xml"}).status_code == 422
+        assert manager.put("/api/studio/photo", content=b"GIF89a....", headers={"content-type": "image/jpeg"}).status_code == 422
+        assert manager.put("/api/studio/photo", content=jpeg + b"0" * 800_000, headers={"content-type": "image/jpeg"}).status_code == 422
+        assert manager.put("/api/studio/photo", content=jpeg, headers={"content-type": "image/jpeg"}).status_code == 200
+        url = [s for s in a.get("/api/studios").json() if s["id"] == studio_id][0]["photo"]
+        got = a.get(url)
+        assert got.status_code == 200 and got.content == jpeg and got.headers["content-type"] == "image/jpeg"
+        # --- fiche : adresse et position
+        prof = {"area": "Hydra", "description": "Reformer en petit groupe.", "address": "12 rue des Pins", "lat": 36.74, "lng": 3.04}
+        assert manager.put("/api/studio/profile", json=dict(prof, lat=120)).status_code == 422
+        assert manager.put("/api/studio/profile", json=prof).status_code == 200
+        st = [s for s in a.get("/api/studios").json() if s["id"] == studio_id][0]
+        assert st["address"] == "12 rue des Pins" and st["lat"] == 36.74 and st["desc"] == "Reformer en petit groupe."
+
+
+def test_referral(monkeypatch):
+    with client() as admin, client() as godmother, client() as friend, client() as other:
+        login(admin, "admin@test.dz")
+        plan_id = admin.get("/api/plans").json()[0]["id"]
+        # --- fermé par défaut
+        me = _member(godmother, "marraine@test.dz")
+        assert "referral" not in me and admin.get("/api/config").json()["referral_credits"] == 0
+        monkeypatch.setattr(core.settings, "referral_credits", 3)
+        code = godmother.get("/api/me").json()["referral"]["code"]
+        assert godmother.get("/api/me").json()["referral"]["code"] == code     # stable
+        r = friend.post("/api/auth/register", json={"name": "Amie", "email": "amie@test.dz", "password": "motdepasse1", "ref": code.lower()})
+        assert r.status_code == 200 and r.json()["credits"] == 0                # rien avant le premier paiement
+        assert other.post("/api/auth/register", json={"name": "X", "email": "x@test.dz", "password": "motdepasse1", "ref": "FAUX123"}).status_code == 200
+        credits = admin.get("/api/plans").json()[0]["credits"]
+        assert admin.post("/api/admin/payments/cash", json={"email": "amie@test.dz", "plan_id": plan_id}).status_code == 200
+        assert friend.get("/api/me").json()["credits"] == credits + 3
+        assert godmother.get("/api/me").json()["credits"] == 3
+        # --- une seule fois
+        assert admin.post("/api/admin/payments/cash", json={"email": "amie@test.dz", "plan_id": plan_id}).status_code == 200
+        assert godmother.get("/api/me").json()["credits"] == 3
+        assert admin.post("/api/admin/payments/cash", json={"email": "x@test.dz", "plan_id": plan_id}).status_code == 200
+        assert other.get("/api/me").json()["credits"] == credits

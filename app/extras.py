@@ -1,0 +1,216 @@
+"""Fonctions ajoutées après la première mise en ligne : liste d'attente, favoris, avis, photos,
+position des studios, calendrier. Les règles sont dans logic.py."""
+from datetime import timedelta, timezone
+from zoneinfo import ZoneInfo
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import Response as RawResponse
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from . import logic
+from .api import admin_user, current_user, log, out_me, out_studio, rule, studio_user
+from .core import (Booking, Favorite, Review, Series, Studio, StudioMedia, StudioPlace, User, get_db,
+                   now_local, settings)
+
+router = APIRouter(prefix="/api")
+
+
+def member(user: User = Depends(current_user)):
+    if user.role != "member":
+        raise HTTPException(403, "forbidden")
+    return user
+
+
+# ---------------------------------------------------------------- liste d'attente
+@router.post("/sessions/{session_id}/waitlist")
+def join_waitlist(session_id: int, user: User = Depends(member), db: Session = Depends(get_db)):
+    rule(logic.join_waitlist, db, user.id, session_id)
+    db.refresh(user)
+    return out_me(db, user)
+
+
+@router.delete("/sessions/{session_id}/waitlist")
+def leave_waitlist(session_id: int, user: User = Depends(member), db: Session = Depends(get_db)):
+    logic.leave_waitlist(db, user.id, session_id)
+    return out_me(db, user)
+
+
+# ---------------------------------------------------------------- favoris
+class FavoriteIn(BaseModel):
+    on: bool
+
+
+@router.post("/studios/{studio_id}/favorite")
+def favorite(studio_id: int, data: FavoriteIn, user: User = Depends(member), db: Session = Depends(get_db)):
+    if not db.get(Studio, studio_id):
+        raise HTTPException(404, "eGone")
+    row = db.scalar(select(Favorite).where(Favorite.user_id == user.id, Favorite.studio_id == studio_id))
+    if data.on and not row:
+        db.add(Favorite(user_id=user.id, studio_id=studio_id))
+    elif not data.on and row:
+        db.delete(row)
+    db.commit()
+    return out_me(db, user)
+
+
+# ---------------------------------------------------------------- fiche publique d'un studio et avis
+def out_review(r, admin=False):
+    data = {"id": r.id, "rating": r.rating, "comment": r.comment, "name": r.user.name.split(" ")[0], "at": r.created_at.isoformat()}
+    if admin:
+        data.update(studio=r.studio.name, email=r.user.email)
+    return data
+
+
+@router.get("/studios/{studio_id}")
+def studio_detail(studio_id: int, db: Session = Depends(get_db)):
+    studio = db.scalar(select(Studio).where(Studio.id == studio_id, Studio.is_active))
+    if not studio:
+        raise HTTPException(404, "eGone")
+    discs = set(db.scalars(select(Series.discipline).where(Series.studio_id == studio.id, Series.is_active)).all())
+    reviews = db.scalars(select(Review).where(Review.studio_id == studio.id).order_by(Review.id.desc()).limit(30)).all()
+    return dict(out_studio(studio, discs), **logic.studio_extras(db, [studio.id])[studio.id],
+                review_list=[out_review(r) for r in reviews])
+
+
+class ReviewIn(BaseModel):
+    booking_id: int
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(default="", max_length=600)
+
+
+@router.post("/reviews")
+def add_review(data: ReviewIn, user: User = Depends(member), db: Session = Depends(get_db)):
+    rule(logic.add_review, db, user.id, data.booking_id, data.rating, data.comment)
+    return out_me(db, user)
+
+
+@router.get("/admin/reviews")
+def admin_reviews(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    rows = db.scalars(select(Review).order_by(Review.id.desc()).limit(100)).all()
+    return [out_review(r, admin=True) for r in rows]
+
+
+@router.delete("/admin/reviews/{review_id}")
+def delete_review(review_id: int, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    review = db.get(Review, review_id)
+    if not review:
+        raise HTTPException(404, "eGone")
+    log(db, admin, "review.delete", f"{review.studio.name} {review.rating}/5 par {review.user.email}")
+    db.delete(review)
+    db.commit()
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- photo du studio
+MAX_PHOTO = 700_000
+SIGNATURES = {"image/jpeg": (b"\xff\xd8\xff",), "image/png": (b"\x89PNG\r\n\x1a\n",), "image/webp": (b"RIFF",)}
+
+
+async def save_photo(request: Request, db, studio_id):
+    kind = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+    declared = request.headers.get("content-length", "")
+    if kind not in SIGNATURES or (declared.isdigit() and int(declared) > MAX_PHOTO):
+        raise HTTPException(422, "ePhoto")
+    data = b""
+    async for chunk in request.stream():  # on arrête de lire dès que la limite est dépassée
+        data += chunk
+        if len(data) > MAX_PHOTO:
+            raise HTTPException(422, "ePhoto")
+    if not data.startswith(SIGNATURES[kind]) or (kind == "image/webp" and data[8:12] != b"WEBP"):
+        raise HTTPException(422, "ePhoto")
+    row = db.get(StudioMedia, studio_id)
+    if row:
+        row.content_type, row.data, row.updated_at = kind, data, now_local()
+    else:
+        db.add(StudioMedia(studio_id=studio_id, content_type=kind, data=data))
+    db.commit()
+    return {"ok": True}
+
+
+@router.put("/studio/photo")
+async def put_photo(request: Request, user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    return await save_photo(request, db, user.studio_id)
+
+
+@router.put("/admin/studios/{studio_id}/photo")
+async def admin_put_photo(studio_id: int, request: Request, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    if not db.get(Studio, studio_id):
+        raise HTTPException(404, "eGone")
+    return await save_photo(request, db, studio_id)
+
+
+@router.get("/studios/{studio_id}/photo")
+def get_photo(studio_id: int, db: Session = Depends(get_db)):
+    row = db.get(StudioMedia, studio_id)
+    if not row:
+        raise HTTPException(404, "eGone")
+    # L'adresse de la photo change à chaque nouvel envoi (?v=…) : elle peut rester longtemps en cache.
+    return RawResponse(row.data, media_type=row.content_type,
+                       headers={"Cache-Control": "public, max-age=604800", "X-Content-Type-Options": "nosniff"})
+
+
+# ---------------------------------------------------------------- fiche du studio : description, adresse, position
+class ProfileIn(BaseModel):
+    area: str = Field(default="", max_length=120)
+    description: str = Field(default="", max_length=2000)
+    address: str = Field(default="", max_length=200)
+    lat: float | None = Field(default=None, ge=-90, le=90)
+    lng: float | None = Field(default=None, ge=-180, le=180)
+
+
+def save_profile(db, studio, data):
+    studio.area, studio.description = data.area.strip(), data.description.strip()
+    place = db.get(StudioPlace, studio.id)
+    if not place:
+        place = StudioPlace(studio_id=studio.id)
+        db.add(place)
+    both = data.lat is not None and data.lng is not None
+    place.address, place.lat, place.lng = data.address.strip(), data.lat if both else None, data.lng if both else None
+
+
+@router.put("/studio/profile")
+def put_profile(data: ProfileIn, user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    save_profile(db, db.get(Studio, user.studio_id), data)
+    db.commit()
+    return {"ok": True}
+
+
+@router.put("/admin/studios/{studio_id}/profile")
+def admin_put_profile(studio_id: int, data: ProfileIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    studio = db.get(Studio, studio_id)
+    if not studio:
+        raise HTTPException(404, "eGone")
+    save_profile(db, studio, data)
+    log(db, admin, "studio.profile", studio.name)
+    db.commit()
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- calendrier
+def ics_text(value):
+    out = value.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;")
+    return out.replace("\r", "").replace("\n", "\\n")
+
+
+def ics_utc(local):
+    return local.replace(tzinfo=ZoneInfo(settings.timezone)).astimezone(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+
+
+@router.get("/bookings/{booking_id}/calendar.ics")
+def calendar(booking_id: int, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    booking = db.scalar(select(Booking).where(Booking.id == booking_id, Booking.user_id == user.id))
+    if not booking:
+        raise HTTPException(404, "eGone")
+    s = booking.session
+    place = db.get(StudioPlace, s.studio_id)
+    where = ", ".join(x for x in [s.studio.name, place.address if place else "", s.studio.area, s.studio.city] if x)
+    end = s.starts_at + timedelta(minutes=s.duration)
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Gopass//FR", "CALSCALE:GREGORIAN", "BEGIN:VEVENT",
+             f"UID:gopass-{booking.id}@gopass", f"DTSTAMP:{ics_utc(now_local())}",
+             f"DTSTART:{ics_utc(s.starts_at)}", f"DTEND:{ics_utc(end)}",
+             f"SUMMARY:{ics_text(s.title)}", f"LOCATION:{ics_text(where)}",
+             f"DESCRIPTION:{ics_text('Gopass ' + booking.code)}", "END:VEVENT", "END:VCALENDAR"]
+    return RawResponse("\r\n".join(lines) + "\r\n", media_type="text/calendar; charset=utf-8",
+                       headers={"Content-Disposition": f'attachment; filename="gopass-{booking.code}.ics"'})

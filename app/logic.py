@@ -8,7 +8,8 @@ from email.message import EmailMessage
 
 from sqlalchemy import func, select
 
-from .core import (Booking, ClassSession, CreditEntry, Payment, Series, Studio, User, now_local, settings)
+from .core import (Booking, ClassSession, CreditEntry, Favorite, Payment, Referral, ReferralUse, Review, Series, Studio,
+                   StudioMedia, StudioPlace, User, Waitlist, now_local, settings)
 
 ACTIVE = ("booked", "attended")
 
@@ -112,6 +113,8 @@ def book(db, user_id, session_id):
     booking = Booking(user_id=user.id, session_id=sess.id, credits=sess.credits, code=new_code(db))
     db.add(booking)
     move_credits(db, user, -sess.credits, f"Réservation : {sess.title}")
+    for entry in db.scalars(select(Waitlist).where(Waitlist.session_id == sess.id, Waitlist.user_id == user.id)).all():
+        db.delete(entry)
     db.commit()
     return booking
 
@@ -121,21 +124,159 @@ def refundable(sess):
 
 
 def cancel_booking(db, user_id, booking_id):
+    """Annule une réservation. Renvoie la réservation et les membres de la liste d'attente qui prennent la place."""
+    session_id = db.scalar(select(Booking.session_id).where(Booking.id == booking_id, Booking.user_id == user_id))
+    # Même ordre de verrous que pour réserver : la séance d'abord.
+    sess = db.scalar(select(ClassSession).where(ClassSession.id == session_id).with_for_update()) if session_id else None
     booking = db.scalar(select(Booking).where(Booking.id == booking_id, Booking.user_id == user_id).with_for_update())
-    if not booking or booking.status != "booked" or booking.session.starts_at <= now_local():
+    if not sess or not booking or booking.status != "booked" or sess.starts_at <= now_local():
         raise RuleError("eGone", 404)
     booking.status = "cancelled"
-    if refundable(booking.session):
+    if refundable(sess):
         booking.refunded = True
         user = db.scalar(select(User).where(User.id == user_id).with_for_update())
-        move_credits(db, user, booking.credits, f"Annulation : {booking.session.title}")
+        move_credits(db, user, booking.credits, f"Annulation : {sess.title}")
+    db.flush()
+    promoted = promote_waitlist(db, sess)
     db.commit()
-    return booking
+    return booking, promoted
+
+
+# ---------------------------------------------------------------- liste d'attente
+def join_waitlist(db, user_id, session_id):
+    sess = db.scalar(select(ClassSession).where(ClassSession.id == session_id).with_for_update())
+    user = db.scalar(select(User).where(User.id == user_id).with_for_update())
+    if not sess or sess.status != "open" or sess.starts_at <= now_local():
+        raise RuleError("eGone", 404)
+    if not refundable(sess):
+        raise RuleError("eWaitClosed")  # trop tard : une place rendue ne pourrait plus être annulée gratuitement
+    if db.scalar(select(Booking.id).where(Booking.user_id == user.id, Booking.session_id == sess.id,
+                                          Booking.status.in_(ACTIVE))):
+        raise RuleError("eAlready")
+    taken = db.scalar(select(func.count()).select_from(Booking).where(
+        Booking.session_id == sess.id, Booking.status.in_(ACTIVE)))
+    if taken < sess.gopass_spots:
+        raise RuleError("eNotFull")
+    if user.credits < sess.credits:
+        raise RuleError("needCredits", 402)
+    if not db.scalar(select(Waitlist.id).where(Waitlist.session_id == sess.id, Waitlist.user_id == user.id)):
+        db.add(Waitlist(session_id=sess.id, user_id=user.id))
+    db.commit()
+
+
+def leave_waitlist(db, user_id, session_id):
+    for entry in db.scalars(select(Waitlist).where(Waitlist.session_id == session_id, Waitlist.user_id == user_id)).all():
+        db.delete(entry)
+    db.commit()
+
+
+def promote_waitlist(db, sess):
+    """Donne les places libres aux premiers de la liste d'attente. La séance doit être verrouillée par l'appelant.
+
+    Uniquement tant que l'annulation reste gratuite : personne n'est inscrit d'office à la dernière minute.
+    Renvoie la liste des (membre, réservation) créés ; ne valide pas la transaction."""
+    promoted = []
+    if sess.status != "open" or not refundable(sess):
+        return promoted
+    taken = db.scalar(select(func.count()).select_from(Booking).where(
+        Booking.session_id == sess.id, Booking.status.in_(ACTIVE)))
+    for entry in db.scalars(select(Waitlist).where(Waitlist.session_id == sess.id).order_by(Waitlist.id)).all():
+        if taken >= sess.gopass_spots:
+            break
+        user = db.scalar(select(User).where(User.id == entry.user_id).with_for_update())
+        if not user or not user.is_active:
+            db.delete(entry)
+            continue
+        expire_plan(db, user)
+        if user.credits < sess.credits:
+            continue  # reste dans la liste : la place passe à la personne suivante
+        booking = Booking(user_id=user.id, session_id=sess.id, credits=sess.credits, code=new_code(db))
+        db.add(booking)
+        move_credits(db, user, -sess.credits, f"Liste d'attente, place obtenue : {sess.title}")
+        db.delete(entry)
+        db.flush()
+        taken += 1
+        promoted.append((user, booking))
+    return promoted
+
+
+def wait_positions(db, user_id):
+    """Pour chaque séance où le membre attend : son rang dans la file."""
+    out = {}
+    for entry in db.scalars(select(Waitlist).where(Waitlist.user_id == user_id)).all():
+        out[entry.session_id] = db.scalar(select(func.count()).select_from(Waitlist).where(
+            Waitlist.session_id == entry.session_id, Waitlist.id <= entry.id))
+    return out
+
+
+# ---------------------------------------------------------------- fiche des studios : avis, photo, adresse
+def studio_extras(db, studio_ids):
+    out = {sid: {"rating": None, "reviews": 0, "photo": None, "address": "", "lat": None, "lng": None} for sid in studio_ids}
+    if not out:
+        return out
+    for sid, avg, n in db.execute(select(Review.studio_id, func.avg(Review.rating), func.count())
+                                  .where(Review.studio_id.in_(studio_ids)).group_by(Review.studio_id)).all():
+        out[sid].update(rating=round(float(avg), 1), reviews=n)
+    for sid, at in db.execute(select(StudioMedia.studio_id, StudioMedia.updated_at)
+                              .where(StudioMedia.studio_id.in_(studio_ids))).all():
+        out[sid]["photo"] = f"/api/studios/{sid}/photo?v={int(at.timestamp())}"
+    for place in db.scalars(select(StudioPlace).where(StudioPlace.studio_id.in_(studio_ids))).all():
+        out[place.studio_id].update(address=place.address, lat=place.lat, lng=place.lng)
+    return out
+
+
+def add_review(db, user_id, booking_id, rating, comment):
+    booking = db.scalar(select(Booking).where(Booking.id == booking_id, Booking.user_id == user_id))
+    if not booking or booking.status != "attended":
+        raise RuleError("eReviewNo", 403)
+    if db.scalar(select(Review.id).where(Review.booking_id == booking.id)):
+        raise RuleError("eReviewDone")
+    db.add(Review(studio_id=booking.session.studio_id, user_id=user_id, booking_id=booking.id,
+                  rating=rating, comment=comment.strip()))
+    db.commit()
+
+
+# ---------------------------------------------------------------- parrainage
+def referral_code(db, user):
+    """Code de parrainage du membre, créé à la première demande."""
+    row = db.get(Referral, user.id)
+    if row:
+        return row.code
+    while True:
+        code = "".join(secrets.choice("ABCDEFGHJKMNPQRSTUVWXYZ23456789") for _ in range(7))
+        if not db.scalar(select(Referral.user_id).where(Referral.code == code)):
+            break
+    db.add(Referral(user_id=user.id, code=code))
+    db.commit()
+    return code
+
+
+def link_referral(db, new_user, code):
+    """À l'inscription : rattache le nouveau membre à son parrain si le code est valable."""
+    if settings.referral_credits <= 0 or not code:
+        return
+    row = db.scalar(select(Referral).where(Referral.code == code.strip().upper()))
+    if row and row.user_id != new_user.id:
+        db.add(ReferralUse(referred_id=new_user.id, referrer_id=row.user_id))
+
+
+def reward_referral(db, user):
+    """Au premier paiement du filleul : les crédits offerts vont aux deux. Ne valide pas la transaction."""
+    use = db.get(ReferralUse, user.id)
+    if settings.referral_credits <= 0 or not use or use.rewarded_at:
+        return
+    use.rewarded_at = now_local()
+    move_credits(db, user, settings.referral_credits, "Parrainage : crédits de bienvenue")
+    referrer = db.scalar(select(User).where(User.id == use.referrer_id).with_for_update())
+    if referrer and referrer.is_active:
+        move_credits(db, referrer, settings.referral_credits, f"Parrainage : {user.name} a pris sa première formule")
 
 
 def cancel_session(db, sess):
     """Annulation par le studio : toutes les réservations sont remboursées. Renvoie les membres touchés."""
     sess.status = "cancelled"
+    for entry in db.scalars(select(Waitlist).where(Waitlist.session_id == sess.id)).all():
+        db.delete(entry)
     affected = []
     for b in db.scalars(select(Booking).where(Booking.session_id == sess.id, Booking.status == "booked")).all():
         b.status, b.refunded = "studio_cancelled", True
@@ -175,6 +316,7 @@ def apply_payment(db, payment, actor_id=None):
     move_credits(db, user, payment.credits, f"Formule {payment.plan.name_fr}", actor_id)
     user.plan_id = payment.plan_id
     user.plan_expires_at = now + timedelta(days=settings.plan_days)
+    reward_referral(db, user)
     db.commit()
     return True
 
@@ -216,6 +358,9 @@ MAIL = {
     "paid": {"fr": ("Formule activée", "Votre paiement est enregistré. Formule {plan} activée : {credits} crédits ajoutés."),
              "en": ("Plan activated", "Your payment is recorded. Plan {plan} activated: {credits} credits added."),
              "ar": ("تم تفعيل الاشتراك", "تم تسجيل دفعتك. تم تفعيل اشتراك {plan}: أُضيف {credits} رصيدًا.")},
+    "wait_ok": {"fr": ("Une place s'est libérée : vous êtes inscrit", "Une place s'est libérée pour {title}, {when}, {studio}. Vous êtes inscrit et vos crédits ont été débités.\nCode à présenter à l'accueil : {code}\nVous pouvez encore annuler gratuitement depuis Mon pass."),
+                "en": ("A spot opened up: you are booked", "A spot opened up for {title}, {when}, {studio}. You are booked and your credits were charged.\nCode to show at the front desk: {code}\nYou can still cancel for free from My pass."),
+                "ar": ("توفّر مكان: تم تسجيلك", "توفّر مكان في {title}، {when}، {studio}. تم تسجيلك وخصم أرصدتك.\nالرمز الذي تُظهره عند الاستقبال: {code}\nما زال بإمكانك الإلغاء مجانًا من بطاقتي.")},
     "reset": {"fr": ("Réinitialiser votre mot de passe", "Vous avez demandé un nouveau mot de passe Gopass.\nOuvrez ce lien pour le choisir (valable {minutes} minutes, utilisable une seule fois) :\n\n{link}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé."),
               "en": ("Reset your password", "You asked for a new Gopass password.\nOpen this link to choose it (valid for {minutes} minutes, single use):\n\n{link}\n\nIf you did not ask for this, ignore this message: your password stays the same."),
               "ar": ("إعادة تعيين كلمة المرور", "لقد طلبت كلمة مرور جديدة لحسابك في Gopass.\nافتح هذا الرابط لاختيارها (صالح لمدة {minutes} دقيقة ولمرة واحدة فقط):\n\n{link}\n\nإذا لم تطلب ذلك، تجاهل هذه الرسالة: كلمة مرورك لن تتغير.")},

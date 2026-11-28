@@ -10,6 +10,8 @@ Ce dépôt contient la plateforme complète : une API Python (FastAPI), une base
 - **Membres** : compte, formules à crédits, catalogue de cours filtrable, réservation, annulation, QR code, historique, suppression du compte.
 - **Studios** : planning hebdomadaire récurrent, places ouvertes à Gopass, exceptions par date, cours ponctuels, validation des arrivées par code, relevé mensuel.
 - **Administration** : validation en un clic des demandes de studios (création du studio et du gérant avec mot de passe provisoire), création manuelle des studios et de leurs gérants, formules et prix, prix des cours en crédits, recherche de membres, ajustement de crédits avec motif, paiements en espèces, relevés par studio, messages reçus ; fiche détaillée de chaque membre (réservations, mouvements de crédits, paiements), modification d'un studio et de son taux de reversement, création de formules, suivi des reversements (marquer un mois comme réglé), exports CSV (membres, paiements, relevés) et journal des actions.
+- **Membres, en plus** : page de chaque séance et de chaque studio, liste d'attente (inscription automatique quand une place se libère, tant que l'annulation reste gratuite), studios favoris, avis après une présence validée, carte des studios et tri « autour de moi », ajout au calendrier, itinéraire, parrainage.
+- **Studios, en plus** : fiche du studio (photo, description, adresse, position sur la carte), scan du QR code par la caméra, noms des inscrits et nombre de personnes en attente par séance.
 - **Paiement** : en ligne par Chargily Pay (cartes CIB et Edahabia), ou en espèces enregistré par l'administrateur.
 
 ## Structure
@@ -53,6 +55,13 @@ La commande de démarrage et le contrôle de santé (`/health`) sont dans `railw
 
 **Ce dépôt est public : aucune clé ni aucun mot de passe ne doit y être écrit.** Tout se saisit dans les variables Railway.
 
+
+## Parrainage, carte et photos
+
+- **Parrainage** : fermé par défaut. Pour l'ouvrir, ajouter la variable `REFERRAL_CREDITS` dans Railway (par exemple `2`) : c'est le nombre de crédits offerts au parrain et au filleul, versés au premier paiement du filleul.
+- **Carte** : le fond de carte vient d'OpenStreetMap (gratuit, sans clé). Son serveur public convient à un trafic modéré ; si le site devient très fréquenté, prévoir un fournisseur de tuiles dédié. Un studio n'apparaît sur la carte qu'une fois sa position indiquée dans « Ma fiche studio ».
+- **Photos** : réduites sur l'appareil avant l'envoi et gardées dans la base de données (700 Ko au plus), car le disque de Railway est effacé à chaque déploiement.
+- Bibliothèques incluses dans `web/vendor` : Leaflet (licence BSD), jsQR (licence Apache 2.0), qrcode-generator (licence MIT).
 
 ## E-mails et mot de passe oublié
 
