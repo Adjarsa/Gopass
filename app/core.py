@@ -1,4 +1,5 @@
 """Configuration, base de données, modèles et sécurité."""
+import hashlib
 import os
 import secrets
 from datetime import datetime, timedelta, timezone
@@ -34,6 +35,11 @@ class Settings:
     smtp_user = _env("SMTP_USER")
     smtp_password = _env("SMTP_PASSWORD")
     mail_from = _env("MAIL_FROM")
+    brevo_api_key = _env("BREVO_API_KEY")  # envoi par API HTTPS (Railway bloque SMTP hors offre Pro)
+
+    @property
+    def mail_enabled(self):
+        return bool(self.mail_from and (self.brevo_api_key or self.smtp_host))
     timezone = _env("TIMEZONE", "Africa/Algiers")
 
 
@@ -269,6 +275,34 @@ def check_password(password, hashed):
 def make_token(user_id):
     payload = {"sub": str(user_id), "exp": datetime.now(timezone.utc) + timedelta(days=TOKEN_DAYS)}
     return jwt.encode(payload, settings.secret_key, algorithm="HS256")
+
+
+RESET_MINUTES = 30
+
+
+def _fingerprint(user):
+    # Lié au mot de passe actuel : dès qu'il change, le lien ne fonctionne plus (usage unique).
+    return hashlib.sha256(user.password_hash.encode()).hexdigest()[:24]
+
+
+def make_reset_token(user):
+    """Jeton de réinitialisation. Sans champ "sub" : il ne peut pas servir de session."""
+    payload = {"use": "reset", "rid": user.id, "fp": _fingerprint(user),
+               "exp": datetime.now(timezone.utc) + timedelta(minutes=RESET_MINUTES)}
+    return jwt.encode(payload, settings.secret_key, algorithm="HS256")
+
+
+def read_reset_token(token, db):
+    try:
+        data = jwt.decode(token, settings.secret_key, algorithms=["HS256"])
+        if data.get("use") != "reset":
+            return None
+        user = db.get(User, int(data["rid"]))
+    except (jwt.PyJWTError, KeyError, ValueError, TypeError):
+        return None
+    if not user or not user.is_active or not secrets.compare_digest(data.get("fp", ""), _fingerprint(user)):
+        return None
+    return user
 
 
 def read_token(token):

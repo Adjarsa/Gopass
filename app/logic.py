@@ -1,6 +1,8 @@
 """Règles de gestion : crédits, séances, réservations, annulations, paiements, relevés."""
 import secrets
 import smtplib
+
+import httpx
 from datetime import datetime, timedelta
 from email.message import EmailMessage
 
@@ -214,14 +216,31 @@ MAIL = {
     "paid": {"fr": ("Formule activée", "Votre paiement est enregistré. Formule {plan} activée : {credits} crédits ajoutés."),
              "en": ("Plan activated", "Your payment is recorded. Plan {plan} activated: {credits} credits added."),
              "ar": ("تم تفعيل الاشتراك", "تم تسجيل دفعتك. تم تفعيل اشتراك {plan}: أُضيف {credits} رصيدًا.")},
+    "reset": {"fr": ("Réinitialiser votre mot de passe", "Vous avez demandé un nouveau mot de passe Gopass.\nOuvrez ce lien pour le choisir (valable {minutes} minutes, utilisable une seule fois) :\n\n{link}\n\nSi vous n'êtes pas à l'origine de cette demande, ignorez ce message : votre mot de passe reste inchangé."),
+              "en": ("Reset your password", "You asked for a new Gopass password.\nOpen this link to choose it (valid for {minutes} minutes, single use):\n\n{link}\n\nIf you did not ask for this, ignore this message: your password stays the same."),
+              "ar": ("إعادة تعيين كلمة المرور", "لقد طلبت كلمة مرور جديدة لحسابك في Gopass.\nافتح هذا الرابط لاختيارها (صالح لمدة {minutes} دقيقة ولمرة واحدة فقط):\n\n{link}\n\nإذا لم تطلب ذلك، تجاهل هذه الرسالة: كلمة مرورك لن تتغير.")},
 }
 
 
 def send_mail(to, kind, lang, **values):
-    """Envoie un e-mail si SMTP est configuré ; sinon ne fait rien. Ne bloque jamais une réservation."""
-    if not (settings.smtp_host and settings.mail_from):
-        return
+    """Envoie un e-mail si l'envoi est configuré ; sinon ne fait rien. Ne bloque jamais une réservation.
+
+    Deux moyens : l'API HTTPS de Brevo (BREVO_API_KEY), ou un serveur SMTP. Retourne True si l'envoi a été accepté."""
+    if not settings.mail_enabled:
+        return False
     subject, body = MAIL[kind].get(lang, MAIL[kind]["fr"])
+    if settings.brevo_api_key:
+        try:
+            r = httpx.post("https://api.brevo.com/v3/smtp/email", timeout=15,
+                           headers={"api-key": settings.brevo_api_key, "accept": "application/json"},
+                           json={"sender": {"name": "Gopass", "email": settings.mail_from}, "to": [{"email": to}],
+                                 "subject": "Gopass · " + subject, "textContent": body.format(**values)})
+            if r.status_code >= 300:
+                print("mail error:", r.status_code, r.text[:200])
+            return r.status_code < 300
+        except Exception as exc:
+            print("mail error:", type(exc).__name__)
+            return False
     msg = EmailMessage()
     msg["Subject"], msg["From"], msg["To"] = "Gopass · " + subject, settings.mail_from, to
     msg.set_content(body.format(**values))
@@ -231,5 +250,7 @@ def send_mail(to, kind, lang, **values):
             if settings.smtp_user:
                 smtp.login(settings.smtp_user, settings.smtp_password)
             smtp.send_message(msg)
+        return True
     except Exception as exc:  # l'e-mail est un plus : on journalise sans faire échouer l'action
         print("mail error:", exc)
+        return False

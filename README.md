@@ -53,6 +53,17 @@ La commande de démarrage et le contrôle de santé (`/health`) sont dans `railw
 
 **Ce dépôt est public : aucune clé ni aucun mot de passe ne doit y être écrit.** Tout se saisit dans les variables Railway.
 
+
+## E-mails et mot de passe oublié
+
+Les e-mails (lien « mot de passe oublié », confirmation de réservation, annulation par le studio, paiement) partent seulement si l'envoi est configuré. Railway bloque SMTP hors offre Pro : utilisez l'API de Brevo.
+
+1. Créer un compte sur [brevo.com](https://www.brevo.com) et y valider une adresse d'expéditeur (idéalement sur votre propre nom de domaine, avec l'authentification du domaine proposée par Brevo, pour éviter les indésirables).
+2. Dans Brevo, créer une clé API.
+3. Dans Railway, onglet **Variables** du service : `MAIL_FROM` (l'adresse validée) et `BREVO_API_KEY` (la clé). Vérifier aussi que `PUBLIC_URL` contient l'adresse du site : elle sert à construire le lien envoyé.
+
+Tant que ces variables sont absentes, « Mot de passe oublié ? » invite à écrire depuis la page Contact. Le lien envoyé est valable 30 minutes, ne sert qu'une fois, et les demandes sont limitées à 3 par heure et par adresse.
+
 ## Brancher Chargily Pay
 
 1. Ouvrir un compte Chargily Pay et récupérer la **clé secrète**.
@@ -86,8 +97,8 @@ Sans `CHARGILY_SECRET_KEY`, le paiement en ligne est désactivé et le site indi
 
 ## Ce qui n'est pas encore fait
 
-- Vérification de l'adresse e-mail à l'inscription et **mot de passe oublié**.
-- Notifications WhatsApp. Les e-mails (réservation, annulation par le studio, paiement) partent seulement si SMTP est configuré.
+- Vérification de l'adresse e-mail à l'inscription.
+- Notifications WhatsApp.
 - Limitation des tentatives de connexion.
 - Migrations de schéma : les tables sont créées au démarrage, mais une modification ultérieure des modèles demandera un outil comme Alembic.
 - Pages légales (conditions générales, mentions légales) : à rédiger avec un juriste. La page Confidentialité décrit le fonctionnement réel, elle ne remplace pas un texte juridique.

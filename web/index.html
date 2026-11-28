@@ -178,6 +178,7 @@ legend{font-size:14px;font-weight:700;padding:0;margin-bottom:6px}
 .slot.off{background:#EEF0F2;color:var(--muted)}
 .slot.off b{text-decoration:line-through}
 .tablebox span[dir=ltr]{white-space:nowrap}
+.link{background:none;border:0;padding:6px 0;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;cursor:pointer;min-height:44px}
 .tablebox{position:relative;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:start;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
@@ -398,6 +399,18 @@ pwCurrent: ["Mot de passe actuel", "Current password", "كلمة المرور ا
 pwNew: ["Nouveau mot de passe", "New password", "كلمة المرور الجديدة"],
 pwSave: ["Mettre à jour", "Update", "تحديث"],
 pwOk: ["Mot de passe mis à jour.", "Password updated.", "تم تحديث كلمة المرور."],
+fgLink: ["Mot de passe oublié ?", "Forgot your password?", "نسيت كلمة المرور؟"],
+fgTitle: ["Mot de passe oublié", "Forgot password", "نسيت كلمة المرور"],
+fgP: ["Saisissez l'e-mail de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe.", "Enter your account email: we will send you a link to choose a new password.", "أدخل البريد الإلكتروني لحسابك: سنرسل إليك رابطًا لاختيار كلمة مرور جديدة."],
+fgSend: ["Envoyer le lien", "Send the link", "إرسال الرابط"],
+fgSent: ["Si un compte existe avec cette adresse, un e-mail vient de partir. Pensez à regarder les indésirables.", "If an account exists for this address, an email is on its way. Check your spam folder too.", "إذا كان هناك حساب بهذا العنوان، فقد أُرسلت رسالة للتو. تحقق أيضًا من البريد غير المرغوب فيه."],
+fgOff: ["La réinitialisation par e-mail n'est pas encore disponible. Écrivez-nous depuis la page Contact : nous vous aiderons.", "Email reset is not available yet. Write to us from the Contact page and we will help.", "إعادة التعيين عبر البريد غير متاحة بعد. راسلنا من صفحة الاتصال وسنساعدك."],
+rsTitle: ["Choisir un nouveau mot de passe", "Choose a new password", "اختيار كلمة مرور جديدة"],
+rsSave: ["Enregistrer le mot de passe", "Save password", "حفظ كلمة المرور"],
+rsOk: ["Mot de passe enregistré. Vous pouvez vous connecter.", "Password saved. You can now log in.", "تم حفظ كلمة المرور. يمكنك الآن تسجيل الدخول."],
+eResetLink: ["Ce lien n'est plus valable. Demandez-en un nouveau.", "This link is no longer valid. Please request a new one.", "هذا الرابط لم يعد صالحًا. اطلب رابطًا جديدًا."],
+eTooMany: ["Trop de demandes. Réessayez dans une heure.", "Too many requests. Try again in an hour.", "طلبات كثيرة. حاول مجددًا بعد ساعة."],
+eMailOff: ["L'envoi d'e-mails n'est pas disponible pour le moment.", "Email sending is not available right now.", "إرسال البريد غير متاح حاليًا."],
 ePwWrong: ["Le mot de passe actuel est incorrect.", "The current password is incorrect.", "كلمة المرور الحالية غير صحيحة."],
 eNoMember: ["Aucun membre avec cette adresse.", "No member with this address.", "لا يوجد عضو بهذا العنوان."],
 badAdjust: ["Ajustement impossible : le solde ne peut pas devenir négatif.", "Adjustment refused: the balance cannot go below zero.", "تعديل مرفوض: لا يمكن أن يصبح الرصيد سالبًا."],
@@ -465,7 +478,13 @@ function credits(n) {
   if (n >= 3 && n <= 10) { return n + " أرصدة"; } return n + " رصيدًا";
 }
 function discName(d) { return DISC[d] ? tr(DISC[d]) : d; }
-function route() { var h = (location.hash || "").replace(/^#/, ""); return ROUTES.indexOf(h) !== -1 ? h : "accueil"; }
+function route() {
+  var h = (location.hash || "").replace(/^#/, "");
+  if (h.indexOf("reinit=") === 0) { /* lien reçu par e-mail : on retient le jeton et on le retire de l'adresse */
+    D.resetToken = h.slice(7); h = "compte";
+    try { history.replaceState(null, "", location.pathname + "#compte"); } catch (e) {}
+  }
+  return ROUTES.indexOf(h) !== -1 ? h : "accueil"; }
 function go(r) { if (route() === r) { show(false); } else { location.hash = r; } }
 function isMember() { return D.me && D.me.role === "member"; }
 
@@ -589,6 +608,11 @@ PAGES.formules = function () {
 };
 
 PAGES.compte = function () {
+  if (D.resetToken) {
+    return '<div class="wrap page"><h1>' + t("rsTitle") + '</h1><form class="stack" data-form="reset" novalidate>' +
+      field("rs-new", t("pwNew"), 'name="new" type="password" dir="ltr" autocomplete="new-password"') + '<p class="small">' + t("pwHint") + "</p>" +
+      '<button class="btn dark" type="submit">' + t("rsSave") + "</button>" + note("reset") + '<p><button type="button" class="btn small" data-act="reset-cancel">' + t("back") + "</button></p></form></div>";
+  }
   if (!D.me) {
     var reg = AUTH === "register";
     return '<div class="wrap page"><h1>' + t(reg ? "signupTitle" : "loginTitle") + '</h1><p class="lead">' + t("signupP") + "</p>" +
@@ -597,6 +621,7 @@ PAGES.compte = function () {
       field("u-pw", t("password"), 'name="password" type="password" dir="ltr" autocomplete="' + (reg ? "new-password" : "current-password") + '"') +
       (reg ? '<p class="small">' + t("pwHint") + "</p>" : "") +
       '<button class="btn dark" type="submit">' + t(reg ? "create" : "loginBtn") + "</button>" + note("auth") +
+      (reg ? "" : '<p><button type="button" class="link" data-act="forgot">' + t("fgLink") + "</button></p>") +
       '<p class="small">' + t(reg ? "haveAccount" : "noAccount") + ' <button type="button" class="btn small" data-act="auth-mode">' + t(reg ? "loginBtn" : "create") + "</button></p></form></div>";
   }
   var me = D.me;
@@ -782,6 +807,13 @@ var ACT = {
   disc: function (id) { F = { city: "", disc: id, day: "", studio: "" }; go("cours"); },
   "studio-classes": function (id) { F = { city: "", disc: "", day: "", studio: id }; go("cours"); },
   "clear-studio": function () { F.studio = ""; render(false); },
+  forgot: function () {
+    if (!D.cfg.mail) { openDlg("<h2>" + t("fgTitle") + "</h2><p>" + t("fgOff") + '</p><div class="row"><a class="btn dark" href="#contact">' + t("nContact") + '</a><button class="btn" data-act="dlg-close">' + t("back") + "</button></div>"); return; }
+    var cur = document.getElementById("u-email");
+    openDlg("<h2>" + t("fgTitle") + "</h2><p>" + t("fgP") + '</p><form class="dform" data-form="forgot" novalidate>' + field("fg-email", t("email"), 'name="email" type="email" dir="ltr" autocomplete="email" value="' + esc(cur ? cur.value : "") + '"') +
+      '<p class="err" role="status"></p><button class="btn dark" type="submit">' + t("fgSend") + '</button></form><button class="btn small" data-act="dlg-close">' + t("back") + "</button>");
+  },
+  "reset-cancel": function () { D.resetToken = null; formMsg = {}; render(false); },
   "auth-mode": function () { AUTH = AUTH === "register" ? "login" : "register"; formMsg = {}; render(false); },
   logout: function () { run(async function () { await api("POST", "/auth/logout"); D.me = null; D.dash = null; D.adm = null; D.members = null; await loadSessions(); go("accueil"); }); },
   book: function (id) {
@@ -880,6 +912,18 @@ var FORMS = {
     await loadSessions();
     if (D.me.role === "studio") { location.hash = "espace-studio"; } else if (D.me.role === "admin") { location.hash = "admin"; }
   } },
+  forgot: { key: "forgot", dlg: true, stay: function () { return t("fgTitle"); }, run: async function (f) {
+    var email = val(f, "email").toLowerCase(); if (!EMAIL_RE.test(email)) { return bad("badEmail"); }
+    try { await api("POST", "/auth/forgot", { email: email }); } catch (e) { if (e.status === 422) { return bad("badEmail"); } throw e; }
+    return { ok: true, text: t("fgSent") };
+  } },
+  reset: { key: "reset", run: async function (f) {
+    var nw = f.elements["new"].value; if (nw.length < 8) { return bad("eShortPw"); }
+    await api("POST", "/auth/reset", { token: D.resetToken, new: nw });
+    D.resetToken = null; AUTH = "login";
+    if (D.me) { try { await api("POST", "/auth/logout"); } catch (e) {} D.me = null; }
+    formMsg = {}; formMsg.auth = { ok: true, text: t("rsOk") }; return null;
+  } },
   password: { key: "password", run: async function (f) {
     var cur = f.elements.current.value, nw = f.elements["new"].value;
     if (!cur) { return bad("required"); } if (nw.length < 8) { return bad("eShortPw"); }
@@ -977,6 +1021,7 @@ document.addEventListener("submit", async function (ev) {
   busy = false;
   if (def.dlg) {
     if (res && !res.ok) { var box = f.querySelector(".err"); if (box) { box.textContent = res.text; } return; }
+    if (def.stay && res) { openDlg("<h2>" + esc(def.stay()) + "</h2><p>" + esc(res.text) + '</p><button class="btn dark" data-act="dlg-close">' + t("close") + "</button>"); return; }
     closeDlg(); if (res) { toast(res.text); } await show(false); return;
   }
   if (res) { formMsg[def.key] = res; }

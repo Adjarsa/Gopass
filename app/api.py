@@ -6,6 +6,7 @@ import io
 import json
 import re
 import secrets
+import time
 from datetime import datetime, timedelta
 
 import httpx
@@ -18,7 +19,7 @@ from sqlalchemy.orm import Session
 from . import logic
 from .core import (COOKIE, DISCIPLINES, IS_SQLITE, TOKEN_DAYS, AdminLog, Booking, ClassSession, ContactMessage,
                    CreditEntry, Payment, Payout, Plan, Series, Studio, StudioApplication, User, check_password, get_db,
-                   hash_password, make_token, now_local, read_token, settings)
+                   hash_password, make_reset_token, make_token, now_local, read_reset_token, read_token, settings, RESET_MINUTES)
 
 router = APIRouter(prefix="/api")
 LANGS = ("fr", "en", "ar")
@@ -112,7 +113,7 @@ def out_me(db, user):
 @router.get("/config")
 def config():
     return {"cancel_hours": settings.cancel_hours, "online_payment": bool(settings.chargily_secret_key),
-            "window_days": settings.window_days, "disciplines": DISCIPLINES}
+            "window_days": settings.window_days, "disciplines": DISCIPLINES, "mail": settings.mail_enabled}
 
 
 @router.get("/plans")
@@ -232,6 +233,59 @@ def change_password(data: PasswordIn, user: User = Depends(current_user), db: Se
     user.password_hash = hash_password(data.new)
     db.commit()
     return {"ok": True}
+
+
+class ForgotIn(BaseModel):
+    email: EmailStr
+
+
+class ResetIn(BaseModel):
+    token: str = Field(min_length=20, max_length=600)
+    new: str = Field(min_length=8, max_length=128)
+
+
+# Frein aux abus : 3 demandes par adresse e-mail et 10 par adresse IP, par heure (en mémoire, un seul serveur).
+_forgot_hits = {}
+
+
+def _allowed(key, limit, window=3600):
+    now = time.time()
+    hits = [t for t in _forgot_hits.get(key, []) if now - t < window]
+    ok = len(hits) < limit
+    if ok:
+        hits.append(now)
+    _forgot_hits[key] = hits
+    if len(_forgot_hits) > 5000:  # la mémoire ne grossit pas sans fin
+        for k in [k for k, v in _forgot_hits.items() if not v or now - v[-1] > window]:
+            _forgot_hits.pop(k, None)
+    return ok
+
+
+@router.post("/auth/forgot")
+def forgot_password(data: ForgotIn, request: Request, tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    """Envoie un lien de réinitialisation. La réponse est la même que le compte existe ou non."""
+    if not settings.mail_enabled:
+        raise HTTPException(503, "eMailOff")
+    email = data.email.lower()
+    ip = request.client.host if request.client else "?"
+    if not _allowed("ip:" + ip, 10) or not _allowed("mail:" + email, 3):
+        raise HTTPException(429, "eTooMany")
+    user = db.scalar(select(User).where(User.email == email, User.is_active))
+    if user:
+        base = settings.public_url or str(request.base_url).rstrip("/")
+        tasks.add_task(logic.send_mail, user.email, "reset", user.lang, minutes=RESET_MINUTES,
+                       link=f"{base}/#reinit={make_reset_token(user)}")
+    return {"ok": True}
+
+
+@router.post("/auth/reset")
+def reset_password(data: ResetIn, db: Session = Depends(get_db)):
+    user = read_reset_token(data.token, db)
+    if not user:
+        raise HTTPException(400, "eResetLink")
+    user.password_hash = hash_password(data.new)
+    db.commit()
+    return {"ok": True, "email": user.email}
 
 
 class LangIn(BaseModel):

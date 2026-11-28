@@ -230,3 +230,40 @@ def test_admin_console():
         assert member.get("/api/admin/export/members.csv").status_code == 401
         actions = [l["action"] for l in admin.get("/api/admin/logs").json()]
         assert {"studio.update", "payout.paid", "payout.undo", "plan.create"} <= set(actions)
+
+
+def test_forgot_password(monkeypatch):
+    sent = []
+    monkeypatch.setattr(logic, "send_mail", lambda to, kind, lang, **v: sent.append((to, kind, v)))
+    with client() as c:
+        body = {"email": "lina@test.dz"}
+        # --- sans envoi d'e-mails configuré : la fonction est fermée
+        assert c.post("/api/auth/forgot", json=body).status_code == 503
+        monkeypatch.setattr(core.settings, "mail_from", "bonjour@gopass.test")
+        monkeypatch.setattr(core.settings, "brevo_api_key", "k")
+        assert c.get("/api/config").json()["mail"] is True
+        # --- même réponse pour un compte inconnu, sans e-mail envoyé
+        assert c.post("/api/auth/forgot", json={"email": "inconnu@test.dz"}).status_code == 200 and not sent
+        assert c.post("/api/auth/forgot", json=body).status_code == 200
+        to, kind, values = sent[0]
+        assert to == "lina@test.dz" and kind == "reset" and "/#reinit=" in values["link"]
+        token = values["link"].split("#reinit=")[1]
+        # --- le lien ne sert pas de session et un jeton de session ne sert pas de lien
+        c.cookies.set(core.COOKIE, token)
+        assert c.get("/api/me").status_code == 401
+        c.cookies.clear()
+        uid = core.read_token(token)
+        assert uid is None
+        assert c.post("/api/auth/reset", json={"token": core.make_token(1), "new": "nouveaupasse1"}).status_code == 400
+        assert c.post("/api/auth/reset", json={"token": token, "new": "court"}).status_code == 422
+        # --- nouveau mot de passe, puis le lien est mort
+        assert c.post("/api/auth/reset", json={"token": token, "new": "nouveaupasse1"}).status_code == 200
+        assert c.post("/api/auth/reset", json={"token": token, "new": "encoreunautre1"}).status_code == 400
+        assert c.post("/api/auth/login", json={"email": "lina@test.dz", "password": "motdepasse1"}).status_code == 401
+        assert c.post("/api/auth/login", json={"email": "lina@test.dz", "password": "nouveaupasse1"}).status_code == 200
+        c.post("/api/auth/logout")
+        # --- frein : 3 demandes par heure et par adresse
+        assert [c.post("/api/auth/forgot", json=body).status_code for _ in range(3)] == [200, 200, 429]
+        # remet le mot de passe d'origine pour les autres tests
+        login(c, "lina@test.dz", "nouveaupasse1")
+        assert c.post("/api/auth/password", json={"current": "nouveaupasse1", "new": "motdepasse1"}).status_code == 200
