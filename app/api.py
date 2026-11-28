@@ -3,6 +3,7 @@ import hashlib
 import hmac
 import json
 import re
+import secrets
 from datetime import datetime, timedelta
 
 import httpx
@@ -213,6 +214,21 @@ def logout(response: Response):
 @router.get("/me")
 def me(user: User = Depends(current_user), db: Session = Depends(get_db)):
     return out_me(db, user)
+
+
+class PasswordIn(BaseModel):
+    current: str = Field(min_length=1, max_length=128)
+    new: str = Field(min_length=8, max_length=128)
+
+
+@router.post("/auth/password")
+def change_password(data: PasswordIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Changement de mot de passe par la personne connectée (membre, gérant ou administrateur)."""
+    if not check_password(data.current, user.password_hash):
+        raise HTTPException(403, "ePwWrong")
+    user.password_hash = hash_password(data.new)
+    db.commit()
+    return {"ok": True}
 
 
 class LangIn(BaseModel):
@@ -536,6 +552,37 @@ def add_studio(data: StudioIn, admin: User = Depends(admin_user), db: Session = 
     log(db, admin, "studio.create", studio.name)
     db.commit()
     return {"ok": True}
+
+
+class ApproveIn(BaseModel):
+    manager_name: str = Field(default="", max_length=80)
+    area: str = Field(default="", max_length=120)
+
+
+@router.post("/admin/applications/{application_id}/approve")
+def approve_application(application_id: int, data: ApproveIn, admin: User = Depends(admin_user),
+                        db: Session = Depends(get_db)):
+    """Valide une demande : crée le studio et le compte de son gérant avec un mot de passe provisoire.
+
+    Le mot de passe n'est renvoyé qu'ici, une seule fois, pour être transmis au gérant."""
+    application = db.get(StudioApplication, application_id)
+    if not application or application.handled:
+        raise HTTPException(404, "eGone")
+    email = application.email.lower()
+    if db.scalar(select(User.id).where(User.email == email)):
+        raise HTTPException(409, "eEmailUsed")
+    studio = Studio(name=application.name, city=application.city, area=data.area.strip(),
+                    description="", payout_rate=settings.payout_rate)
+    db.add(studio)
+    db.flush()
+    alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
+    password = "".join(secrets.choice(alphabet) for _ in range(12))
+    db.add(User(name=data.manager_name.strip() or application.name, email=email, role="studio",
+                studio_id=studio.id, password_hash=hash_password(password)))
+    application.handled = True
+    log(db, admin, "application.approve", f"{studio.name} ({email})")
+    db.commit()
+    return {"email": email, "password": password, "studio": studio.name}
 
 
 class StudioPatch(BaseModel):

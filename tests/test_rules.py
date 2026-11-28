@@ -159,3 +159,32 @@ def test_credits_rule_and_expiry():
             u.credits, u.plan_expires_at = 7, core.now_local() - timedelta(days=1)
             db.commit()
         assert c.get("/api/me").json()["credits"] == 0                       # formule expirée : crédits perdus
+
+
+def test_application_approval_and_password_change():
+    with client() as admin, client() as visitor, client() as manager:
+        login(admin, "admin@test.dz")
+        r = visitor.post("/api/applications", json={"name": "Studio Zen", "city": "Annaba", "email": "Zen@Studio.dz", "disciplines": "yoga, pilates"})
+        assert r.status_code == 200
+        app_id = [a for a in admin.get("/api/admin/overview").json()["applications"] if a["name"] == "Studio Zen"][0]["id"]
+        assert visitor.post(f"/api/admin/applications/{app_id}/approve", json={}).status_code == 401
+        r = admin.post(f"/api/admin/applications/{app_id}/approve", json={"manager_name": "Amel"})
+        assert r.status_code == 200, r.text
+        creds = r.json()
+        assert creds["email"] == "zen@studio.dz" and len(creds["password"]) == 12
+        assert admin.post(f"/api/admin/applications/{app_id}/approve", json={}).status_code == 404      # déjà validée
+        # le gérant se connecte avec le mot de passe provisoire et accède à son espace
+        me = login(manager, creds["email"], creds["password"])
+        assert me["role"] == "studio" and manager.get("/api/studio/dashboard").json()["studio"]["name"] == "Studio Zen"
+        # changement de mot de passe : l'ancien est exigé, le nouveau fait 8 caractères au moins
+        assert manager.post("/api/auth/password", json={"current": "faux", "new": "nouveaupass1"}).status_code == 403
+        assert manager.post("/api/auth/password", json={"current": creds["password"], "new": "court"}).status_code == 422
+        assert manager.post("/api/auth/password", json={"current": creds["password"], "new": "nouveaupass1"}).status_code == 200
+        with client() as again:
+            assert again.post("/api/auth/login", json={"email": creds["email"], "password": creds["password"]}).status_code == 401
+            login(again, creds["email"], "nouveaupass1")
+        # une demande dont l'adresse a déjà un compte est refusée proprement
+        visitor.post("/api/applications", json={"name": "Doublon", "city": "Oran", "email": "zen@studio.dz", "disciplines": "boxe"})
+        dup = [a for a in admin.get("/api/admin/overview").json()["applications"] if a["name"] == "Doublon"][0]["id"]
+        r = admin.post(f"/api/admin/applications/{dup}/approve", json={})
+        assert r.status_code == 409 and r.json()["detail"] == "eEmailUsed"

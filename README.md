@@ -6,9 +6,10 @@ Ce dépôt contient la plateforme complète : une API Python (FastAPI), une base
 
 ## Ce que fait la plateforme
 
+- **Tous les comptes** : changement de mot de passe depuis Mon compte.
 - **Membres** : compte, formules à crédits, catalogue de cours filtrable, réservation, annulation, QR code, historique, suppression du compte.
 - **Studios** : planning hebdomadaire récurrent, places ouvertes à Gopass, exceptions par date, cours ponctuels, validation des arrivées par code, relevé mensuel.
-- **Administration** : création des studios et de leurs gérants, formules et prix, prix des cours en crédits, recherche de membres, ajustement de crédits avec motif, paiements en espèces, relevés par studio, messages reçus.
+- **Administration** : validation en un clic des demandes de studios (création du studio et du gérant avec mot de passe provisoire), création manuelle des studios et de leurs gérants, formules et prix, prix des cours en crédits, recherche de membres, ajustement de crédits avec motif, paiements en espèces, relevés par studio, messages reçus.
 - **Paiement** : en ligne par Chargily Pay (cartes CIB et Edahabia), ou en espèces enregistré par l'administrateur.
 
 ## Structure
