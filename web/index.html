@@ -143,6 +143,19 @@ form.cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;background:#
 p.ok[role="status"]{background:var(--teal-soft);padding:12px 14px;border-radius:8px}
 .stat{display:flex;flex-wrap:wrap;gap:12px}
 .stat>div{flex:1 1 150px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.stat>div>.small{display:block}
+.kchart{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.kbars{display:flex;align-items:flex-end;gap:2px;height:140px;border-bottom:1px solid var(--line2)}
+.kbar{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border-radius:4px 4px 0 0}
+.kbar i{display:block;width:100%;max-width:24px;background:var(--ink);border-radius:4px 4px 0 0}
+.kbar:hover i,.kbar:focus-visible i{background:var(--teal)}.kbar:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.kaxis{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted);padding-top:6px;font-variant-numeric:tabular-nums}
+#ktip{margin:8px 0 0;min-height:20px}
+.kcols{display:flex;flex-wrap:wrap;gap:0 24px}.kcols>div{flex:1 1 280px;min-width:0}
+.krank{list-style:none;margin:0;padding:0}
+.krank li{position:relative;display:flex;justify-content:space-between;gap:12px;padding:10px 0 12px;border-bottom:1px solid var(--line);font-size:15px}
+.krank li span:first-child{min-width:0;overflow-wrap:anywhere}
+.krank li i{position:absolute;inset-inline-start:0;bottom:4px;height:3px;border-radius:2px;background:var(--ink)}
 .stat b{display:block;font-weight:600;font-size:30px;line-height:1.15;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .list{display:flex;flex-direction:column}
 .item{padding:14px 0;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
@@ -670,7 +683,7 @@ async function loadSessions() { D.sessions = await api("GET", "/sessions"); }
 async function loadMe() { try { D.me = await api("GET", "/me"); } catch (e) { D.me = null; } }
 function thisMonth() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
 async function loadDash() { var r = await Promise.all([api("GET", "/studio/dashboard"), api("GET", "/studio/statement?month=" + thisMonth())]); D.dash = r[0]; D.statement = r[1]; }
-async function loadAdmin() { D.adm = await api("GET", "/admin/overview"); D.adm.disciplines = await api("GET", "/admin/disciplines"); if (!D.members) { D.members = await api("GET", "/admin/members"); } }
+async function loadAdmin() { D.adm = await api("GET", "/admin/overview"); D.adm.disciplines = await api("GET", "/admin/disciplines"); D.kpi = await api("GET", "/admin/kpis?days=" + (D.kpiDays || 30)); if (!D.members) { D.members = await api("GET", "/admin/members"); } }
 
 /* ================= Fragments ================= */
 function empty(d, text) { return '<div class="empty ' + discCls(d) + '"><div class="tile">' + picto(d, 52) + "</div><p>" + text + "</p></div>"; }
@@ -982,6 +995,58 @@ PAGES["espace-studio"] = function () {
     '<div class="row"><a class="btn small" href="#studio=' + st.id + '">' + t("seeClasses") + '</a><a class="btn small" href="#compte">' + t("pwTitle") + '</a><button class="btn small" data-act="logout">' + t("logout") + "</button></div></div>";
 };
 
+/* Indicateurs de l'administration : une période au choix, comparée à la période précédente de même durée. */
+function kpiBlock() {
+  var k = D.kpi; if (!k) { return ""; }
+  var p = k.period, q = k.previous, n = k.now, nb = function (x) { return (x < 0 ? "−" : "") + Math.abs(Number(x)).toLocaleString("fr-FR"); };
+  function delta(cur, prev, pts) {
+    if (cur == null || prev == null) { return '<span class="small">Pas de comparaison possible</span>'; }
+    if (pts) { var d = cur - prev; return '<span class="small">' + (d === 0 ? "Stable" : (d > 0 ? "+" : "−") + Math.abs(d) + " pt" + (Math.abs(d) > 1 ? "s" : "")) + " · avant : " + prev + "\u00a0%</span>"; }
+    if (!prev) { return '<span class="small">' + (cur ? "Rien sur la période précédente" : "Comme la période précédente") + "</span>"; }
+    var r = Math.round(100 * (cur - prev) / Math.abs(prev));
+    return '<span class="small">' + (r === 0 ? "Stable" : (r > 0 ? "+" : "−") + Math.abs(r) + " %") + " · avant : " + nb(prev) + "</span>";
+  }
+  function tile(label, value, sub) { return '<div><span class="small">' + label + "</span><b>" + value + "</b>" + (sub || "") + "</div>"; }
+  function pct(x) { return x == null ? "—" : x + " %"; }
+  var max = Math.max.apply(null, k.series.map(function (b) { return b.bookings; }).concat([1]));
+  function dm(iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7); }
+  function span(b) { return b.from === b.to ? dm(b.from) : dm(b.from) + " au " + dm(b.to); }
+  var bars = k.series.map(function (b) {
+    var txt = span(b) + " : " + b.bookings + (b.bookings > 1 ? " réservations" : " réservation");
+    return '<span class="kbar" tabindex="0" role="img" aria-label="' + txt + '" data-tip="' + txt + '"><i style="height:' + (b.bookings ? Math.max(3, Math.round(100 * b.bookings / max)) : 0) + '%"></i></span>';
+  }).join("");
+  var rowsT = k.series.map(function (b) { return "<tr><td>" + span(b) + '</td><td class="num">' + b.bookings + "</td></tr>"; }).join("");
+  function rank(list, name) {
+    if (!list.length) { return '<p class="notice">Aucune réservation sur la période.</p>'; }
+    var top = list[0].bookings || 1;
+    return '<ol class="krank">' + list.map(function (x) { return "<li><span>" + esc(name(x.name)) + '</span><span class="num">' + x.bookings + '</span><i style="width:' + Math.round(100 * x.bookings / top) + '%"></i></li>'; }).join("") + "</ol>";
+  }
+  var days = [7, 30, 90].map(function (d) { return '<button type="button" data-act="adm-kpi" data-id="' + d + '" aria-pressed="' + (k.days === d) + '">' + d + " jours</button>"; }).join("");
+  return '<h2>Indicateurs</h2><div class="chips" role="group" aria-label="Période">' + days + '</div><p class="small">Du ' + dm(k.from) + " au " + dm(k.to) + ", comparé aux " + k.days + " jours précédents.</p>" +
+    "<h3>Argent</h3>" + '<div class="stat">' +
+      tile("Encaissé", nb(p.revenue) + " DA", delta(p.revenue, q.revenue)) +
+      tile("Dû aux studios", nb(p.due) + " DA", delta(p.due, q.due)) +
+      tile("Reste pour Gopass", nb(p.margin) + " DA", '<span class="small">Encaissé moins dû aux studios</span>') +
+      tile("Formules vendues", nb(p.payments), delta(p.payments, q.payments)) + "</div>" +
+    "<h3>Activité</h3>" + '<div class="stat">' +
+      tile("Nouveaux membres", nb(p.new_members), delta(p.new_members, q.new_members)) +
+      tile("Réservations", nb(p.bookings), delta(p.bookings, q.bookings)) +
+      tile("Remplissage des places Gopass", pct(p.fill_rate), delta(p.fill_rate, q.fill_rate, true)) +
+      tile("Présence aux séances", pct(p.attendance_rate), delta(p.attendance_rate, q.attendance_rate, true)) +
+      tile("Réservations annulées", pct(p.cancel_rate), delta(p.cancel_rate, q.cancel_rate, true)) +
+      tile("Absences sans annulation", nb(p.no_show), delta(p.no_show, q.no_show)) + "</div>" +
+    "<h3>Réservations par " + (k.step === 7 ? "semaine" : "jour") + '</h3><div class="kchart"><div class="kbars">' + bars + '</div><div class="kaxis"><span>' + dm(k.series[0].from) + "</span><span>Maximum : " + max + "</span><span>" + dm(k.to) + '</span></div><p class="small" id="ktip" role="status">Touchez ou survolez une barre pour lire le détail.</p></div>' +
+    '<details class="small"><summary>Voir les chiffres en tableau</summary><div class="tablebox"><table><thead><tr><th>' + (k.step === 7 ? "Semaine" : "Jour") + "</th><th>Réservations</th></tr></thead><tbody>" + rowsT + "</tbody></table></div></details>" +
+    '<div class="kcols"><div><h3>Studios les plus réservés</h3>' + rank(k.top_studios, function (x) { return x; }) + "</div><div><h3>Disciplines les plus réservées</h3>" + rank(k.top_disciplines, discName) + "</div></div>" +
+    "<h3>Aujourd'hui</h3>" + '<div class="stat">' +
+      tile("Membres inscrits", nb(n.members), '<span class="small">' + nb(n.subscribers) + " avec une formule en cours</span>") +
+      tile("Studios actifs", nb(n.studios)) +
+      tile("Crédits non utilisés", nb(n.credits), '<span class="small">Soit ' + nb(n.credits_value) + " DA de cours à honorer</span>") +
+      tile("Séances à venir", nb(n.upcoming_sessions), '<span class="small">' + nb(n.upcoming_booked) + " places réservées sur " + nb(n.upcoming_spots) + "</span>") +
+      tile("En liste d'attente", nb(n.waiting)) +
+      tile("Note moyenne", n.rating == null ? "—" : String(n.rating).replace(".", ",") + " / 5", '<span class="small">' + nb(n.reviews) + " avis</span>") + "</div>";
+}
+
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
 var LOGNAME = { "studio.create": "Studio créé", "studio.update": "Studio modifié", "studio.edit": "Studio suspendu ou réactivé", "application.approve": "Demande validée", "plan.create": "Formule créée", "plan.edit": "Formule modifiée",
   "series.credits": "Prix en crédits modifié", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
@@ -1015,7 +1080,7 @@ PAGES.admin = function () {
   var newPlan = '<h3>Ajouter une formule</h3><form class="cols" data-form="adm-plan-new" novalidate>' + field("np-fr", "Nom (FR)", 'name="name_fr"') + field("np-en", "Nom (EN)", 'name="name_en"') + field("np-ar", "Nom (AR)", 'name="name_ar" dir="rtl"') +
     field("np-cr", "Crédits", 'name="credits" type="number" min="1"') + field("np-pr", "Prix (DA)", 'name="price_dzd" type="number" min="100"') + '<button class="btn dark" type="submit">Créer la formule</button></form>' + note("adm-plan-new");
   return '<div class="wrap page"><h1>Administration</h1>' +
-    '<div class="stat"><div><span class="small">Membres</span><b>' + a.counts.members + '</b></div><div><span class="small">Studios actifs</span><b>' + a.counts.studios + '</b></div><div><span class="small">Réservations</span><b>' + a.counts.bookings + '</b></div><div><span class="small">Paiements reçus</span><b>' + a.counts.paid + "</b></div></div>" +
+    kpiBlock() +
     "<h2>Enregistrer un paiement en espèces</h2>" + '<form class="cols" data-form="adm-cash" novalidate>' + field("cash-email", "E-mail du membre", 'name="email" type="email" dir="ltr"') + '<div class="field"><label for="cash-plan">Formule</label><select id="cash-plan" name="plan_id">' + planOpts + '</select></div><button class="btn dark" type="submit">Activer la formule</button></form>' + note("adm-cash") +
     "<h2>Studios</h2>" + table(["Studio", "Ville", "Reversement", ""], studios) +
     '<h3>Ajouter un studio et son gérant</h3><form class="cols" data-form="adm-studio" novalidate>' + field("ns-name", "Nom du studio", 'name="name"') + field("ns-city", "Ville", 'name="city"') + field("ns-area", "Quartier", 'name="area"') + field("ns-desc", "Description", 'name="description"', "wide") +
@@ -1319,6 +1384,7 @@ var ACT = {
   "adm-reviews": function () { run(async function () { D.reviews = await api("GET", "/admin/reviews"); await show(false); }); },
   "adm-review-del": function (id) { confirmDlg("Supprimer cet avis ?", "<p>L'avis disparaît de la page du studio et de sa note. Cette action est définitive.</p>", "adm-review-del-yes", id); },
   "adm-review-del-yes": function (id) { closeDlg(); run(async function () { await api("DELETE", "/admin/reviews/" + id); D.reviews = await api("GET", "/admin/reviews"); D.logs = null; await loadPublic(); await show(false); }, "Avis supprimé."); },
+  "adm-kpi": function (id) { run(async function () { D.kpiDays = Number(id); D.kpi = await api("GET", "/admin/kpis?days=" + D.kpiDays); await show(false); }); },
   "adm-logs": function () { run(async function () { D.logs = await api("GET", "/admin/logs"); await show(false); }); },
   "adm-handled": function (id) { var p = id.split(":"); run(async function () { await api("POST", "/admin/handled", { kind: p[0], id: Number(p[1]) }); await show(false); }); },
   scan: function () {
@@ -1552,6 +1618,8 @@ document.addEventListener("submit", async function (ev) {
   await show(false);
   if (res && !res.ok) { var again = document.querySelector('[data-form="' + name + '"]'); var first = again && again.querySelector("input, textarea"); if (first) { first.focus(); } }
 });
+function barTip(ev) { var b = ev.target.closest && ev.target.closest(".kbar"), tip = document.getElementById("ktip"); if (b && tip) { tip.textContent = b.getAttribute("data-tip"); } }
+document.addEventListener("mouseover", barTip); document.addEventListener("focusin", barTip); document.addEventListener("click", barTip);
 document.addEventListener("input", function (ev) { if (ev.target.id === "c-ref" || ev.target.id === "c-disc") { refreshPriceInfo(); } });
 document.addEventListener("change", function (ev) {
   if (ev.target.id === "c-disc") { refreshPriceInfo(); }

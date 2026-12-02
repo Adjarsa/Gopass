@@ -539,3 +539,62 @@ def test_admin_renames_and_merges_disciplines():
         assert admin.put("/api/admin/price-guides", json={"discipline": "yoga", "min": 0, "max": 0}).status_code == 200
         actions = [l["action"] for l in admin.get("/api/admin/logs").json()]
         assert "discipline.rename" in actions and "discipline.merge" in actions
+
+
+def test_admin_kpis():
+    """Indicateurs : une séance passée avec une présence et une absence, une vente, comparées à la période d'avant."""
+    with client() as admin, client() as manager:
+        login(admin, "admin@test.dz")
+        login(manager, "file@test.dz")
+        assert manager.get("/api/admin/kpis").status_code == 403
+        assert admin.get("/api/admin/kpis?days=12").status_code == 422
+        before = admin.get("/api/admin/kpis?days=7").json()
+        now = core.now_local()
+        with core.SessionLocal() as db:
+            studio = core.Studio(name="Studio KPI", city="Alger", payout_rate=0.5)
+            plan = db.scalar(select(core.Plan).limit(1))
+            db.add(studio); db.flush()
+            past = core.ClassSession(studio_id=studio.id, discipline="Discipline KPI", title="Passée", starts_at=now - timedelta(days=1),
+                                     duration=60, capacity=10, gopass_spots=4, reference_price=2000, credits=5)
+            old = core.ClassSession(studio_id=studio.id, discipline="Discipline KPI", title="Ancienne", starts_at=now - timedelta(days=10),
+                                    duration=60, capacity=10, gopass_spots=2, reference_price=2000, credits=5)
+            db.add_all([past, old]); db.flush()
+            users = [core.User(name=f"k{i}", email=f"kpi{i}@test.dz", password_hash="x", credits=3) for i in range(4)]
+            users[3].created_at = now - timedelta(days=10)
+            db.add_all(users); db.flush()
+            db.add_all([
+                core.Booking(user_id=users[0].id, session_id=past.id, credits=5, code="GP-KPI001", status="attended"),
+                core.Booking(user_id=users[1].id, session_id=past.id, credits=5, code="GP-KPI002", status="booked"),
+                core.Booking(user_id=users[2].id, session_id=past.id, credits=5, code="GP-KPI003", status="cancelled", refunded=True),
+                core.Booking(user_id=users[3].id, session_id=old.id, credits=5, code="GP-KPI004", status="attended",
+                             created_at=now - timedelta(days=11)),
+                core.Payment(user_id=users[0].id, plan_id=plan.id, amount=4000, credits=10, method="cash", status="paid", paid_at=now),
+                core.Payment(user_id=users[3].id, plan_id=plan.id, amount=9500, credits=25, method="cash", status="paid",
+                             paid_at=now - timedelta(days=9)),
+                core.Payment(user_id=users[1].id, plan_id=plan.id, amount=16000, credits=45, method="online", status="pending"),
+            ])
+            db.commit()
+        k = admin.get("/api/admin/kpis?days=7").json()
+        p, q, b, bq = k["period"], k["previous"], before["period"], before["previous"]
+        assert p["revenue"] - b["revenue"] == 4000 and p["payments"] - b["payments"] == 1
+        assert q["revenue"] - bq["revenue"] == 9500
+        assert p["due"] - b["due"] == 2000 and p["margin"] == p["revenue"] - p["due"]   # présence + absence, à 50 %
+        assert q["due"] - bq["due"] == 1000
+        assert p["new_members"] - b["new_members"] == 3 and q["new_members"] - bq["new_members"] == 1
+        assert p["bookings"] - b["bookings"] == 3 and p["cancelled"] - b["cancelled"] == 1
+        assert p["attended"] - b["attended"] == 1 and p["no_show"] - b["no_show"] == 1 and p["sessions"] - b["sessions"] == 1
+        assert k["days"] == 7 and len(k["series"]) == 7 and sum(x["bookings"] for x in k["series"]) == p["bookings"]
+        assert k["series"][-1]["bookings"] - before["series"][-1]["bookings"] == 3
+        assert {"name": "Discipline KPI", "bookings": 3} in k["top_disciplines"]
+        assert {"name": "Studio KPI", "bookings": 3} in k["top_studios"]
+        assert k["now"]["credits"] - before["now"]["credits"] == 12
+        assert k["now"]["credits_value"] == k["now"]["credits"] * 400 and k["now"]["studios"] - before["now"]["studios"] == 1
+        wide = admin.get("/api/admin/kpis?days=90").json()
+        assert wide["step"] == 7 and len(wide["series"]) == 13 and sum(x["bookings"] for x in wide["series"]) == wide["period"]["bookings"]
+        assert wide["period"]["revenue"] - p["revenue"] >= 9500
+
+
+def test_kpi_rates_alone():
+    """Taux isolés sur une base où seules ces séances existent dans la fenêtre : remplissage et présence."""
+    from app import kpis
+    assert kpis._rate(1, 2) == 50 and kpis._rate(3, 4) == 75 and kpis._rate(0, 0) is None
