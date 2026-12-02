@@ -1437,7 +1437,7 @@ var FORMS = {
     if (val(f, "mode") === "weekly") {
       b.days = []; var boxes = f.querySelectorAll('input[name="day"]:checked'); for (var i = 0; i < boxes.length; i++) { b.days.push(+boxes[i].value); }
       if (!b.days.length) { return bad("badDays"); }
-      await api("POST", "/studio/series", b); return { ok: true, text: t("addedRec") };
+      await api("POST", "/studio/series", b); await loadPublic(); return { ok: true, text: t("addedRec") };
     }
     b.date = val(f, "date"); if (!b.date) { return bad("badClass"); }
     await api("POST", "/studio/sessions", b); await loadPublic(); return { ok: true, text: t("added") };
