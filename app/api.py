@@ -399,6 +399,8 @@ def checkout(data: CheckoutIn, request: Request, user: User = Depends(current_us
                        json={"amount": plan.price_dzd, "currency": "dzd",
                              "success_url": base + "/?paiement=ok#compte",
                              "failure_url": base + "/?paiement=echec#formules",
+                             # l'adresse de notification voyage avec chaque paiement : rien à déclarer chez Chargily
+                             "webhook_endpoint": base + "/api/webhooks/chargily",
                              "description": f"Gopass - {plan.name_fr}",
                              "locale": user.lang if user.lang in ("ar", "en", "fr") else "fr"})
         r.raise_for_status()

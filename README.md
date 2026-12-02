@@ -81,7 +81,7 @@ Tant que ces variables sont absentes, « Mot de passe oublié ? » invite à éc
 
 1. Ouvrir un compte Chargily Pay et récupérer la **clé secrète**.
 2. Dans Railway : `CHARGILY_SECRET_KEY` = cette clé. En mode test, laisser `CHARGILY_BASE_URL` par défaut ; pour la production, y mettre l'adresse « live » indiquée dans la documentation Chargily.
-3. Dans le tableau de bord Chargily, déclarer l'adresse de notification : `https://votre-domaine/api/webhooks/chargily`.
+3. Rien à déclarer chez Chargily : le site envoie lui-même son adresse de notification (`PUBLIC_URL` + `/api/webhooks/chargily`) à chaque paiement. `PUBLIC_URL` doit donc être l'adresse publique du site, en https.
 
 Le site redirige le membre vers la page de paiement Chargily. Les crédits ne sont ajoutés qu'à la réception de la notification `checkout.paid`, dont la signature est vérifiée. Une notification reçue deux fois ne crédite qu'une fois.
 
