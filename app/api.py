@@ -18,7 +18,7 @@ from sqlalchemy.orm import Session
 
 from . import logic, push
 from .core import (COOKIE, DISCIPLINES, IS_SQLITE, TOKEN_DAYS, AdminLog, Booking, ClassSession, ContactMessage,
-                   CreditEntry, Favorite, Payment, Payout, Plan, Review, Series, Waitlist, Studio, StudioApplication, User, check_password, get_db,
+                   CreditEntry, Favorite, Payment, Payout, Plan, PriceGuide, Review, Series, Waitlist, Studio, StudioApplication, User, check_password, get_db,
                    hash_password, make_reset_token, make_token, now_local, read_reset_token, read_token, settings, RESET_MINUTES)
 
 router = APIRouter(prefix="/api")
@@ -135,8 +135,9 @@ def notify_promoted(tasks, promoted):
 
 # ---------------------------------------------------------------- public
 @router.get("/config")
-def config():
-    return {"cancel_hours": settings.cancel_hours, "online_payment": bool(settings.chargily_secret_key),
+def config(db: Session = Depends(get_db)):
+    guides = {g.discipline: {"min": g.min_price, "max": g.max_price} for g in db.scalars(select(PriceGuide)).all()}
+    return {"credit_value": settings.credit_value, "price_guides": guides, "cancel_hours": settings.cancel_hours, "online_payment": bool(settings.chargily_secret_key),
             "window_days": settings.window_days, "disciplines": DISCIPLINES, "mail": settings.mail_enabled,
             "referral_credits": settings.referral_credits, "push": push.enabled()}
 

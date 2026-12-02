@@ -442,3 +442,26 @@ def test_push_notifications(monkeypatch):
         assert admin.request("DELETE", "/api/push/token", json={"token": token}).status_code == 200
         with core.SessionLocal() as db:
             assert db.scalar(select(core.DeviceToken.id).where(core.DeviceToken.token == token)) is None
+
+
+def test_price_guides():
+    with client() as admin, client() as manager:
+        login(admin, "admin@test.dz")
+        login(manager, "file@test.dz")
+        cfg = manager.get("/api/config").json()
+        assert cfg["credit_value"] == 400 and cfg["price_guides"] == {}
+        url = "/api/admin/price-guides/pilates"
+        assert manager.put(url, json={"min": 2500, "max": 4800}).status_code == 403
+        assert admin.put("/api/admin/price-guides/inconnu", json={"min": 2500, "max": 4800}).status_code == 404
+        assert admin.put(url, json={"min": 4800, "max": 2500}).status_code == 422
+        assert admin.put(url, json={"min": 50, "max": 2500}).status_code == 422
+        assert admin.put(url, json={"min": 2500, "max": 4800}).status_code == 200
+        assert admin.put(url, json={"min": 2600, "max": 4800}).status_code == 200
+        assert manager.get("/api/config").json()["price_guides"] == {"pilates": {"min": 2600, "max": 4800}}
+        # --- la fourchette conseille, elle ne bloque pas : un prix en dehors reste accepté
+        day = (core.now_local() + timedelta(days=2)).strftime("%Y-%m-%d")
+        cls = {"title": "Hors fourchette", "discipline": "pilates", "time": "08:00", "duration": 50, "capacity": 4, "spots": 2,
+               "reference_price": 1000, "date": day}
+        assert manager.post("/api/studio/sessions", json=cls).status_code == 200
+        assert admin.put(url, json={"min": 0, "max": 0}).status_code == 200
+        assert manager.get("/api/config").json()["price_guides"] == {}

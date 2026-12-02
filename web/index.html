@@ -491,6 +491,10 @@ refTitle: ["Invitez une amie", "Invite a friend", "ادعُ صديقة"], refSha
 refP1: ["Vous recevez chacune", "You each get", "تحصل كل منكما على"], refP2: ["dès sa première formule.", "as soon as she buys her first plan.", "عند شرائها أول اشتراك."],
 refText: ["Rejoins-moi sur Gopass : un seul pass pour tous les studios.", "Join me on Gopass: one pass for every studio.", "انضمي إليّ على Gopass: بطاقة واحدة لكل الاستوديوهات."],
 refHello: ["Vous avez été invitée : des crédits vous seront offerts à votre première formule.", "You were invited: bonus credits come with your first plan.", "تمت دعوتك: ستحصلين على أرصدة هدية مع أول اشتراك."],
+lvMember: ["pour le membre", "for the member", "للعضو"], lvYou: ["Vous recevez", "You receive", "تحصل على"], lvPer: ["par réservation", "per booking", "عن كل حجز"],
+gdRange: ["Fourchette conseillée pour", "Recommended range for", "النطاق الموصى به لـ"], gdTo: ["à", "to", "إلى"],
+gdLow: ["Votre prix est en dessous de la fourchette conseillée.", "Your price is below the recommended range.", "سعرك أقل من النطاق الموصى به."],
+gdHigh: ["Votre prix est au-dessus de la fourchette conseillée : le cours coûtera plus de crédits que les cours comparables.", "Your price is above the recommended range: the class will cost more credits than comparable classes.", "سعرك أعلى من النطاق الموصى به: ستكلّف الحصة أرصدة أكثر من الحصص المماثلة."],
 pushT: ["Notifications", "Notifications", "الإشعارات"],
 pushP: ["Place libérée, rappel avant un cours, séance annulée : soyez prévenu tout de suite.", "A spot opens up, a reminder before class, a cancelled class: know right away.", "توفّر مكان، تذكير قبل الحصة، إلغاء حصة: اعلم بذلك فورًا."],
 pushOn: ["Activer les notifications", "Turn on notifications", "تفعيل الإشعارات"], pushOk: ["Notifications activées.", "Notifications are on.", "تم تفعيل الإشعارات."],
@@ -699,6 +703,23 @@ function distKm(a, b) { /* distance à vol d'oiseau */
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 function kmText(v) { return (v < 10 ? v.toFixed(1) : String(Math.round(v))).replace(".", lang === "fr" ? "," : ".") + " " + t("km"); }
+/* Sous le prix saisi par le studio : équivalent en crédits, reversement, et fourchette conseillée par Gopass. */
+function priceInfo(price, disc) {
+  var value = D.cfg.credit_value || 400, rate = D.dash && D.dash.studio ? D.dash.studio.payout_rate : 0, g = (D.cfg.price_guides || {})[disc], out = "";
+  if (price >= 100) {
+    out += '<b class="num">' + money(price) + " = " + credits(Math.max(1, Math.round(price / value))) + "</b> " + t("lvMember") + ". " + t("lvYou") + ' <b class="num">' + money(Math.round(price * rate)) + "</b> " + t("lvPer") + ".";
+  }
+  if (g) {
+    out += (out ? "<br>" : "") + t("gdRange") + " " + esc(discName(disc)) + ' : <span class="num">' + money(g.min) + " " + t("gdTo") + " " + money(g.max) + "</span>.";
+    if (price >= 100 && price < g.min) { out += '<br><span class="err">' + t("gdLow") + "</span>"; }
+    if (price > g.max) { out += '<br><span class="err">' + t("gdHigh") + "</span>"; }
+  }
+  return out;
+}
+function refreshPriceInfo() {
+  var box = document.getElementById("c-live"), ref = document.getElementById("c-ref"), disc = document.getElementById("c-disc");
+  if (box && ref && disc) { box.innerHTML = priceInfo(Number(ref.value), disc.value); }
+}
 function hasRef() { try { return Boolean(localStorage.getItem("gopass-ref")); } catch (e) { return false; } }
 function missing() { return '<div class="wrap page narrow"><div class="empty"><p>' + t("notFound") + '</p><a class="btn dark" href="#cours">' + t("ctaClasses") + "</a></div></div>"; }
 function cityOptions(cur) {
@@ -931,7 +952,7 @@ PAGES["espace-studio"] = function () {
     field("c-time", t("cTime"), 'name="time" type="time" value="18:00"') + field("c-dur", t("cDur"), 'name="duration" type="number" min="15" max="180" value="60"') +
     field("c-cap", t("cap"), 'name="capacity" type="number" min="1" max="60" value="12"') + field("c-spots", t("cSpots"), 'name="spots" type="number" min="1" max="60" value="4"') +
     field("c-ref", t("cRef"), 'name="reference_price" type="number" min="100" max="50000" step="50" value="800"') +
-    '<p class="small" style="flex:1 1 100%">' + t("refHint") + '</p><button class="btn dark" type="submit">' + t("add") + "</button></form>" + note("addclass") +
+    '<p class="notice" id="c-live" role="status" style="flex:1 1 100%"></p><p class="small" style="flex:1 1 100%">' + t("refHint") + '</p><button class="btn dark" type="submit">' + t("add") + "</button></form>" + note("addclass") +
     "<h2>" + t("statement") + "</h2>" + (lines ? '<div class="tablebox"><table><thead><tr><th>' + t("cDate") + "</th><th>" + t("cTitle") + "</th><th></th><th>" + t("stTotal") + "</th></tr></thead><tbody>" + lines + '</tbody><tfoot><tr><td colspan="3">' + t("stTotal") + '</td><td class="num">' + money(D.statement.total) + "</td></tr></tfoot></table></div>" + (D.statement.paid_at ? '<p class="ok">' + t("stPaid") + " " + esc(fmtDate(new Date(D.statement.paid_at))) + "</p>" : "") : '<p class="notice">' + t("noLines") + "</p>") +
     "<h2>" + t("myCard") + '</h2><p class="small">' + t("cardP") + "</p>" +
     '<div class="row" style="align-items:flex-start">' + (st.photo ? '<img class="thumb" style="width:120px;height:90px" src="' + esc(st.photo) + '" alt="">' : '<span class="thumb" style="width:120px;height:90px" aria-hidden="true">' + esc(st.name.charAt(0).toUpperCase()) + "</span>") +
@@ -946,7 +967,7 @@ PAGES["espace-studio"] = function () {
 
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
 var LOGNAME = { "studio.create": "Studio créé", "studio.update": "Studio modifié", "studio.edit": "Studio suspendu ou réactivé", "application.approve": "Demande validée", "plan.create": "Formule créée", "plan.edit": "Formule modifiée",
-  "series.credits": "Prix en crédits modifié", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
+  "series.credits": "Prix en crédits modifié", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
 PAGES.admin = function () {
   if (!D.me || D.me.role !== "admin" || !D.adm) {
     return '<div class="wrap page"><h1>Administration</h1><p class="lead">Accès réservé à l\'équipe Gopass.</p><p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></p></div>";
@@ -984,6 +1005,11 @@ PAGES.admin = function () {
     field("ns-mn", "Nom du gérant", 'name="manager_name"') + field("ns-me", "E-mail du gérant", 'name="manager_email" type="email" dir="ltr"') + field("ns-mp", "Mot de passe provisoire (8 caractères min.)", 'name="manager_password" type="text" dir="ltr" autocomplete="off"') + '<button class="btn dark" type="submit">Créer le studio</button></form>' + note("adm-studio") +
     "<h2>Demandes de studios</h2><p class=\"small\">« Valider » crée le studio et le compte du gérant, puis affiche ses identifiants à lui transmettre.</p>" + table(["Studio", "Ville", "E-mail", "Disciplines", ""], apps) +
     "<h2>Formules</h2>" + plans + note("adm-plan") + newPlan +
+    "<h2>Fourchettes de prix conseillées</h2><p class=\"small\">Le studio voit la fourchette de sa discipline quand il saisit son prix, avec un avertissement s'il en sort. Elle conseille sans bloquer. Laissez 0 et 0 pour ne rien conseiller.</p>" +
+    table(["Discipline", "Minimum et maximum (DA)", "En crédits"], D.cfg.disciplines.map(function (d) {
+      var g = (D.cfg.price_guides || {})[d] || { min: 0, max: 0 }, v = D.cfg.credit_value || 400;
+      return "<tr><td>" + esc(discName(d)) + '</td><td><form class="inline" data-form="adm-guide" data-id="' + d + '" novalidate><label class="sr" for="gmin-' + d + '">Minimum</label><input id="gmin-' + d + '" name="min" type="number" min="0" max="50000" step="50" value="' + g.min + '"><label class="sr" for="gmax-' + d + '">Maximum</label><input id="gmax-' + d + '" name="max" type="number" min="0" max="50000" step="50" value="' + g.max + '"><button class="btn small" type="submit">Enregistrer</button></form></td><td class="num">' + (g.max ? Math.max(1, Math.round(g.min / v)) + " à " + Math.max(1, Math.round(g.max / v)) : "—") + "</td></tr>";
+    })) + note("adm-guide") +
     "<h2>Prix des cours en crédits</h2>" + table(["Studio", "Cours", "Tarif de référence", "Crédits"], series) + note("adm-credits") +
     "<h2>Membres</h2>" + '<form class="cols" data-form="adm-search" novalidate>' + field("ms-q", "Rechercher par nom ou e-mail", 'name="q"') + '<button class="btn" type="submit">Rechercher</button></form><p class="small">Touchez un nom pour ouvrir la fiche du membre.</p>' + table(["Nom", "E-mail", "Crédits", "Formule", "Ajuster les crédits"], members) + note("adm-adjust") + '<p><a class="btn small" href="/api/admin/export/members.csv" download>Exporter les membres (CSV)</a></p>' +
     "<h2>Paiements</h2>" + table(["Date", "Membre", "Formule", "Montant", "Moyen", "État"], pays) + '<p><a class="btn small" href="/api/admin/export/payments.csv" download>Exporter tous les paiements (CSV)</a></p>' +
@@ -1039,7 +1065,7 @@ function render(isNav) {
   var app = document.getElementById("app");
   app.innerHTML = D.ready ? PAGES[route()]() : '<div class="wrap page"><p class="notice">' + t("loading") + "</p></div>";
   if (isNav) { window.scrollTo(0, 0); try { app.focus({ preventScroll: true }); } catch (e) {} }
-  if (D.ready) { drawStudioMap(); drawPickMap(); }
+  if (D.ready) { drawStudioMap(); drawPickMap(); refreshPriceInfo(); }
 }
 /* Charge ce dont la page a besoin, puis l'affiche. */
 async function show(isNav) {
@@ -1427,6 +1453,12 @@ var FORMS = {
     if (!b.name_fr || !b.name_en || !b.name_ar || !(b.credits >= 1) || !(b.price_dzd >= 100)) { return { ok: false, text: "Vérifiez les noms, les crédits et le prix." }; }
     await api("PUT", "/admin/plans/" + f.getAttribute("data-id"), b); await loadPublic(); return { ok: true, text: "Formule enregistrée." };
   } },
+  "adm-guide": { key: "adm-guide", run: async function (f) {
+    var mn = num(f, "min") || 0, mx = num(f, "max") || 0;
+    if (!(mn === 0 && mx === 0) && (mn < 100 || mx < mn)) { return { ok: false, text: "Indiquez un minimum d'au moins 100 DA et un maximum supérieur ou égal au minimum." }; }
+    await api("PUT", "/admin/price-guides/" + f.getAttribute("data-id"), { min: mn, max: mx }); D.cfg = await api("GET", "/config"); D.logs = null;
+    return { ok: true, text: mx ? "Fourchette enregistrée." : "Fourchette retirée." };
+  } },
   "adm-credits": { key: "adm-credits", run: async function (f) { var c = num(f, "credits"); if (!(c >= 1)) { return { ok: false, text: "Nombre de crédits invalide." }; } await api("PATCH", "/admin/series/" + f.getAttribute("data-id"), { credits: c }); await loadSessions(); return { ok: true, text: "Prix en crédits mis à jour pour les séances à venir." }; } },
   "adm-adjust": { key: "adm-adjust", run: async function (f) { var d = num(f, "delta"), r = val(f, "reason"); if (!d || r.length < 3) { return { ok: false, text: "Indiquez un nombre de crédits et un motif." }; } await api("POST", "/admin/members/" + f.getAttribute("data-id") + "/credits", { delta: d, reason: r }); D.members = await api("GET", "/admin/members"); return { ok: true, text: "Crédits ajustés." }; } },
   "adm-search": { key: "adm-adjust", run: async function (f) { D.members = await api("GET", "/admin/members?q=" + encodeURIComponent(val(f, "q"))); } },
@@ -1487,7 +1519,9 @@ document.addEventListener("submit", async function (ev) {
   await show(false);
   if (res && !res.ok) { var again = document.querySelector('[data-form="' + name + '"]'); var first = again && again.querySelector("input, textarea"); if (first) { first.focus(); } }
 });
+document.addEventListener("input", function (ev) { if (ev.target.id === "c-ref") { refreshPriceInfo(); } });
 document.addEventListener("change", function (ev) {
+  if (ev.target.id === "c-disc") { refreshPriceInfo(); }
   if (ev.target.hasAttribute && ev.target.hasAttribute("data-photo") && ev.target.files && ev.target.files[0]) { sendPhoto(ev.target.files[0]); return; }
   if (ev.target.name === "rating") { var n = Number(ev.target.value); [].forEach.call(document.querySelectorAll(".stars label"), function (l) { l.className = Number(l.getAttribute("data-star")) <= n ? "on" : ""; }); }
   var el = ev.target;

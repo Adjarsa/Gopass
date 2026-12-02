@@ -306,6 +306,14 @@ class ReferralUse(Base):
     rewarded_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
+class PriceGuide(Base):
+    """Fourchette de prix conseillée aux studios pour une discipline, réglée par l'administration."""
+    __tablename__ = "price_guides"
+    discipline: Mapped[str] = mapped_column(String(30), primary_key=True)
+    min_price: Mapped[int] = mapped_column(Integer)
+    max_price: Mapped[int] = mapped_column(Integer)
+
+
 class DeviceToken(Base):
     """Appareil d'un utilisateur autorisé à recevoir des notifications (jeton Firebase)."""
     __tablename__ = "device_tokens"

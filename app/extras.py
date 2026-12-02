@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from . import logic
 from .api import admin_user, current_user, log, out_me, out_studio, rule, studio_user
-from .core import (Booking, DeviceToken, Favorite, Review, Series, Studio, StudioMedia, StudioPlace, User, get_db,
+from .core import (DISCIPLINES, Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Studio, StudioMedia, StudioPlace, User, get_db,
                    now_local, settings)
 
 router = APIRouter(prefix="/api")
@@ -184,6 +184,34 @@ def admin_put_profile(studio_id: int, data: ProfileIn, admin: User = Depends(adm
         raise HTTPException(404, "eGone")
     save_profile(db, studio, data)
     log(db, admin, "studio.profile", studio.name)
+    db.commit()
+    return {"ok": True}
+
+
+# ---------------------------------------------------------------- fourchettes de prix conseillées
+class GuideIn(BaseModel):
+    min: int = Field(ge=0, le=50000)
+    max: int = Field(ge=0, le=50000)
+
+
+@router.put("/admin/price-guides/{discipline}")
+def set_price_guide(discipline: str, data: GuideIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    """Fourchette conseillée aux studios pour une discipline. 0 et 0 : pas de conseil. Elle informe, elle ne bloque pas."""
+    if discipline not in DISCIPLINES:
+        raise HTTPException(404, "eGone")
+    row = db.get(PriceGuide, discipline)
+    if data.min == 0 and data.max == 0:
+        if row:
+            db.delete(row)
+        log(db, admin, "guide.remove", discipline)
+    else:
+        if data.min < 100 or data.max < data.min:
+            raise HTTPException(422, "badGuide")
+        if row:
+            row.min_price, row.max_price = data.min, data.max
+        else:
+            db.add(PriceGuide(discipline=discipline, min_price=data.min, max_price=data.max))
+        log(db, admin, "guide.set", f"{discipline} {data.min}-{data.max} DA")
     db.commit()
     return {"ok": True}
 
