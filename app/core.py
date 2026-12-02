@@ -89,7 +89,8 @@ class Base(DeclarativeBase):
     pass
 
 
-DISCIPLINES = ["pilates", "yoga", "barre", "boxe", "danse", "natation", "cross", "stretching"]
+# "pilates" désigne le Pilates Reformer : la clé date de la première version et reste pour les cours déjà créés.
+DISCIPLINES = ["pilates", "pilates_sol", "barre", "pilates_appareils", "yoga", "boxe", "danse", "natation", "cross", "stretching"]
 
 
 class Plan(Base):
