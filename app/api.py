@@ -17,7 +17,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import logic, push
-from .core import (COOKIE, DISCIPLINES, IS_SQLITE, TOKEN_DAYS, AdminLog, Booking, ClassSession, ContactMessage,
+from .core import (COOKIE, IS_SQLITE, TOKEN_DAYS, AdminLog, Booking, ClassSession, ContactMessage,
                    CreditEntry, Favorite, Payment, Payout, Plan, PriceGuide, Review, Series, Waitlist, Studio, StudioApplication, User, check_password, get_db,
                    hash_password, make_reset_token, make_token, now_local, read_reset_token, read_token, settings, RESET_MINUTES)
 
@@ -138,7 +138,7 @@ def notify_promoted(tasks, promoted):
 def config(db: Session = Depends(get_db)):
     guides = {g.discipline: {"min": g.min_price, "max": g.max_price} for g in db.scalars(select(PriceGuide)).all()}
     return {"credit_value": settings.credit_value, "price_guides": guides, "cancel_hours": settings.cancel_hours, "online_payment": bool(settings.chargily_secret_key),
-            "window_days": settings.window_days, "disciplines": DISCIPLINES, "mail": settings.mail_enabled,
+            "window_days": settings.window_days, "disciplines": logic.all_disciplines(db), "mail": settings.mail_enabled,
             "referral_credits": settings.referral_credits, "push": push.enabled()}
 
 
@@ -495,7 +495,7 @@ def dashboard(user: User = Depends(studio_user), db: Session = Depends(get_db)):
 
 class ClassIn(BaseModel):
     title: str = Field(min_length=2, max_length=120)
-    discipline: str
+    discipline: str = Field(min_length=2, max_length=80)
     time: str
     duration: int = Field(ge=15, le=180)
     capacity: int = Field(ge=1, le=60)
@@ -505,20 +505,25 @@ class ClassIn(BaseModel):
     date: str | None = None
 
 
-def check_class(data):
-    if data.discipline not in DISCIPLINES or not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", data.time):
+def check_class(db, data):
+    """Vérifie le cours et rend la discipline à enregistrer : le studio l'écrit lui-même."""
+    discipline = logic.clean_discipline(db, data.discipline)
+    if not discipline:
+        raise HTTPException(422, "badDisc")
+    if not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", data.time):
         raise HTTPException(422, "badClass")
     if data.spots > data.capacity:
         raise HTTPException(422, "badCap")
+    return discipline
 
 
 @router.post("/studio/series")
 def create_series(data: ClassIn, user: User = Depends(studio_user), db: Session = Depends(get_db)):
-    check_class(data)
+    discipline = check_class(db, data)
     days = sorted({d for d in data.days if 0 <= d <= 6})
     if not days:
         raise HTTPException(422, "badDays")
-    db.add(Series(studio_id=user.studio_id, discipline=data.discipline, title=data.title.strip(),
+    db.add(Series(studio_id=user.studio_id, discipline=discipline, title=data.title.strip(),
                   days=",".join(str(d) for d in days), time=data.time, duration=data.duration,
                   capacity=data.capacity, gopass_spots=data.spots, reference_price=data.reference_price,
                   credits=logic.credits_for(data.reference_price)))
@@ -545,14 +550,14 @@ def delete_series(series_id: int, tasks: BackgroundTasks, user: User = Depends(s
 
 @router.post("/studio/sessions")
 def create_session(data: ClassIn, user: User = Depends(studio_user), db: Session = Depends(get_db)):
-    check_class(data)
+    discipline = check_class(db, data)
     try:
         start = datetime.strptime(f"{data.date} {data.time}", "%Y-%m-%d %H:%M")
     except (TypeError, ValueError):
         raise HTTPException(422, "badClass")
     if start <= now_local() or start > now_local() + timedelta(days=60):
         raise HTTPException(422, "badClass")
-    db.add(ClassSession(studio_id=user.studio_id, discipline=data.discipline, title=data.title.strip(), starts_at=start,
+    db.add(ClassSession(studio_id=user.studio_id, discipline=discipline, title=data.title.strip(), starts_at=start,
                         duration=data.duration, capacity=data.capacity, gopass_spots=data.spots,
                         reference_price=data.reference_price, credits=logic.credits_for(data.reference_price)))
     db.commit()

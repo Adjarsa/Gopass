@@ -8,8 +8,9 @@ from email.message import EmailMessage
 
 from sqlalchemy import func, select
 
-from .core import (Booking, ClassSession, CreditEntry, Favorite, Payment, Referral, ReferralUse, Review, Series, Studio,
-                   StudioMedia, StudioPlace, User, Waitlist, now_local, settings)
+from .core import (DISCIPLINE_MAX, DISCIPLINE_NAMES, DISCIPLINES, Booking, ClassSession, CreditEntry, Favorite, Payment,
+                   PriceGuide, Referral, ReferralUse, Review, Series, Studio, StudioMedia, StudioPlace, User, Waitlist, fold,
+                   now_local, settings)
 
 ACTIVE = ("booked", "attended")
 
@@ -399,3 +400,36 @@ def send_mail(to, kind, lang, **values):
     except Exception as exc:  # l'e-mail est un plus : on journalise sans faire échouer l'action
         print("mail error:", exc)
         return False
+
+
+# ---------------------------------------------------------------- disciplines écrites par les studios
+def disciplines_in_use(db):
+    """Disciplines déjà écrites : celles des cours récurrents, des séances à venir et des fourchettes de prix."""
+    seen = set(db.scalars(select(Series.discipline).where(Series.is_active)).all())
+    seen |= set(db.scalars(select(ClassSession.discipline).where(ClassSession.starts_at > now_local())).all())
+    seen |= set(db.scalars(select(PriceGuide.discipline)).all())
+    return seen
+
+
+def all_disciplines(db):
+    extra = sorted((d for d in disciplines_in_use(db) if d not in DISCIPLINES), key=fold)
+    return DISCIPLINES + extra
+
+
+def clean_discipline(db, text):
+    """Rend la discipline à enregistrer, ou None si le texte ne convient pas.
+
+    Un nom connu (dans l'une des trois langues) devient sa clé. Une discipline déjà écrite par un autre studio
+    est reprise avec la même orthographe : « yoga aérien » et « Yoga Aérien » ne font pas deux filtres.
+    """
+    name = " ".join(str(text or "").split())
+    if not 2 <= len(name) <= DISCIPLINE_MAX or any(c in name for c in "<>\"\\") or not any(c.isalpha() for c in name):
+        return None
+    key = fold(name)
+    for d, names in DISCIPLINE_NAMES.items():
+        if key == d or key in (fold(n) for n in names):
+            return d
+    for d in disciplines_in_use(db):
+        if fold(d) == key:
+            return d
+    return name

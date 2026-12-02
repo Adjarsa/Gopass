@@ -492,6 +492,9 @@ refP1: ["Vous recevez chacune", "You each get", "تحصل كل منكما على
 refText: ["Rejoins-moi sur Gopass : un seul pass pour tous les studios.", "Join me on Gopass: one pass for every studio.", "انضمي إليّ على Gopass: بطاقة واحدة لكل الاستوديوهات."],
 refHello: ["Vous avez été invitée : des crédits vous seront offerts à votre première formule.", "You were invited: bonus credits come with your first plan.", "تمت دعوتك: ستحصلين على أرصدة هدية مع أول اشتراك."],
 lvMember: ["pour le membre", "for the member", "للعضو"], lvYou: ["Vous recevez", "You receive", "تحصل على"], lvPer: ["par réservation", "per booking", "عن كل حجز"],
+discPh: ["Ex. Pilates Reformer, Yoga aérien", "E.g. Reformer Pilates, Aerial yoga", "مثال: بيلاتس ريفورمر، يوغا هوائية"],
+discHint: ["Écrivez la discipline comme vous la présentez à vos clients, ou choisissez une suggestion.", "Write the activity the way you present it to your clients, or pick a suggestion.", "اكتب النشاط كما تقدّمه لزبائنك، أو اختر أحد الاقتراحات."],
+badDisc: ["Écrivez la discipline du cours : 2 à 40 caractères.", "Write the activity of the class: 2 to 40 characters.", "اكتب نشاط الحصة: من حرفين إلى 40 حرفًا."],
 gdRange: ["Fourchette conseillée pour", "Recommended range for", "النطاق الموصى به لـ"], gdTo: ["à", "to", "إلى"],
 gdLow: ["Votre prix est en dessous de la fourchette conseillée.", "Your price is below the recommended range.", "سعرك أقل من النطاق الموصى به."],
 gdHigh: ["Votre prix est au-dessus de la fourchette conseillée : le cours coûtera plus de crédits que les cours comparables.", "Your price is above the recommended range: the class will cost more credits than comparable classes.", "سعرك أعلى من النطاق الموصى به: ستكلّف الحصة أرصدة أكثر من الحصص المماثلة."],
@@ -606,6 +609,17 @@ function credits(n) {
   if (n >= 3 && n <= 10) { return n + " أرصدة"; } return n + " رصيدًا";
 }
 function discName(d) { return DISC[d] ? tr(DISC[d]) : d; }
+/* Chaque studio écrit sa discipline. Un nom connu, dans l'une des trois langues, retrouve sa clé (donc sa traduction et sa couleur). */
+function fold(x) { return String(x || "").replace(/\s+/g, " ").trim().toLowerCase(); }
+function discKey(text) {
+  var k = fold(text), found = "";
+  if (!k) { return ""; }
+  Object.keys(DISC).forEach(function (d) { if (!found && (d === k || DISC[d].some(function (n) { return fold(n) === k; }))) { found = d; } });
+  if (found) { return found; }
+  (D.cfg.disciplines || []).forEach(function (d) { if (!found && fold(d) === k) { found = d; } });
+  return found || String(text).replace(/\s+/g, " ").trim();
+}
+function discCls(d) { return "d-" + (DISC[d] ? d : "libre"); }
 function route() {
   var h = (location.hash || "").replace(/^#/, "");
   if (h.indexOf("reinit=") === 0) { /* lien reçu par e-mail : on retient le jeton et on le retire de l'adresse */
@@ -657,7 +671,7 @@ async function loadDash() { var r = await Promise.all([api("GET", "/studio/dashb
 async function loadAdmin() { D.adm = await api("GET", "/admin/overview"); if (!D.members) { D.members = await api("GET", "/admin/members"); } }
 
 /* ================= Fragments ================= */
-function empty(d, text) { return '<div class="empty d-' + d + '"><div class="tile">' + picto(d, 52) + "</div><p>" + text + "</p></div>"; }
+function empty(d, text) { return '<div class="empty ' + discCls(d) + '"><div class="tile">' + picto(d, 52) + "</div><p>" + text + "</p></div>"; }
 function note(key) { var m = formMsg[key]; return m ? '<p class="' + (m.ok ? "ok" : "err") + '" role="status">' + esc(m.text) + "</p>" : ""; }
 function places(n) {
   if (lang === "fr") { return n + " place" + (n > 1 ? "s" : ""); }
@@ -719,7 +733,7 @@ function priceInfo(price, disc) {
 }
 function refreshPriceInfo() {
   var box = document.getElementById("c-live"), ref = document.getElementById("c-ref"), disc = document.getElementById("c-disc");
-  if (box && ref && disc) { box.innerHTML = priceInfo(Number(ref.value), disc.value); }
+  if (box && ref && disc) { box.innerHTML = priceInfo(Number(ref.value), discKey(disc.value)); }
 }
 function hasRef() { try { return Boolean(localStorage.getItem("gopass-ref")); } catch (e) { return false; } }
 function missing() { return '<div class="wrap page narrow"><div class="empty"><p>' + t("notFound") + '</p><a class="btn dark" href="#cours">' + t("ctaClasses") + "</a></div></div>"; }
@@ -777,7 +791,7 @@ PAGES.cours = function () {
   D.sessions.forEach(function (c) { if (used.indexOf(c.discipline) === -1) { used.push(c.discipline); } });
   var chips = '<div class="chips" role="group" aria-label="' + t("fDisc") + '"><label class="sr" for="f-city">' + t("cityLabel") + '</label><select id="f-city" data-filter="city">' + cityOptions(F.city) + "</select>" +
     '<button type="button" data-act="disc-pick" data-id="" aria-pressed="' + (!F.disc) + '">' + t("all") + "</button>" +
-    used.map(function (k) { return '<button type="button" data-act="disc-pick" data-id="' + k + '" aria-pressed="' + (F.disc === k) + '">' + esc(discName(k)) + "</button>"; }).join("") + "</div>";
+    used.map(function (k) { return '<button type="button" data-act="disc-pick" data-id="' + esc(k) + '" aria-pressed="' + (F.disc === k) + '">' + esc(discName(k)) + "</button>"; }).join("") + "</div>";
   var tags = (st ? '<span class="badge">' + t("studioFilter") + " " + esc(st.name) + "</span>" : "") + (q ? '<span class="badge">' + t("searchFor") + " " + esc(F.q) + "</span>" : "");
   var body, groups = [], keys = [];
   if (wide) {
@@ -926,15 +940,15 @@ PAGES["espace-studio"] = function () {
   dash.sessions.forEach(function (c) { var k = c.start.slice(0, 10); if (!byDay[k]) { byDay[k] = []; order.push(k); } byDay[k].push(c); });
   function slot(c) {
     var off = c.status !== "open";
-    return '<button type="button" class="slot d-' + esc(c.discipline) + (off ? " off" : "") + '" data-act="' + (off ? "restore" : "slot") + '" data-id="' + c.id + '"><span class="tm" dir="ltr">' + timeOf(c.start) + "</span><b>" + esc(c.title) + '</b><span class="small">' +
+    return '<button type="button" class="slot ' + discCls(c.discipline) + (off ? " off" : "") + '" data-act="' + (off ? "restore" : "slot") + '" data-id="' + c.id + '"><span class="tm" dir="ltr">' + timeOf(c.start) + "</span><b>" + esc(c.title) + '</b><span class="small">' +
       (off ? t("cancelledTag") + " · " + t("restore") : "Gopass " + c.taken + " / " + c.spots + " · " + credits(c.credits)) + '</span><span class="small">' + (c.recurring ? t("recurring") : t("once")) + "</span></button>";
   }
   var week = order.map(function (k) { return '<div class="day"><h3>' + esc(fmtShort(dateOf(k + "T12:00:00"))) + "</h3>" + byDay[k].map(slot).join("") + "</div>"; }).join("");
   var ser = dash.series.map(function (x) {
-    return '<div class="item d-' + esc(x.discipline) + '"><span class="tile">' + picto(x.discipline, 36) + '</span><div class="grow"><h3>' + esc(x.title) + '</h3><p class="meta"><span>' + x.days.map(dayName).join(" · ") + '</span><span dir="ltr">' + esc(x.time) + "</span><span>" + x.duration + " " + t("min") + "</span><span>Gopass " + x.spots + " " + t("ofCap") + " " + x.capacity + "</span><span>" + credits(x.credits) + "</span></p></div>" +
+    return '<div class="item ' + discCls(x.discipline) + '"><span class="tile">' + picto(x.discipline, 36) + '</span><div class="grow"><h3>' + esc(x.title) + '</h3><p class="meta"><span>' + x.days.map(dayName).join(" · ") + '</span><span dir="ltr">' + esc(x.time) + "</span><span>" + x.duration + " " + t("min") + "</span><span>Gopass " + x.spots + " " + t("ofCap") + " " + x.capacity + "</span><span>" + credits(x.credits) + "</span></p></div>" +
       '<button class="btn small danger" data-act="series-del" data-id="' + x.id + '">' + t("seriesDel") + "</button></div>";
   }).join("");
-  var dOpts = Object.keys(DISC).map(function (d) { return '<option value="' + d + '">' + tr(DISC[d]) + "</option>"; }).join("");
+  var dOpts = (D.cfg.disciplines || Object.keys(DISC)).map(function (d) { return '<option value="' + esc(discName(d)) + '"></option>'; }).join("");
   var checks = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<label for="c-day-' + i + '"><input type="checkbox" id="c-day-' + i + '" name="day" value="' + i + '">' + dayName(i) + "</label>"; }).join("");
   var lines = (D.statement ? D.statement.lines : []).map(function (l) {
     return "<tr><td>" + esc(fmtShort(dateOf(l.date))) + " · " + timeOf(l.date) + "</td><td>" + esc(l.title) + "</td><td>" + t({ attended: "kAttended", no_show: "kNoShow", late_cancel: "kLate" }[l.kind]) + '</td><td class="num">' + money(l.amount) + "</td></tr>";
@@ -946,7 +960,7 @@ PAGES["espace-studio"] = function () {
     "<h2>" + t("planTitle") + '</h2><p class="small">' + t("planHint") + '</p><div class="planner"><div class="week">' + (week || '<p class="notice">' + t("noSlot") + "</p>") + "</div></div>" +
     "<h2>" + t("seriesTitle") + '</h2><div class="list">' + (ser || '<p class="notice">' + t("noSeries") + "</p>") + "</div>" +
     "<h2>" + t("addTitle") + '</h2><form class="cols" data-form="addclass" novalidate>' + field("c-title", t("cTitle"), 'name="title"') +
-    '<div class="field"><label for="c-disc">' + t("fDisc") + '</label><select id="c-disc" name="discipline">' + dOpts + "</select></div>" +
+    '<div class="field"><label for="c-disc">' + t("fDisc") + '</label><input id="c-disc" name="discipline" type="text" list="c-disc-list" maxlength="40" autocomplete="off" aria-describedby="c-disc-hint" placeholder="' + t("discPh") + '"><datalist id="c-disc-list">' + dOpts + '</datalist><p class="small" id="c-disc-hint">' + t("discHint") + "</p></div>" +
     '<div class="field"><label for="c-mode">' + t("cMode") + '</label><select id="c-mode" name="mode"><option value="weekly">' + t("recurring") + '</option><option value="once">' + t("once") + "</option></select></div>" +
     '<fieldset class="field wide" id="c-days-box"><legend>' + t("cDays") + '</legend><div class="checks">' + checks + "</div></fieldset>" +
     '<div class="field" id="c-date-box" hidden><label for="c-date">' + t("cDate") + '</label><input id="c-date" name="date" type="date"></div>' +
@@ -1006,10 +1020,10 @@ PAGES.admin = function () {
     field("ns-mn", "Nom du gérant", 'name="manager_name"') + field("ns-me", "E-mail du gérant", 'name="manager_email" type="email" dir="ltr"') + field("ns-mp", "Mot de passe provisoire (8 caractères min.)", 'name="manager_password" type="text" dir="ltr" autocomplete="off"') + '<button class="btn dark" type="submit">Créer le studio</button></form>' + note("adm-studio") +
     "<h2>Demandes de studios</h2><p class=\"small\">« Valider » crée le studio et le compte du gérant, puis affiche ses identifiants à lui transmettre.</p>" + table(["Studio", "Ville", "E-mail", "Disciplines", ""], apps) +
     "<h2>Formules</h2>" + plans + note("adm-plan") + newPlan +
-    "<h2>Fourchettes de prix conseillées</h2><p class=\"small\">Le studio voit la fourchette de sa discipline quand il saisit son prix, avec un avertissement s'il en sort. Elle conseille sans bloquer. Laissez 0 et 0 pour ne rien conseiller.</p>" +
-    table(["Discipline", "Minimum et maximum (DA)", "En crédits"], D.cfg.disciplines.map(function (d) {
+    "<h2>Fourchettes de prix conseillées</h2><p class=\"small\">Le studio voit la fourchette de sa discipline quand il saisit son prix, avec un avertissement s'il en sort. Elle conseille sans bloquer. Laissez 0 et 0 pour ne rien conseiller. Chaque studio écrit ses disciplines lui-même : une discipline nouvelle apparaît ici dès qu'un cours la porte.</p>" +
+    table(["Discipline", "Minimum et maximum (DA)", "En crédits"], D.cfg.disciplines.map(function (d, i) {
       var g = (D.cfg.price_guides || {})[d] || { min: 0, max: 0 }, v = D.cfg.credit_value || 400;
-      return "<tr><td>" + esc(discName(d)) + '</td><td><form class="inline" data-form="adm-guide" data-id="' + d + '" novalidate><label class="sr" for="gmin-' + d + '">Minimum</label><input id="gmin-' + d + '" name="min" type="number" min="0" max="50000" step="50" value="' + g.min + '"><label class="sr" for="gmax-' + d + '">Maximum</label><input id="gmax-' + d + '" name="max" type="number" min="0" max="50000" step="50" value="' + g.max + '"><button class="btn small" type="submit">Enregistrer</button></form></td><td class="num">' + (g.max ? Math.max(1, Math.round(g.min / v)) + " à " + Math.max(1, Math.round(g.max / v)) : "—") + "</td></tr>";
+      return "<tr><td>" + esc(discName(d)) + (DISC[d] ? "" : ' <span class="badge">écrite par un studio</span>') + '</td><td><form class="inline" data-form="adm-guide" data-id="' + esc(d) + '" novalidate><label class="sr" for="gmin-' + i + '">Minimum</label><input id="gmin-' + i + '" name="min" type="number" min="0" max="50000" step="50" value="' + g.min + '"><label class="sr" for="gmax-' + i + '">Maximum</label><input id="gmax-' + i + '" name="max" type="number" min="0" max="50000" step="50" value="' + g.max + '"><button class="btn small" type="submit">Enregistrer</button></form></td><td class="num">' + (g.max ? Math.max(1, Math.round(g.min / v)) + " à " + Math.max(1, Math.round(g.max / v)) : "—") + "</td></tr>";
     })) + note("adm-guide") +
     "<h2>Prix des cours en crédits</h2>" + table(["Studio", "Cours", "Tarif de référence", "Crédits"], series) + note("adm-credits") +
     "<h2>Membres</h2>" + '<form class="cols" data-form="adm-search" novalidate>' + field("ms-q", "Rechercher par nom ou e-mail", 'name="q"') + '<button class="btn" type="submit">Rechercher</button></form><p class="small">Touchez un nom pour ouvrir la fiche du membre.</p>' + table(["Nom", "E-mail", "Crédits", "Formule", "Ajuster les crédits"], members) + note("adm-adjust") + '<p><a class="btn small" href="/api/admin/export/members.csv" download>Exporter les membres (CSV)</a></p>' +
@@ -1432,15 +1446,17 @@ var FORMS = {
   addclass: { key: "addclass", run: async function (f) {
     var b = { title: val(f, "title"), discipline: val(f, "discipline"), time: val(f, "time"), duration: num(f, "duration"), capacity: num(f, "capacity"), spots: num(f, "spots"), reference_price: num(f, "reference_price") };
     if (b.title.length < 2) { return bad("required"); }
+    b.discipline = b.discipline.replace(/\s+/g, " ").trim();
+    if (b.discipline.length < 2 || b.discipline.length > 40 || /[<>"\\]/.test(b.discipline) || !/[^\d\s\W]|[^\x00-\x7f]/.test(b.discipline)) { return bad("badDisc"); }
     if (!/^\d\d:\d\d$/.test(b.time) || !(b.duration >= 15 && b.duration <= 180) || !(b.capacity >= 1) || !(b.spots >= 1) || !(b.reference_price >= 100)) { return bad("badClass"); }
     if (b.spots > b.capacity) { return bad("badCap"); }
     if (val(f, "mode") === "weekly") {
       b.days = []; var boxes = f.querySelectorAll('input[name="day"]:checked'); for (var i = 0; i < boxes.length; i++) { b.days.push(+boxes[i].value); }
       if (!b.days.length) { return bad("badDays"); }
-      await api("POST", "/studio/series", b); await loadPublic(); return { ok: true, text: t("addedRec") };
+      await api("POST", "/studio/series", b); D.cfg = await api("GET", "/config"); await loadPublic(); return { ok: true, text: t("addedRec") };
     }
     b.date = val(f, "date"); if (!b.date) { return bad("badClass"); }
-    await api("POST", "/studio/sessions", b); await loadPublic(); return { ok: true, text: t("added") };
+    await api("POST", "/studio/sessions", b); D.cfg = await api("GET", "/config"); await loadPublic(); return { ok: true, text: t("added") };
   } },
   "adm-cash": { key: "adm-cash", run: async function (f) { var e = val(f, "email").toLowerCase(); if (!EMAIL_RE.test(e)) { return bad("badEmail"); } await api("POST", "/admin/payments/cash", { email: e, plan_id: num(f, "plan_id") }); D.members = null; return { ok: true, text: "Formule activée pour " + e + "." }; } },
   "adm-studio": { key: "adm-studio", run: async function (f) {
@@ -1457,7 +1473,7 @@ var FORMS = {
   "adm-guide": { key: "adm-guide", run: async function (f) {
     var mn = num(f, "min") || 0, mx = num(f, "max") || 0;
     if (!(mn === 0 && mx === 0) && (mn < 100 || mx < mn)) { return { ok: false, text: "Indiquez un minimum d'au moins 100 DA et un maximum supérieur ou égal au minimum." }; }
-    await api("PUT", "/admin/price-guides/" + f.getAttribute("data-id"), { min: mn, max: mx }); D.cfg = await api("GET", "/config"); D.logs = null;
+    await api("PUT", "/admin/price-guides", { discipline: f.getAttribute("data-id"), min: mn, max: mx }); D.cfg = await api("GET", "/config"); D.logs = null;
     return { ok: true, text: mx ? "Fourchette enregistrée." : "Fourchette retirée." };
   } },
   "adm-credits": { key: "adm-credits", run: async function (f) { var c = num(f, "credits"); if (!(c >= 1)) { return { ok: false, text: "Nombre de crédits invalide." }; } await api("PATCH", "/admin/series/" + f.getAttribute("data-id"), { credits: c }); await loadSessions(); return { ok: true, text: "Prix en crédits mis à jour pour les séances à venir." }; } },
@@ -1520,7 +1536,7 @@ document.addEventListener("submit", async function (ev) {
   await show(false);
   if (res && !res.ok) { var again = document.querySelector('[data-form="' + name + '"]'); var first = again && again.querySelector("input, textarea"); if (first) { first.focus(); } }
 });
-document.addEventListener("input", function (ev) { if (ev.target.id === "c-ref") { refreshPriceInfo(); } });
+document.addEventListener("input", function (ev) { if (ev.target.id === "c-ref" || ev.target.id === "c-disc") { refreshPriceInfo(); } });
 document.addEventListener("change", function (ev) {
   if (ev.target.id === "c-disc") { refreshPriceInfo(); }
   if (ev.target.hasAttribute && ev.target.hasAttribute("data-photo") && ev.target.files && ev.target.files[0]) { sendPhoto(ev.target.files[0]); return; }

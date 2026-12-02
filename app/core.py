@@ -91,6 +91,22 @@ class Base(DeclarativeBase):
 
 # "pilates" désigne le Pilates Reformer : la clé date de la première version et reste pour les cours déjà créés.
 DISCIPLINES = ["pilates", "pilates_sol", "barre", "pilates_appareils", "yoga", "boxe", "danse", "natation", "cross", "stretching"]
+# Chaque studio écrit sa discipline lui-même. Si son texte correspond à l'un de ces noms, on garde la clé :
+# le nom est alors traduit dans les trois langues. Sinon la discipline s'affiche telle que le studio l'a écrite.
+DISCIPLINE_NAMES = {
+    "pilates": ["Pilates Reformer", "Reformer Pilates", "بيلاتس ريفورمر", "Reformer"],
+    "pilates_sol": ["Pilates au sol", "Mat Pilates", "بيلاتس أرضي", "Pilates sol", "Pilates mat"],
+    "barre": ["Pilates barre", "Barre Pilates", "بيلاتس بار", "Barre"],
+    "pilates_appareils": ["Pilates Cadillac et Chair", "Cadillac and Chair Pilates", "بيلاتس كاديلاك وتشير"],
+    "yoga": ["Yoga", "يوغا"], "boxe": ["Boxe", "Boxing", "ملاكمة"], "danse": ["Danse", "Dance", "رقص"],
+    "natation": ["Natation", "Swimming", "سباحة"], "cross": ["Cross-training", "Cross training", "كروس ترينينغ"],
+    "stretching": ["Stretching", "تمدّد"],
+}
+DISCIPLINE_MAX = 40
+
+
+def fold(text):
+    return " ".join(str(text).split()).casefold()
 
 
 class Plan(Base):
@@ -142,7 +158,7 @@ class Series(Base):
     __tablename__ = "series"
     id: Mapped[int] = mapped_column(primary_key=True)
     studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), index=True)
-    discipline: Mapped[str] = mapped_column(String(20))
+    discipline: Mapped[str] = mapped_column(String(60))
     title: Mapped[str] = mapped_column(String(120))
     days: Mapped[str] = mapped_column(String(20))  # "0,2,4"
     time: Mapped[str] = mapped_column(String(5))  # "18:30"
@@ -162,7 +178,7 @@ class ClassSession(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), index=True)
     series_id: Mapped[int | None] = mapped_column(ForeignKey("series.id"), nullable=True)
-    discipline: Mapped[str] = mapped_column(String(20))
+    discipline: Mapped[str] = mapped_column(String(60))
     title: Mapped[str] = mapped_column(String(120))
     starts_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     duration: Mapped[int] = mapped_column(Integer)
@@ -310,7 +326,7 @@ class ReferralUse(Base):
 class PriceGuide(Base):
     """Fourchette de prix conseillée aux studios pour une discipline, réglée par l'administration."""
     __tablename__ = "price_guides"
-    discipline: Mapped[str] = mapped_column(String(30), primary_key=True)
+    discipline: Mapped[str] = mapped_column(String(60), primary_key=True)
     min_price: Mapped[int] = mapped_column(Integer)
     max_price: Mapped[int] = mapped_column(Integer)
 

@@ -450,18 +450,55 @@ def test_price_guides():
         login(manager, "file@test.dz")
         cfg = manager.get("/api/config").json()
         assert cfg["credit_value"] == 400 and cfg["price_guides"] == {}
-        url = "/api/admin/price-guides/pilates"
-        assert manager.put(url, json={"min": 2500, "max": 4800}).status_code == 403
-        assert admin.put("/api/admin/price-guides/inconnu", json={"min": 2500, "max": 4800}).status_code == 404
-        assert admin.put(url, json={"min": 4800, "max": 2500}).status_code == 422
-        assert admin.put(url, json={"min": 50, "max": 2500}).status_code == 422
-        assert admin.put(url, json={"min": 2500, "max": 4800}).status_code == 200
-        assert admin.put(url, json={"min": 2600, "max": 4800}).status_code == 200
+        url = "/api/admin/price-guides"
+        assert manager.put(url, json={"discipline": "pilates", "min": 2500, "max": 4800}).status_code == 403
+        assert admin.put(url, json={"discipline": "<b>", "min": 2500, "max": 4800}).status_code == 422
+        assert admin.put(url, json={"discipline": "pilates", "min": 4800, "max": 2500}).status_code == 422
+        assert admin.put(url, json={"discipline": "pilates", "min": 50, "max": 2500}).status_code == 422
+        assert admin.put(url, json={"discipline": "pilates", "min": 2500, "max": 4800}).status_code == 200
+        # le nom affiché, dans une autre langue et une autre casse, désigne la même discipline
+        assert admin.put(url, json={"discipline": "reformer PILATES", "min": 2600, "max": 4800}).status_code == 200
         assert manager.get("/api/config").json()["price_guides"] == {"pilates": {"min": 2600, "max": 4800}}
         # --- la fourchette conseille, elle ne bloque pas : un prix en dehors reste accepté
         day = (core.now_local() + timedelta(days=2)).strftime("%Y-%m-%d")
         cls = {"title": "Hors fourchette", "discipline": "pilates", "time": "08:00", "duration": 50, "capacity": 4, "spots": 2,
                "reference_price": 1000, "date": day}
         assert manager.post("/api/studio/sessions", json=cls).status_code == 200
-        assert admin.put(url, json={"min": 0, "max": 0}).status_code == 200
+        assert admin.put(url, json={"discipline": "pilates", "min": 0, "max": 0}).status_code == 200
         assert manager.get("/api/config").json()["price_guides"] == {}
+
+
+def test_free_disciplines():
+    """Chaque studio écrit sa discipline : texte libre, rapproché des noms connus et des disciplines déjà écrites."""
+    with client() as admin, client() as manager:
+        login(admin, "admin@test.dz")
+        login(manager, "file@test.dz")
+        day = (core.now_local() + timedelta(days=3)).strftime("%Y-%m-%d")
+        base = {"title": "Cours libre", "time": "07:00", "duration": 50, "capacity": 6, "spots": 2, "reference_price": 1600, "date": day}
+
+        def add(discipline, **more):
+            return manager.post("/api/studio/sessions", json=dict(base, discipline=discipline, **more))
+
+        for wrong in ("x", "12 34", "<script>", "a" * 41):
+            assert add(wrong).status_code == 422, wrong
+        assert add("  Yoga   aérien ").status_code == 200
+        assert add("YOGA AÉRIEN", time="08:00").status_code == 200          # même discipline, autre casse
+        assert add("mat pilates", time="09:00").status_code == 200          # nom connu, en anglais
+        assert add("يوغا", time="10:00").status_code == 200                 # nom connu, en arabe
+        assert add("Pilates Lagree sur Megaformer, niveau avancé", time="11:00").status_code == 422  # 44 caractères
+        assert add("Aquabike & renforcement en bassin", time="11:00").status_code == 200  # plus long que l'ancienne limite de 20
+        found = {s["title"] + s["start"][11:16]: s["discipline"] for s in manager.get("/api/sessions").json() if s["title"] == "Cours libre"}
+        assert found == {"Cours libre07:00": "Yoga aérien", "Cours libre08:00": "Yoga aérien", "Cours libre09:00": "pilates_sol",
+                         "Cours libre10:00": "yoga", "Cours libre11:00": "Aquabike & renforcement en bassin"}
+        listed = manager.get("/api/config").json()["disciplines"]
+        assert listed[:len(core.DISCIPLINES)] == core.DISCIPLINES
+        assert listed[len(core.DISCIPLINES):] == ["Aquabike & renforcement en bassin", "Yoga aérien"]
+        # --- un cours récurrent et une fourchette de prix portent aussi une discipline libre
+        weekly = dict(base, discipline="yoga aérien", days=[1, 3])
+        weekly.pop("date")
+        assert manager.post("/api/studio/series", json=weekly).status_code == 200
+        with core.SessionLocal() as db:
+            assert db.scalar(select(core.Series.discipline).where(core.Series.title == "Cours libre")) == "Yoga aérien"
+        assert admin.put("/api/admin/price-guides", json={"discipline": "yoga aérien", "min": 1200, "max": 2400}).status_code == 200
+        assert manager.get("/api/config").json()["price_guides"] == {"Yoga aérien": {"min": 1200, "max": 2400}}
+        assert admin.put("/api/admin/price-guides", json={"discipline": "Yoga aérien", "min": 0, "max": 0}).status_code == 200

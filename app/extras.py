@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from . import logic
 from .api import admin_user, current_user, log, out_me, out_studio, rule, studio_user
-from .core import (DISCIPLINES, Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Studio, StudioMedia, StudioPlace, User, get_db,
+from .core import (Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Studio, StudioMedia, StudioPlace, User, get_db,
                    now_local, settings)
 
 router = APIRouter(prefix="/api")
@@ -190,15 +190,20 @@ def admin_put_profile(studio_id: int, data: ProfileIn, admin: User = Depends(adm
 
 # ---------------------------------------------------------------- fourchettes de prix conseillées
 class GuideIn(BaseModel):
+    discipline: str = Field(min_length=2, max_length=80)
     min: int = Field(ge=0, le=50000)
     max: int = Field(ge=0, le=50000)
 
 
-@router.put("/admin/price-guides/{discipline}")
-def set_price_guide(discipline: str, data: GuideIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
-    """Fourchette conseillée aux studios pour une discipline. 0 et 0 : pas de conseil. Elle informe, elle ne bloque pas."""
-    if discipline not in DISCIPLINES:
-        raise HTTPException(404, "eGone")
+@router.put("/admin/price-guides")
+def set_price_guide(data: GuideIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    """Fourchette conseillée aux studios pour une discipline. 0 et 0 : pas de conseil. Elle informe, elle ne bloque pas.
+
+    La discipline est un texte libre, comme côté studio : la fourchette vaut pour les cours qui portent ce nom.
+    """
+    discipline = logic.clean_discipline(db, data.discipline)
+    if not discipline:
+        raise HTTPException(422, "badDisc")
     row = db.get(PriceGuide, discipline)
     if data.min == 0 and data.max == 0:
         if row:

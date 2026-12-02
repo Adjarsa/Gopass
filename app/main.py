@@ -6,12 +6,12 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import select
+from sqlalchemy import select, text
 
 from . import logic, push
 from .api import router
 from .extras import router as extras_router
-from .core import Base, Plan, Series, SessionLocal, Studio, User, engine, hash_password, settings
+from .core import IS_SQLITE, Base, Plan, Series, SessionLocal, Studio, User, engine, hash_password, settings
 
 WEB = Path(__file__).resolve().parent.parent / "web"
 
@@ -81,9 +81,23 @@ async def reminders():
             print("reminder error:", type(exc).__name__)
 
 
+def widen_disciplines():
+    """Les disciplines sont écrites librement par les studios : les colonnes créées à 20 ou 30 caractères passent à 60.
+
+    create_all ne modifie pas une table qui existe déjà, d'où cette retouche. Elle ne touche à aucune donnée et peut
+    être rejouée à chaque démarrage. SQLite ne limite pas la longueur : rien à faire.
+    """
+    if IS_SQLITE:
+        return
+    with engine.begin() as conn:
+        for table in ("series", "sessions", "price_guides"):
+            conn.execute(text(f"ALTER TABLE {table} ALTER COLUMN discipline TYPE VARCHAR(60)"))
+
+
 @asynccontextmanager
 async def lifespan(app):
     Base.metadata.create_all(engine)
+    widen_disciplines()
     seed()
     task = asyncio.create_task(reminders()) if push.enabled() else None
     yield
