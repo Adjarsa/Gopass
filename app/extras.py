@@ -221,6 +221,26 @@ def set_price_guide(data: GuideIn, admin: User = Depends(admin_user), db: Sessio
     return {"ok": True}
 
 
+# ---------------------------------------------------------------- disciplines écrites par les studios
+class RenameIn(BaseModel):
+    old: str = Field(min_length=1, max_length=80)
+    new: str = Field(min_length=2, max_length=80)
+
+
+@router.get("/admin/disciplines")
+def studio_disciplines(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    return logic.studio_disciplines(db)
+
+
+@router.put("/admin/disciplines")
+def rename_discipline(data: RenameIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    """Renomme une discipline écrite par un studio. Si le nouveau nom existe déjà, les deux sont fusionnées."""
+    new, merged = rule(logic.rename_discipline, db, data.old, data.new)
+    log(db, admin, "discipline.merge" if merged else "discipline.rename", f"{data.old} → {new}")
+    db.commit()
+    return {"ok": True, "discipline": new, "merged": merged}
+
+
 # ---------------------------------------------------------------- notifications push (applications)
 class TokenIn(BaseModel):
     token: str = Field(min_length=20, max_length=400)

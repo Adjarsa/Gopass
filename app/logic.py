@@ -6,7 +6,7 @@ import httpx
 from datetime import datetime, timedelta
 from email.message import EmailMessage
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 
 from .core import (DISCIPLINE_MAX, DISCIPLINE_NAMES, DISCIPLINES, Booking, ClassSession, CreditEntry, Favorite, Payment,
                    PriceGuide, Referral, ReferralUse, Review, Series, Studio, StudioMedia, StudioPlace, User, Waitlist, fold,
@@ -416,11 +416,12 @@ def all_disciplines(db):
     return DISCIPLINES + extra
 
 
-def clean_discipline(db, text):
+def clean_discipline(db, text, ignore=None):
     """Rend la discipline à enregistrer, ou None si le texte ne convient pas.
 
     Un nom connu (dans l'une des trois langues) devient sa clé. Une discipline déjà écrite par un autre studio
     est reprise avec la même orthographe : « yoga aérien » et « Yoga Aérien » ne font pas deux filtres.
+    `ignore` écarte une discipline de ce rapprochement : celle que l'administration est en train de renommer.
     """
     name = " ".join(str(text or "").split())
     if not 2 <= len(name) <= DISCIPLINE_MAX or any(c in name for c in "<>\"\\") or not any(c.isalpha() for c in name):
@@ -430,6 +431,60 @@ def clean_discipline(db, text):
         if key == d or key in (fold(n) for n in names):
             return d
     for d in disciplines_in_use(db):
-        if fold(d) == key:
+        if d != ignore and fold(d) == key:
             return d
     return name
+
+
+def studio_disciplines(db):
+    """Disciplines écrites par les studios (hors noms connus), avec les studios et le nombre de cours concernés."""
+    rows = {}
+    names = dict(db.execute(select(Studio.id, Studio.name)).all())
+
+    def note(discipline, studio_id, kind):
+        if discipline in DISCIPLINES:
+            return
+        row = rows.setdefault(discipline, {"name": discipline, "studios": set(), "series": 0, "sessions": 0})
+        row["studios"].add(names.get(studio_id, ""))
+        row[kind] += 1
+
+    for d, sid in db.execute(select(Series.discipline, Series.studio_id).where(Series.is_active)).all():
+        note(d, sid, "series")
+    for d, sid in db.execute(select(ClassSession.discipline, ClassSession.studio_id)
+                             .where(ClassSession.starts_at > now_local(), ClassSession.status == "open")).all():
+        note(d, sid, "sessions")
+    for d in db.scalars(select(PriceGuide.discipline)).all():
+        if d not in DISCIPLINES:
+            rows.setdefault(d, {"name": d, "studios": set(), "series": 0, "sessions": 0})
+    return [dict(r, studios=sorted(x for x in r["studios"] if x)) for r in sorted(rows.values(), key=lambda r: fold(r["name"]))]
+
+
+def rename_discipline(db, old, text):
+    """Renomme une discipline écrite par un studio, ou la fusionne si le nouveau nom existe déjà.
+
+    Tous les cours qui la portent suivent, passés compris. La fourchette de prix suit aussi, sauf si la discipline
+    d'arrivée a déjà la sienne : celle d'arrivée est alors gardée. Rend (nouveau nom, fusion ?).
+    """
+    if old in DISCIPLINES:
+        raise RuleError("discFixed")
+    known = {d for d in db.scalars(select(Series.discipline).distinct()).all()}
+    known |= set(db.scalars(select(ClassSession.discipline).distinct()).all())
+    known |= set(db.scalars(select(PriceGuide.discipline)).all())
+    if old not in known:
+        raise RuleError("eGone")
+    new = clean_discipline(db, text, ignore=old)
+    if not new:
+        raise RuleError("badDisc")
+    if new == old:
+        raise RuleError("discSame")
+    merged = new in DISCIPLINES or new in (known - {old})
+    db.execute(update(Series).where(Series.discipline == old).values(discipline=new))
+    db.execute(update(ClassSession).where(ClassSession.discipline == old).values(discipline=new))
+    guide = db.get(PriceGuide, old)
+    if guide:
+        if db.get(PriceGuide, new):
+            db.delete(guide)
+        else:
+            db.add(PriceGuide(discipline=new, min_price=guide.min_price, max_price=guide.max_price))
+            db.delete(guide)
+    return new, merged

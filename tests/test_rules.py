@@ -502,3 +502,40 @@ def test_free_disciplines():
         assert admin.put("/api/admin/price-guides", json={"discipline": "yoga aérien", "min": 1200, "max": 2400}).status_code == 200
         assert manager.get("/api/config").json()["price_guides"] == {"Yoga aérien": {"min": 1200, "max": 2400}}
         assert admin.put("/api/admin/price-guides", json={"discipline": "Yoga aérien", "min": 0, "max": 0}).status_code == 200
+
+
+def test_admin_renames_and_merges_disciplines():
+    with client() as admin, client() as manager:
+        login(admin, "admin@test.dz")
+        login(manager, "file@test.dz")
+        day = (core.now_local() + timedelta(days=4)).strftime("%Y-%m-%d")
+        base = {"title": "À ranger", "duration": 50, "capacity": 6, "spots": 2, "reference_price": 1600, "date": day}
+        for hour, name in (("07:00", "Yoga aerien"), ("08:00", "Aerial yoga"), ("09:00", "Pilate mur")):
+            assert manager.post("/api/studio/sessions", json=dict(base, time=hour, discipline=name)).status_code == 200
+        url = "/api/admin/disciplines"
+        assert manager.get(url).status_code == 403 and manager.put(url, json={"old": "Pilate mur", "new": "Pilates mur"}).status_code == 403
+        rows = {r["name"]: r for r in admin.get(url).json()}
+        assert rows["Pilate mur"]["sessions"] == 1 and rows["Pilate mur"]["studios"] and "yoga" not in rows
+        assert admin.put("/api/admin/price-guides", json={"discipline": "Aerial yoga", "min": 1000, "max": 2000}).status_code == 200
+        # --- refus : nom connu, discipline inconnue, même nom, texte invalide
+        assert admin.put(url, json={"old": "yoga", "new": "Yoga doux"}).json()["detail"] == "discFixed"
+        assert admin.put(url, json={"old": "Inconnue", "new": "Autre"}).status_code == 400
+        assert admin.put(url, json={"old": "Pilate mur", "new": "Pilate mur"}).json()["detail"] == "discSame"
+        assert admin.put(url, json={"old": "Pilate mur", "new": "<b>"}).json()["detail"] == "badDisc"
+        # --- renommer (faute, puis simple changement de casse)
+        assert admin.put(url, json={"old": "Pilate mur", "new": " Pilates  mur "}).json() == {"ok": True, "discipline": "Pilates mur", "merged": False}
+        assert admin.put(url, json={"old": "Pilates mur", "new": "Pilates Mur"}).json()["discipline"] == "Pilates Mur"
+        # --- fusionner deux disciplines libres : la fourchette suit puisque l'arrivée n'en a pas
+        assert admin.put(url, json={"old": "Aerial yoga", "new": "yoga AERIEN"}).json() == {"ok": True, "discipline": "Yoga aerien", "merged": True}
+        assert manager.get("/api/config").json()["price_guides"] == {"Yoga aerien": {"min": 1000, "max": 2000}}
+        found = {s["start"][11:16]: s["discipline"] for s in manager.get("/api/sessions").json() if s["title"] == "À ranger"}
+        assert found == {"07:00": "Yoga aerien", "08:00": "Yoga aerien", "09:00": "Pilates Mur"}
+        # --- fusionner dans un nom connu : la fourchette de l'arrivée est gardée
+        assert admin.put("/api/admin/price-guides", json={"discipline": "yoga", "min": 900, "max": 1800}).status_code == 200
+        assert admin.put(url, json={"old": "Yoga aerien", "new": "Yoga"}).json() == {"ok": True, "discipline": "yoga", "merged": True}
+        assert manager.get("/api/config").json()["price_guides"] == {"yoga": {"min": 900, "max": 1800}}
+        assert "Yoga aerien" not in manager.get("/api/config").json()["disciplines"]
+        assert [r["name"] for r in admin.get(url).json() if r["name"] in ("Yoga aerien", "Aerial yoga", "Pilates Mur")] == ["Pilates Mur"]
+        assert admin.put("/api/admin/price-guides", json={"discipline": "yoga", "min": 0, "max": 0}).status_code == 200
+        actions = [l["action"] for l in admin.get("/api/admin/logs").json()]
+        assert "discipline.rename" in actions and "discipline.merge" in actions

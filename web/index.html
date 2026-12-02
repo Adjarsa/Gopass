@@ -494,6 +494,8 @@ refHello: ["Vous avez été invitée : des crédits vous seront offerts à votre
 lvMember: ["pour le membre", "for the member", "للعضو"], lvYou: ["Vous recevez", "You receive", "تحصل على"], lvPer: ["par réservation", "per booking", "عن كل حجز"],
 discPh: ["Ex. Pilates Reformer, Yoga aérien", "E.g. Reformer Pilates, Aerial yoga", "مثال: بيلاتس ريفورمر، يوغا هوائية"],
 discHint: ["Écrivez la discipline comme vous la présentez à vos clients, ou choisissez une suggestion.", "Write the activity the way you present it to your clients, or pick a suggestion.", "اكتب النشاط كما تقدّمه لزبائنك، أو اختر أحد الاقتراحات."],
+discSame: ["Écrivez un nom différent du nom actuel.", "Write a name different from the current one.", "اكتب اسمًا مختلفًا عن الاسم الحالي."],
+discFixed: ["Ce nom est proposé par Gopass : il ne se renomme pas.", "This name is provided by Gopass and cannot be renamed.", "هذا الاسم مقترح من Gopass ولا يمكن تغييره."],
 badDisc: ["Écrivez la discipline du cours : 2 à 40 caractères.", "Write the activity of the class: 2 to 40 characters.", "اكتب نشاط الحصة: من حرفين إلى 40 حرفًا."],
 gdRange: ["Fourchette conseillée pour", "Recommended range for", "النطاق الموصى به لـ"], gdTo: ["à", "to", "إلى"],
 gdLow: ["Votre prix est en dessous de la fourchette conseillée.", "Your price is below the recommended range.", "سعرك أقل من النطاق الموصى به."],
@@ -668,7 +670,7 @@ async function loadSessions() { D.sessions = await api("GET", "/sessions"); }
 async function loadMe() { try { D.me = await api("GET", "/me"); } catch (e) { D.me = null; } }
 function thisMonth() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
 async function loadDash() { var r = await Promise.all([api("GET", "/studio/dashboard"), api("GET", "/studio/statement?month=" + thisMonth())]); D.dash = r[0]; D.statement = r[1]; }
-async function loadAdmin() { D.adm = await api("GET", "/admin/overview"); if (!D.members) { D.members = await api("GET", "/admin/members"); } }
+async function loadAdmin() { D.adm = await api("GET", "/admin/overview"); D.adm.disciplines = await api("GET", "/admin/disciplines"); if (!D.members) { D.members = await api("GET", "/admin/members"); } }
 
 /* ================= Fragments ================= */
 function empty(d, text) { return '<div class="empty ' + discCls(d) + '"><div class="tile">' + picto(d, 52) + "</div><p>" + text + "</p></div>"; }
@@ -982,7 +984,7 @@ PAGES["espace-studio"] = function () {
 
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
 var LOGNAME = { "studio.create": "Studio créé", "studio.update": "Studio modifié", "studio.edit": "Studio suspendu ou réactivé", "application.approve": "Demande validée", "plan.create": "Formule créée", "plan.edit": "Formule modifiée",
-  "series.credits": "Prix en crédits modifié", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
+  "series.credits": "Prix en crédits modifié", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
 PAGES.admin = function () {
   if (!D.me || D.me.role !== "admin" || !D.adm) {
     return '<div class="wrap page"><h1>Administration</h1><p class="lead">Accès réservé à l\'équipe Gopass.</p><p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></p></div>";
@@ -1025,6 +1027,12 @@ PAGES.admin = function () {
       var g = (D.cfg.price_guides || {})[d] || { min: 0, max: 0 }, v = D.cfg.credit_value || 400;
       return "<tr><td>" + esc(discName(d)) + (DISC[d] ? "" : ' <span class="badge">écrite par un studio</span>') + '</td><td><form class="inline" data-form="adm-guide" data-id="' + esc(d) + '" novalidate><label class="sr" for="gmin-' + i + '">Minimum</label><input id="gmin-' + i + '" name="min" type="number" min="0" max="50000" step="50" value="' + g.min + '"><label class="sr" for="gmax-' + i + '">Maximum</label><input id="gmax-' + i + '" name="max" type="number" min="0" max="50000" step="50" value="' + g.max + '"><button class="btn small" type="submit">Enregistrer</button></form></td><td class="num">' + (g.max ? Math.max(1, Math.round(g.min / v)) + " à " + Math.max(1, Math.round(g.max / v)) : "—") + "</td></tr>";
     })) + note("adm-guide") +
+    "<h2>Disciplines écrites par les studios</h2><p class=\"small\">Corrigez une faute en renommant la discipline. Pour fusionner deux disciplines, donnez à l'une le nom de l'autre : tous ses cours la rejoignent et les membres ne voient plus qu'un seul filtre. Les noms proposés par Gopass ne se modifient pas ici.</p>" +
+    (a.disciplines && a.disciplines.length ? '<datalist id="adm-disc-list">' + D.cfg.disciplines.map(function (d) { return '<option value="' + esc(discName(d)) + '"></option>'; }).join("") + "</datalist>" +
+      table(["Discipline", "Utilisée par", "Nouveau nom"], a.disciplines.map(function (d, i) {
+        var use = [d.series ? d.series + (d.series > 1 ? " cours récurrents" : " cours récurrent") : "", d.sessions ? d.sessions + (d.sessions > 1 ? " séances à venir" : " séance à venir") : ""].filter(Boolean).join(", ");
+        return "<tr><td>" + esc(d.name) + "</td><td>" + esc(d.studios.join(", ") || "Aucun studio") + (use ? '<br><span class="small">' + use + "</span>" : "") + '</td><td><form class="inline" data-form="adm-disc" data-id="' + esc(d.name) + '" novalidate><label class="sr" for="dnew-' + i + '">Nouveau nom de ' + esc(d.name) + '</label><input id="dnew-' + i + '" name="new" type="text" maxlength="40" list="adm-disc-list" autocomplete="off" value="' + esc(d.name) + '"><button class="btn small" type="submit">Renommer</button></form></td></tr>';
+      })) : '<p class="notice">Aucun studio n\'a encore écrit de discipline en dehors des noms proposés.</p>') + note("adm-disc") +
     "<h2>Prix des cours en crédits</h2>" + table(["Studio", "Cours", "Tarif de référence", "Crédits"], series) + note("adm-credits") +
     "<h2>Membres</h2>" + '<form class="cols" data-form="adm-search" novalidate>' + field("ms-q", "Rechercher par nom ou e-mail", 'name="q"') + '<button class="btn" type="submit">Rechercher</button></form><p class="small">Touchez un nom pour ouvrir la fiche du membre.</p>' + table(["Nom", "E-mail", "Crédits", "Formule", "Ajuster les crédits"], members) + note("adm-adjust") + '<p><a class="btn small" href="/api/admin/export/members.csv" download>Exporter les membres (CSV)</a></p>' +
     "<h2>Paiements</h2>" + table(["Date", "Membre", "Formule", "Montant", "Moyen", "État"], pays) + '<p><a class="btn small" href="/api/admin/export/payments.csv" download>Exporter tous les paiements (CSV)</a></p>' +
@@ -1469,6 +1477,14 @@ var FORMS = {
     b.credits = num(f, "credits"); b.price_dzd = num(f, "price_dzd"); b.is_active = val(f, "is_active") === "1"; b.sort = num(f, "sort") || 0;
     if (!b.name_fr || !b.name_en || !b.name_ar || !(b.credits >= 1) || !(b.price_dzd >= 100)) { return { ok: false, text: "Vérifiez les noms, les crédits et le prix." }; }
     await api("PUT", "/admin/plans/" + f.getAttribute("data-id"), b); await loadPublic(); return { ok: true, text: "Formule enregistrée." };
+  } },
+  "adm-disc": { key: "adm-disc", run: async function (f) {
+    var old = f.getAttribute("data-id"), nw = val(f, "new").replace(/\s+/g, " ");
+    if (nw.length < 2 || nw.length > 40) { return bad("badDisc"); }
+    if (nw === old) { return bad("discSame"); }
+    var r = await api("PUT", "/admin/disciplines", { old: old, "new": nw });
+    D.cfg = await api("GET", "/config"); await loadAdmin(); await loadPublic(); D.logs = null;
+    return { ok: true, text: r.merged ? "« " + old + " » est fusionnée avec « " + discName(r.discipline) + " »." : "« " + old + " » s'appelle maintenant « " + r.discipline + " »." };
   } },
   "adm-guide": { key: "adm-guide", run: async function (f) {
     var mn = num(f, "min") || 0, mx = num(f, "max") || 0;
