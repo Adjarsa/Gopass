@@ -339,7 +339,15 @@ studiosTitle: ["Les studios partenaires", "Partner studios", "الاستوديو
 studiosNote: ["Studios fictifs, pour illustrer le fonctionnement.", "Fictional studios, to show how it works.", "استوديوهات وهمية لتوضيح طريقة العمل."],
 seeClasses: ["Voir les cours", "See classes", "عرض الحصص"],
 partnerTitle: ["Devenir studio partenaire", "Become a partner studio", "كن استوديو شريكًا"],
-partnerP: ["Laissez vos coordonnées, nous vous recontactons avant le lancement.", "Leave your details and we'll get back to you before launch.", "اترك بياناتك وسنتواصل معك قبل الانطلاق."],
+partnerP: ["Présentez votre lieu : nous vous rappelons pour finaliser l'inscription.", "Tell us about your venue: we will call you back to complete your registration.", "عرّفنا بمكانك: سنتصل بك لإتمام التسجيل."],
+paPlace: ["Votre lieu", "Your venue", "مكانك"], paWhere: ["Où le trouver", "Where to find it", "أين يقع"], paWho: ["Qui joindre", "Who to contact", "بمن نتصل"],
+paKind: ["Type de lieu", "Type of venue", "نوع المكان"], paKind_studio: ["Studio", "Studio", "استوديو"], paKind_gym: ["Salle de sport", "Gym", "قاعة رياضة"], paKind_pool: ["Piscine", "Swimming pool", "مسبح"], paKind_other: ["Autre", "Other", "آخر"],
+paName: ["Nom du lieu", "Venue name", "اسم المكان"], paDiscPh: ["Pilates, yoga, musculation…", "Pilates, yoga, weight training…", "بيلاتس، يوغا، كمال الأجسام…"],
+paArea: ["Quartier", "Area", "الحي"], paPosHint: ["Touchez la carte à l'endroit exact de votre lieu.", "Tap the map at the exact spot of your venue.", "اضغط على الخريطة في الموقع الدقيق لمكانك."], paPin: ["Votre lieu", "Your venue", "مكانك"],
+paContact: ["Nom et prénom du responsable", "Manager's full name", "اسم ولقب المسؤول"], paPhone: ["Téléphone", "Phone", "الهاتف"], paLink: ["Site web ou Instagram", "Website or Instagram", "الموقع أو إنستغرام"],
+paMsg: ["Un mot pour nous", "A note for us", "رسالة لنا"], paSend: ["Envoyer ma demande", "Send my request", "إرسال طلبي"], optional: ["(facultatif)", "(optional)", "(اختياري)"],
+paRequired: ["Indiquez le nom du lieu, ses disciplines, la ville et le responsable.", "Enter the venue name, its activities, the city and the manager.", "أدخل اسم المكان ونشاطاته والمدينة والمسؤول."],
+paBadAddr: ["Indiquez l'adresse du lieu.", "Enter the venue address.", "أدخل عنوان المكان."], badPhone: ["Indiquez un numéro de téléphone valide.", "Enter a valid phone number.", "أدخل رقم هاتف صحيحًا."],
 pName: ["Nom du studio", "Studio name", "اسم الاستوديو"], pCity: ["Ville", "City", "المدينة"], pEmail: ["E-mail de contact", "Contact email", "البريد الإلكتروني"], pDisc: ["Disciplines proposées", "Activities offered", "النشاطات المقترحة"],
 send: ["Envoyer", "Send", "إرسال"],
 savedLocal: ["Enregistré dans ce navigateur uniquement (démo) : rien n'a été envoyé.", "Saved in this browser only (demo): nothing was sent.", "حُفظ في هذا المتصفح فقط (نسخة تجريبية): لم يُرسل أي شيء."],
@@ -687,7 +695,7 @@ async function loadAdmin() { D.adm = await api("GET", "/admin/overview"); D.adm.
 
 /* ================= Fragments ================= */
 function empty(d, text) { return '<div class="empty ' + discCls(d) + '"><div class="tile">' + picto(d, 52) + "</div><p>" + text + "</p></div>"; }
-function note(key) { var m = formMsg[key]; return m ? '<p class="' + (m.ok ? "ok" : "err") + '" role="status">' + esc(m.text) + "</p>" : ""; }
+function note(key) { var m = formMsg[key]; return '<p data-note="' + key + '" role="status"' + (m ? ' class="' + (m.ok ? "ok" : "err") + '">' + esc(m.text) : " hidden>") + "</p>"; }
 function places(n) {
   if (lang === "fr") { return n + " place" + (n > 1 ? "s" : ""); }
   if (lang === "en") { return n + " spot" + (n === 1 ? "" : "s"); }
@@ -839,9 +847,18 @@ PAGES.studios = function () {
   return '<div class="wrap page narrow" style="gap:16px"><h1>' + t("studiosTitle") + "</h1>" + tools + (view === "map" ? '<div id="map" role="region" aria-label="' + t("vMap") + '"></div><p class="small" id="mapNote"></p>' : "") +
     (rows ? '<div style="border-top:2px solid var(--ink)">' + rows + "</div>" : '<div class="empty"><p>' + t("noStudios") + "</p></div>") +
     '<section style="display:flex;flex-direction:column;gap:16px;margin-top:24px"><h2>' + t("partnerTitle") + '</h2><p class="lead">' + t("partnerP") + "</p>" +
-    '<form class="stack" data-form="partner" novalidate>' + field("p-name", t("pName"), 'name="name" autocomplete="organization"') + field("p-city", t("pCity"), 'name="city"') +
-    field("p-email", t("pEmail"), 'name="email" type="email" dir="ltr" autocomplete="email"') + field("p-disc", t("pDisc"), 'name="disciplines"') +
-    '<button class="btn dark" type="submit">' + t("send") + "</button>" + note("partner") + "</form></section></div>";
+    '<form class="stack" data-form="partner" novalidate><input type="hidden" name="lat"><input type="hidden" name="lng">' +
+    "<h3>" + t("paPlace") + "</h3>" +
+    '<div class="field"><label for="p-kind">' + t("paKind") + '</label><select id="p-kind" name="kind">' + ["studio", "gym", "pool", "other"].map(function (k) { return '<option value="' + k + '">' + t("paKind_" + k) + "</option>"; }).join("") + "</select></div>" +
+    field("p-name", t("paName"), 'name="name" autocomplete="organization" maxlength="120"') + field("p-disc", t("pDisc"), 'name="disciplines" maxlength="300" placeholder="' + t("paDiscPh") + '"') +
+    "<h3>" + t("paWhere") + "</h3>" +
+    field("p-city", t("pCity"), 'name="city" autocomplete="address-level2" maxlength="80"') + field("p-area", t("paArea"), 'name="area" maxlength="120"') + field("p-addr", t("pAddr"), 'name="address" autocomplete="street-address" maxlength="200"') +
+    '<div class="field"><span style="font-size:14px;font-weight:500">' + t("pPos") + " " + t("optional") + '</span><p class="small">' + t("paPosHint") + ' <span id="posState" role="status">' + t("pPosNone") + '</span></p><div id="pickmap"></div></div>' +
+    "<h3>" + t("paWho") + "</h3>" +
+    field("p-contact", t("paContact"), 'name="contact_name" autocomplete="name" maxlength="80"') + field("p-phone", t("paPhone"), 'name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="0550 12 34 56"') +
+    field("p-email", t("pEmail"), 'name="email" type="email" dir="ltr" autocomplete="email"') + field("p-link", t("paLink") + " " + t("optional"), 'name="link" dir="ltr" maxlength="200" placeholder="instagram.com/…"') +
+    '<div class="field"><label for="p-msg">' + t("paMsg") + " " + t("optional") + '</label><textarea id="p-msg" name="message" maxlength="1000"></textarea></div>' +
+    '<button class="btn dark" type="submit">' + t("paSend") + "</button>" + note("partner") + "</form></section></div>";
 };
 
 PAGES.seance = function () {
@@ -1057,7 +1074,7 @@ PAGES.admin = function () {
   var a = D.adm;
   function table(head, rows) { return rows.length ? '<div class="tablebox"><table><thead><tr>' + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>" : '<p class="notice">Rien à afficher.</p>'; }
   var planOpts = a.plans.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name[0]) + " · " + p.credits + " crédits · " + p.price + " DA</option>"; }).join("");
-  var studios = a.studios.map(function (s) { return "<tr><td>" + esc(s.name) + "</td><td>" + esc(s.city) + "</td><td>" + Math.round(s.payout_rate * 100) + ' %</td><td><div class="row"><button class="btn small" data-act="adm-studio-edit" data-id="' + s.id + '">Modifier</button><button class="btn small" data-act="adm-studio" data-id="' + s.id + '" data-on="' + (s.active ? "0" : "1") + '">' + (s.active ? "Suspendre" : "Réactiver") + "</button></div></td></tr>"; });
+  var studios = a.studios.map(function (s) { return "<tr><td>" + esc(s.name) + (s.contact_name || s.phone ? '<br><span class="small">' + esc(s.contact_name) + (s.phone ? ' · <a dir="ltr" href="tel:' + esc(s.phone) + '">' + esc(s.phone) + "</a>" : "") + "</span>" : "") + "</td><td>" + esc(s.city) + "</td><td>" + Math.round(s.payout_rate * 100) + ' %</td><td><div class="row"><button class="btn small" data-act="adm-studio-edit" data-id="' + s.id + '">Modifier</button><button class="btn small" data-act="adm-studio" data-id="' + s.id + '" data-on="' + (s.active ? "0" : "1") + '">' + (s.active ? "Suspendre" : "Réactiver") + "</button></div></td></tr>"; });
   var plans = a.plans.map(function (p) {
     return '<form class="cols" data-form="adm-plan" data-id="' + p.id + '" novalidate>' + field("pl-fr-" + p.id, "Nom (FR)", 'name="name_fr" value="' + esc(p.name[0]) + '"') + field("pl-en-" + p.id, "Nom (EN)", 'name="name_en" value="' + esc(p.name[1]) + '"') + field("pl-ar-" + p.id, "Nom (AR)", 'name="name_ar" value="' + esc(p.name[2]) + '"') +
       field("pl-cr-" + p.id, "Crédits", 'name="credits" type="number" min="1" value="' + p.credits + '"') + field("pl-pr-" + p.id, "Prix (DA)", 'name="price_dzd" type="number" min="100" value="' + p.price + '"') +
@@ -1067,7 +1084,11 @@ PAGES.admin = function () {
   }).join("");
   var series = a.series.map(function (s) { return "<tr><td>" + esc(s.studio) + "</td><td>" + esc(s.title) + "</td><td>" + s.reference_price + ' DA</td><td><form class="inline" data-form="adm-credits" data-id="' + s.id + '" novalidate><label class="sr" for="sc-' + s.id + '">Crédits</label><input id="sc-' + s.id + '" name="credits" type="number" min="1" max="100" value="' + s.credits + '"><button class="btn small" type="submit">OK</button></form></td></tr>'; });
   var members = (D.members || []).map(function (m) { return '<tr><td><button class="btn small" data-act="adm-member" data-id="' + m.id + '">' + esc(m.name) + "</button></td>" + '<td dir="ltr">' + esc(m.email) + "</td><td>" + m.credits + "</td><td>" + esc(m.plan || "") + '</td><td><form class="inline" data-form="adm-adjust" data-id="' + m.id + '" novalidate><label class="sr" for="ad-' + m.id + '">Crédits à ajouter ou retirer</label><input id="ad-' + m.id + '" name="delta" type="number" placeholder="+/-" style="width:80px"><label class="sr" for="ar-' + m.id + '">Motif</label><input id="ar-' + m.id + '" name="reason" placeholder="Motif"><button class="btn small" type="submit">OK</button></form></td></tr>'; });
-  var apps = a.applications.map(function (x) { return "<tr><td>" + esc(x.name) + "</td><td>" + esc(x.city) + '</td><td dir="ltr">' + esc(x.email) + "</td><td>" + esc(x.disciplines) + "</td><td>" + (x.handled ? "Traité" : '<div class="row"><button class="btn dark small" data-act="adm-approve" data-id="' + x.id + '">Valider</button><button class="btn small" data-act="adm-handled" data-id="application:' + x.id + '">Classer sans suite</button></div>') + "</td></tr>"; });
+  var KIND = { studio: "Studio", gym: "Salle de sport", pool: "Piscine", other: "Autre" };
+  var apps = a.applications.map(function (x) {
+    var where = [x.address, x.area, x.city].filter(Boolean).map(esc).join(", ") + (x.lat != null ? ' <a class="small" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=' + x.lat + "&mlon=" + x.lng + "#map=17/" + x.lat + "/" + x.lng + '">Voir sur la carte</a>' : '<br><span class="small">Position non indiquée</span>');
+    var who = [x.contact_name ? esc(x.contact_name) : "", x.phone ? '<a dir="ltr" href="tel:' + esc(x.phone) + '">' + esc(x.phone) + "</a>" : "", '<span dir="ltr">' + esc(x.email) + "</span>", x.link ? '<span dir="ltr" class="small">' + esc(x.link) + "</span>" : ""].filter(Boolean).join("<br>");
+    return "<tr><td><b>" + esc(x.name) + '</b><br><span class="small">' + (KIND[x.kind] || "Studio") + " · reçu le " + esc(x.at.slice(0, 10)) + "</span></td><td>" + where + "</td><td>" + who + "</td><td>" + esc(x.disciplines) + (x.message ? '<br><span class="small">« ' + esc(x.message) + " »</span>" : "") + "</td><td>" + (x.handled ? "Traité" : '<div class="row"><button class="btn dark small" data-act="adm-approve" data-id="' + x.id + '">Valider</button><button class="btn small" data-act="adm-handled" data-id="application:' + x.id + '">Classer sans suite</button></div>') + "</td></tr>"; });
   var msgs = a.messages.map(function (x) { return "<tr><td>" + esc(x.name) + '</td><td dir="ltr">' + esc(x.email) + "</td><td>" + esc(x.message) + "</td><td>" + (x.handled ? "Traité" : '<button class="btn small" data-act="adm-handled" data-id="message:' + x.id + '">Marquer traité</button>') + "</td></tr>"; });
   var pays = a.payments.map(function (p) { return "<tr><td>" + esc(p.at.slice(0, 16).replace("T", " ")) + '</td><td dir="ltr">' + esc(p.email) + "</td><td>" + esc(p.plan) + "</td><td>" + p.amount + " DA</td><td>" + (p.method === "cash" ? "Espèces" : "En ligne") + "</td><td>" + ({ paid: "Payé", pending: "En attente", failed: "Échoué" }[p.status] || p.status) + "</td></tr>"; });
   var stm = D.stMonth || thisMonth();
@@ -1085,7 +1106,7 @@ PAGES.admin = function () {
     "<h2>Studios</h2>" + table(["Studio", "Ville", "Reversement", ""], studios) +
     '<h3>Ajouter un studio et son gérant</h3><form class="cols" data-form="adm-studio" novalidate>' + field("ns-name", "Nom du studio", 'name="name"') + field("ns-city", "Ville", 'name="city"') + field("ns-area", "Quartier", 'name="area"') + field("ns-desc", "Description", 'name="description"', "wide") +
     field("ns-mn", "Nom du gérant", 'name="manager_name"') + field("ns-me", "E-mail du gérant", 'name="manager_email" type="email" dir="ltr"') + field("ns-mp", "Mot de passe provisoire (8 caractères min.)", 'name="manager_password" type="text" dir="ltr" autocomplete="off"') + '<button class="btn dark" type="submit">Créer le studio</button></form>' + note("adm-studio") +
-    "<h2>Demandes de studios</h2><p class=\"small\">« Valider » crée le studio et le compte du gérant, puis affiche ses identifiants à lui transmettre.</p>" + table(["Studio", "Ville", "E-mail", "Disciplines", ""], apps) +
+    "<h2>Demandes de studios et de salles</h2><p class=\"small\">« Valider » crée le studio et le compte du gérant, puis affiche ses identifiants à lui transmettre.</p>" + table(["Lieu", "Adresse", "Contact", "Disciplines", ""], apps) +
     "<h2>Formules</h2>" + plans + note("adm-plan") + newPlan +
     "<h2>Fourchettes de prix conseillées</h2><p class=\"small\">Le studio voit la fourchette de sa discipline quand il saisit son prix, avec un avertissement s'il en sort. Elle conseille sans bloquer. Laissez 0 et 0 pour ne rien conseiller. Chaque studio écrit ses disciplines lui-même : une discipline nouvelle apparaît ici dès qu'un cours la porte.</p>" +
     table(["Discipline", "Minimum et maximum (DA)", "En crédits"], D.cfg.disciplines.map(function (d, i) {
@@ -1237,14 +1258,15 @@ function drawStudioMap() {
 }
 /* Dans l'espace studio : toucher la carte place le studio. */
 function drawPickMap() {
-  var box = document.getElementById("pickmap"), f = document.querySelector('[data-form="profile"]'); if (!box || !f) { return; }
+  var box = document.getElementById("pickmap"), f = box && box.closest("form"); if (!box || !f) { return; }
+  var pinName = function () { return f.elements.name ? f.elements.name.value || t("paPin") : D.dash.studio.name; };
   ensureLeaflet().then(function () {
     if (box !== document.getElementById("pickmap")) { return; }
     var lat = parseFloat(f.elements.lat.value), lng = parseFloat(f.elements.lng.value), has = !isNaN(lat) && !isNaN(lng);
-    var map = baseMap("pickmap", has ? [lat, lng] : ALGIERS, has ? 15 : 11), mark = has ? window.L.marker([lat, lng], { icon: pinIcon(D.dash.studio.name) }).addTo(map) : null;
+    var map = baseMap("pickmap", has ? [lat, lng] : ALGIERS, has ? 15 : 11), mark = has ? window.L.marker([lat, lng], { icon: pinIcon(pinName()) }).addTo(map) : null;
     map.on("click", function (ev) {
       f.elements.lat.value = ev.latlng.lat.toFixed(6); f.elements.lng.value = ev.latlng.lng.toFixed(6);
-      if (mark) { mark.setLatLng(ev.latlng); } else { mark = window.L.marker(ev.latlng, { icon: pinIcon(D.dash.studio.name) }).addTo(map); }
+      if (mark) { mark.setLatLng(ev.latlng); } else { mark = window.L.marker(ev.latlng, { icon: pinIcon(pinName()) }).addTo(map); }
       var st = document.getElementById("posState"); if (st) { st.textContent = t("pPosSet"); }
     });
   }).catch(function () { box.textContent = t("mapFail"); });
@@ -1351,9 +1373,9 @@ var ACT = {
   "adm-studio": function (id, el) { run(async function () { await api("PATCH", "/admin/studios/" + id, { active: el.getAttribute("data-on") === "1" }); await loadPublic(); await show(false); }, "Studio mis à jour."); },
   "adm-approve": function (id) {
     var x = D.adm.applications.filter(function (a) { return String(a.id) === String(id); })[0]; if (!x) { return; }
-    openDlg("<h2>Valider ce studio ?</h2><p><b>" + esc(x.name) + "</b><br>" + esc(x.city) + '<br><span dir="ltr">' + esc(x.email) + "</span><br>" + esc(x.disciplines) + "</p>" +
-      '<form class="dform" data-form="adm-approve" data-id="' + x.id + '" novalidate>' + field("ap-name", "Nom du gérant (facultatif)", 'name="manager_name"') + field("ap-area", "Quartier (facultatif)", 'name="area"') +
-      '<p class="small">Le studio et le compte du gérant seront créés. Un mot de passe provisoire vous sera affiché une seule fois.</p><p class="err" id="apErr" role="status"></p>' +
+    openDlg("<h2>Valider ce studio ?</h2><p><b>" + esc(x.name) + "</b><br>" + [x.address, x.city].filter(Boolean).map(esc).join(", ") + '<br><span dir="ltr">' + esc(x.email) + "</span>" + (x.phone ? ' · <span dir="ltr">' + esc(x.phone) + "</span>" : "") + "<br>" + esc(x.disciplines) + "</p>" +
+      '<form class="dform" data-form="adm-approve" data-id="' + x.id + '" novalidate>' + field("ap-name", "Nom du gérant", 'name="manager_name" value="' + esc(x.contact_name || "") + '"') + field("ap-area", "Quartier", 'name="area" value="' + esc(x.area || "") + '"') +
+      '<p class="small">Le studio et le compte du gérant seront créés. L\'adresse' + (x.lat != null ? ", la position sur la carte" : "") + ' et le téléphone de la demande sont repris sur la fiche. Un mot de passe provisoire vous sera affiché une seule fois.</p><p class="err" id="apErr" role="status"></p>' +
       '<button class="btn dark" type="submit">Valider le studio</button></form><button class="btn small" data-act="dlg-close">' + t("back") + "</button>");
   },
   "adm-studio-edit": function (id) {
@@ -1499,8 +1521,14 @@ var FORMS = {
     await api("POST", "/auth/password", { current: cur, new: nw }); return { ok: true, text: t("pwOk") };
   } },
   partner: { key: "partner", run: async function (f) {
-    var b = { name: val(f, "name"), city: val(f, "city"), email: val(f, "email").toLowerCase(), disciplines: val(f, "disciplines") };
-    if (b.name.length < 2 || b.city.length < 2 || b.disciplines.length < 2) { return bad("required"); } if (!EMAIL_RE.test(b.email)) { return bad("badEmail"); }
+    var b = { kind: val(f, "kind"), name: val(f, "name"), disciplines: val(f, "disciplines"), city: val(f, "city"), area: val(f, "area"), address: val(f, "address"),
+      contact_name: val(f, "contact_name"), phone: val(f, "phone"), email: val(f, "email").toLowerCase(), link: val(f, "link"), message: val(f, "message") };
+    var lat = parseFloat(f.elements.lat.value), lng = parseFloat(f.elements.lng.value);
+    if (!isNaN(lat) && !isNaN(lng)) { b.lat = lat; b.lng = lng; }
+    if (b.name.length < 2 || b.disciplines.length < 2 || b.city.length < 2 || b.contact_name.length < 2) { return bad("paRequired"); }
+    if (b.address.length < 5) { return bad("paBadAddr"); }
+    var digits = b.phone.replace(/\D/g, ""); if (!/^\+?[0-9 ().-]+$/.test(b.phone) || digits.length < 8 || digits.length > 15) { return bad("badPhone"); }
+    if (!EMAIL_RE.test(b.email)) { return bad("badEmail"); }
     await api("POST", "/applications", b); return { ok: true, text: t("sentPartner") };
   } },
   contact: { key: "contact", run: async function (f) {
@@ -1614,6 +1642,9 @@ document.addEventListener("submit", async function (ev) {
     if (def.stay && res) { openDlg("<h2>" + esc(def.stay()) + "</h2><p>" + esc(res.text) + '</p><button class="btn dark" data-act="dlg-close">' + t("close") + "</button>"); return; }
     closeDlg(); if (res) { toast(res.text); } await show(false); return;
   }
+  /* Refus : le message s'affiche sur place, sans redessiner la page, pour que la saisie ne soit pas perdue. */
+  var spot = res && !res.ok ? document.querySelector('[data-note="' + def.key + '"]') : null;
+  if (spot) { spot.className = "err"; spot.textContent = res.text; spot.hidden = false; if (spot.scrollIntoView) { spot.scrollIntoView({ block: "nearest" }); } return; }
   if (res) { formMsg[def.key] = res; }
   await show(false);
   if (res && !res.ok) { var again = document.querySelector('[data-form="' + name + '"]'); var first = again && again.querySelector("input, textarea"); if (first) { first.focus(); } }

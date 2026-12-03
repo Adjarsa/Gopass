@@ -161,10 +161,13 @@ def test_credits_rule_and_expiry():
         assert c.get("/api/me").json()["credits"] == 0                       # formule expirée : crédits perdus
 
 
+APPLY = {"kind": "studio", "contact_name": "Lina B.", "phone": "0550 12 34 56", "address": "12 rue des Frères, Centre"}
+
+
 def test_application_approval_and_password_change():
     with client() as admin, client() as visitor, client() as manager:
         login(admin, "admin@test.dz")
-        r = visitor.post("/api/applications", json={"name": "Studio Zen", "city": "Annaba", "email": "Zen@Studio.dz", "disciplines": "yoga, pilates"})
+        r = visitor.post("/api/applications", json=dict(APPLY, name="Studio Zen", city="Annaba", email="Zen@Studio.dz", disciplines="yoga, pilates"))
         assert r.status_code == 200
         app_id = [a for a in admin.get("/api/admin/overview").json()["applications"] if a["name"] == "Studio Zen"][0]["id"]
         assert visitor.post(f"/api/admin/applications/{app_id}/approve", json={}).status_code == 401
@@ -184,7 +187,7 @@ def test_application_approval_and_password_change():
             assert again.post("/api/auth/login", json={"email": creds["email"], "password": creds["password"]}).status_code == 401
             login(again, creds["email"], "nouveaupass1")
         # une demande dont l'adresse a déjà un compte est refusée proprement
-        visitor.post("/api/applications", json={"name": "Doublon", "city": "Oran", "email": "zen@studio.dz", "disciplines": "boxe"})
+        visitor.post("/api/applications", json=dict(APPLY, name="Doublon", city="Oran", email="zen@studio.dz", disciplines="boxe"))
         dup = [a for a in admin.get("/api/admin/overview").json()["applications"] if a["name"] == "Doublon"][0]["id"]
         r = admin.post(f"/api/admin/applications/{dup}/approve", json={})
         assert r.status_code == 409 and r.json()["detail"] == "eEmailUsed"
@@ -598,3 +601,36 @@ def test_kpi_rates_alone():
     """Taux isolés sur une base où seules ces séances existent dans la fenêtre : remplissage et présence."""
     from app import kpis
     assert kpis._rate(1, 2) == 50 and kpis._rate(3, 4) == 75 and kpis._rate(0, 0) is None
+
+
+def test_full_partner_application():
+    """La demande de partenariat porte le contact, l'adresse et la position ; la validation les reporte sur le studio."""
+    with client() as visitor, client() as admin:
+        login(admin, "admin@test.dz")
+        full = {"kind": "gym", "name": "Salle Atlas", "disciplines": "musculation, cross-training", "city": "Oran", "area": "Akid Lotfi",
+                "address": "4 boulevard Millénium", "lat": 35.7102, "lng": -0.5921, "contact_name": "Karim M.", "phone": "+213 (0)550-12.34.56",
+                "email": "Atlas@Salle.dz", "link": "instagram.com/salleatlas", "message": "Ouvert 7 j/7."}
+        for missing in ("contact_name", "phone", "address"):
+            assert visitor.post("/api/applications", json={k: v for k, v in full.items() if k != missing}).status_code == 422, missing
+        for wrong in ({"phone": "appelez-moi"}, {"phone": "12345"}, {"kind": "bar"}, {"lat": 48.85, "lng": 2.35}, {"lng": None}, {"address": "x"}):
+            assert visitor.post("/api/applications", json=dict(full, **wrong)).status_code == 422, wrong
+        assert visitor.post("/api/applications", json=full).status_code == 200
+        row = admin.get("/api/admin/overview").json()["applications"][0]
+        assert row["name"] == "Salle Atlas" and row["kind"] == "gym" and row["phone"] == "+2130550123456"
+        assert row["contact_name"] == "Karim M." and row["address"] == "4 boulevard Millénium" and row["lat"] == 35.7102
+        assert row["link"] == "instagram.com/salleatlas" and row["message"] == "Ouvert 7 j/7."
+        # --- sans position : accepté, la carte est facultative
+        light = dict(full, name="Studio Sans Carte", email="sanscarte@test.dz")
+        del light["lat"], light["lng"]
+        assert visitor.post("/api/applications", json=light).status_code == 200
+        assert admin.get("/api/admin/overview").json()["applications"][0]["lat"] is None
+        # --- validation : le studio reçoit le quartier, l'adresse, la position et le contact
+        r = admin.post(f"/api/admin/applications/{row['id']}/approve", json={"manager_name": "", "area": ""})
+        assert r.status_code == 200
+        studio = [s for s in admin.get("/api/admin/overview").json()["studios"] if s["name"] == "Salle Atlas"][0]
+        assert studio["phone"] == "+2130550123456" and studio["contact_name"] == "Karim M."
+        public = [s for s in visitor.get("/api/studios").json() if s["name"] == "Salle Atlas"][0]
+        assert public["area"] == "Akid Lotfi" and public["address"] == "4 boulevard Millénium" and public["lat"] == 35.7102
+        assert "phone" not in public and "contact_name" not in public      # le téléphone reste réservé à l'administration
+        with core.SessionLocal() as db:
+            assert db.scalar(select(core.User.name).where(core.User.email == "atlas@salle.dz")) == "Karim M."

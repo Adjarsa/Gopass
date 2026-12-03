@@ -17,7 +17,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import logic, push
-from .core import (COOKIE, IS_SQLITE, TOKEN_DAYS, AdminLog, Booking, ClassSession, ContactMessage,
+from .core import (COOKIE, IS_SQLITE, PLACE_KINDS, TOKEN_DAYS, AdminLog, ApplicationDetail, Booking, ClassSession, ContactMessage, StudioContact, StudioPlace,
                    CreditEntry, Favorite, Payment, Payout, Plan, PriceGuide, Review, Series, Waitlist, Studio, StudioApplication, User, check_password, get_db,
                    hash_password, make_reset_token, make_token, now_local, read_reset_token, read_token, settings, RESET_MINUTES)
 
@@ -184,12 +184,42 @@ class ApplicationIn(BaseModel):
     city: str = Field(min_length=2, max_length=80)
     email: EmailStr
     disciplines: str = Field(min_length=2, max_length=300)
+    kind: str = "studio"
+    contact_name: str = Field(min_length=2, max_length=80)
+    phone: str = Field(min_length=8, max_length=24)
+    address: str = Field(min_length=5, max_length=200)
+    area: str = Field(default="", max_length=120)
+    lat: float | None = Field(default=None, ge=18, le=38)      # l'Algérie tient dans ce cadre
+    lng: float | None = Field(default=None, ge=-9, le=12)
+    link: str = Field(default="", max_length=200)
+    message: str = Field(default="", max_length=1000)
+
+
+def clean_phone(text):
+    """Rend le numéro tel qu'il sera composé (chiffres, + en tête possible), ou None s'il ne ressemble pas à un numéro."""
+    raw = str(text).strip()
+    if not re.fullmatch(r"\+?[0-9 ().-]+", raw):
+        return None
+    digits = re.sub(r"\D", "", raw)
+    if not 8 <= len(digits) <= 15:
+        return None
+    return ("+" if raw.startswith("+") else "") + digits
 
 
 @router.post("/applications")
 def apply(data: ApplicationIn, db: Session = Depends(get_db)):
-    db.add(StudioApplication(name=data.name.strip(), city=data.city.strip(), email=data.email.lower(),
-                             disciplines=data.disciplines.strip()))
+    phone = clean_phone(data.phone)
+    if not phone:
+        raise HTTPException(422, "badPhone")
+    if data.kind not in PLACE_KINDS or (data.lat is None) != (data.lng is None):
+        raise HTTPException(422, "required")
+    application = StudioApplication(name=data.name.strip(), city=data.city.strip(), email=data.email.lower(),
+                                    disciplines=data.disciplines.strip())
+    db.add(application)
+    db.flush()
+    db.add(ApplicationDetail(application_id=application.id, kind=data.kind, contact_name=data.contact_name.strip(),
+                             phone=phone, area=data.area.strip(), address=data.address.strip(), lat=data.lat, lng=data.lng,
+                             link=data.link.strip(), message=data.message.strip()))
     db.commit()
     return {"ok": True}
 
@@ -638,12 +668,12 @@ def overview(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
     return {
         "counts": {"members": count(User, User.role == "member", User.is_active), "studios": count(Studio, Studio.is_active),
                    "bookings": count(Booking, Booking.status.in_(logic.ACTIVE)), "paid": count(Payment, Payment.status == "paid")},
-        "studios": [out_studio(s) for s in studios_],
+        "studios": [dict(out_studio(s), **studio_contact(db, s.id)) for s in studios_],
         "plans": [out_plan(p) for p in db.scalars(select(Plan).order_by(Plan.sort, Plan.id)).all()],
         "series": [{"id": s.id, "studio": names.get(s.studio_id, ""), "title": s.title, "discipline": s.discipline,
                     "reference_price": s.reference_price, "credits": s.credits} for s in series],
-        "applications": [{"id": a.id, "name": a.name, "city": a.city, "email": a.email, "disciplines": a.disciplines,
-                          "handled": a.handled, "at": a.created_at.isoformat()}
+        "applications": [dict({"id": a.id, "name": a.name, "city": a.city, "email": a.email, "disciplines": a.disciplines,
+                               "handled": a.handled, "at": a.created_at.isoformat()}, **application_detail(db, a.id))
                          for a in db.scalars(select(StudioApplication).order_by(StudioApplication.id.desc()).limit(100)).all()],
         "messages": [{"id": m.id, "name": m.name, "email": m.email, "message": m.message, "handled": m.handled,
                       "at": m.created_at.isoformat()}
@@ -685,6 +715,20 @@ class ApproveIn(BaseModel):
     area: str = Field(default="", max_length=120)
 
 
+def studio_contact(db, studio_id):
+    c = db.get(StudioContact, studio_id)
+    return {"contact_name": c.contact_name if c else "", "phone": c.phone if c else "", "link": c.link if c else ""}
+
+
+def application_detail(db, application_id):
+    d = db.get(ApplicationDetail, application_id)
+    if not d:   # demande reçue avant que le formulaire ne soit complété
+        return {"kind": "studio", "contact_name": "", "phone": "", "area": "", "address": "", "lat": None, "lng": None,
+                "link": "", "message": ""}
+    return {"kind": d.kind, "contact_name": d.contact_name, "phone": d.phone, "area": d.area, "address": d.address,
+            "lat": d.lat, "lng": d.lng, "link": d.link, "message": d.message}
+
+
 @router.post("/admin/applications/{application_id}/approve")
 def approve_application(application_id: int, data: ApproveIn, admin: User = Depends(admin_user),
                         db: Session = Depends(get_db)):
@@ -697,13 +741,18 @@ def approve_application(application_id: int, data: ApproveIn, admin: User = Depe
     email = application.email.lower()
     if db.scalar(select(User.id).where(User.email == email)):
         raise HTTPException(409, "eEmailUsed")
-    studio = Studio(name=application.name, city=application.city, area=data.area.strip(),
+    detail = db.get(ApplicationDetail, application_id)
+    studio = Studio(name=application.name, city=application.city, area=data.area.strip() or (detail.area if detail else ""),
                     description="", payout_rate=settings.payout_rate)
     db.add(studio)
     db.flush()
+    if detail:   # l'adresse, la position et le contact donnés dans la demande suivent le studio
+        db.add(StudioPlace(studio_id=studio.id, address=detail.address, lat=detail.lat, lng=detail.lng))
+        db.add(StudioContact(studio_id=studio.id, kind=detail.kind, contact_name=detail.contact_name, phone=detail.phone,
+                             link=detail.link))
     alphabet = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789"
     password = "".join(secrets.choice(alphabet) for _ in range(12))
-    db.add(User(name=data.manager_name.strip() or application.name, email=email, role="studio",
+    db.add(User(name=data.manager_name.strip() or (detail.contact_name if detail else "") or application.name, email=email, role="studio",
                 studio_id=studio.id, password_hash=hash_password(password)))
     application.handled = True
     log(db, admin, "application.approve", f"{studio.name} ({email})")

@@ -245,6 +245,35 @@ class StudioApplication(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
 
 
+PLACE_KINDS = ("studio", "gym", "pool", "other")
+
+
+class ApplicationDetail(Base):
+    """Complément d'une demande de partenariat : qui joindre, où se trouve le lieu. Table à part : la table des
+    demandes existe déjà en production et create_all n'y ajoute pas de colonnes."""
+    __tablename__ = "application_details"
+    application_id: Mapped[int] = mapped_column(ForeignKey("studio_applications.id"), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(10), default="studio")
+    contact_name: Mapped[str] = mapped_column(String(80), default="")
+    phone: Mapped[str] = mapped_column(String(24), default="")
+    area: Mapped[str] = mapped_column(String(120), default="")
+    address: Mapped[str] = mapped_column(String(200), default="")
+    lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lng: Mapped[float | None] = mapped_column(Float, nullable=True)
+    link: Mapped[str] = mapped_column(String(200), default="")
+    message: Mapped[str] = mapped_column(Text, default="")
+
+
+class StudioContact(Base):
+    """Personne à joindre dans un studio. Réservé à l'administration : jamais affiché aux membres."""
+    __tablename__ = "studio_contacts"
+    studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(10), default="studio")
+    contact_name: Mapped[str] = mapped_column(String(80), default="")
+    phone: Mapped[str] = mapped_column(String(24), default="")
+    link: Mapped[str] = mapped_column(String(200), default="")
+
+
 class ContactMessage(Base):
     __tablename__ = "contact_messages"
     id: Mapped[int] = mapped_column(primary_key=True)
