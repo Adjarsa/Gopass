@@ -179,6 +179,56 @@ p.ok[role="status"]{background:var(--teal-soft);padding:12px 14px;border-radius:
 .mfold>summary::after{content:none}
 [dir="rtl"] .m-chev svg,[dir="rtl"] .nu-go svg{transform:scaleX(-1)}
 .mfold{margin-top:-26px}.mfold[open]>summary .m-chev svg{transform:rotate(90deg)}.mfold .inner{padding:18px 0 4px}
+h1{letter-spacing:-.03em}
+.apphead{display:flex;align-items:center;gap:10px}.apphead h1{flex:1 1 auto;min-width:0;font-size:34px;font-weight:700}
+.page.app>h1{font-size:34px;font-weight:700}
+.credpill{display:inline-flex;align-items:center;gap:6px;height:48px;padding:0 16px;border-radius:999px;background:#FFE7DC;color:var(--ink);font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap}.credpill svg{color:#B4380F}
+.passcard{background:var(--ink);color:#fff;border-radius:22px;padding:24px;display:flex;gap:16px;align-items:center;justify-content:space-between}
+.passcard>div{display:flex;flex-direction:column;gap:8px;align-items:flex-start;min-width:0}.passcard b{font-size:21px;font-weight:600;line-height:1.25;max-width:14em}.passcard p{color:#C9D3DC;font-weight:300;font-size:15px;max-width:18em}
+.btn.white{background:#fff;color:var(--ink);border-color:#fff;border-radius:999px;padding-inline:22px;margin-top:6px}
+.pc-coin{flex:none;width:88px;height:88px;border-radius:50%;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.railsec h2{font-weight:700}
+.pc-img{border-radius:20px}.pc-tag{font-weight:500;border-radius:8px;border:1px solid var(--line)}
+.pc-name{font-weight:600;font-size:19px}.pcard .rate{font-weight:600;font-size:15px}.pcard .pc-n{font-weight:600;color:var(--ink)}
+.crow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 0;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;text-align:start;text-decoration:none;color:var(--ink);cursor:pointer}
+.timechip{flex:none;width:68px;min-height:60px;border-radius:14px;background:var(--mist);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}.timechip b{font-size:18px;font-weight:600}.timechip span{font-size:13px;color:var(--muted)}
+.cthumb{flex:none;width:80px;height:80px;border-radius:16px;overflow:hidden;background:var(--mist);display:block}.cthumb img{width:100%;height:100%;object-fit:cover;display:block}
+.cr-main{display:flex;flex-direction:column;gap:2px;min-width:0}.cr-main b{font-size:18px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.cr-sub,.cr-top{font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.cr-side{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}.cr-side b{font-size:16px;font-weight:600}
+.dtiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:8px}
+.dtiles button{min-height:60px;border:0;border-radius:16px;padding:0 18px;font:inherit;font-size:17px;font-weight:600;color:var(--ink);text-align:start;cursor:pointer}
+.dt0{background:#F1E7E1}.dt1{background:#E1EDE8}.dt2{background:#F3E3E0}.dt3{background:#E3EBF3}.dt4{background:#E9E7F2}.dt5{background:#FBE9DD}
+.sfield{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;border-radius:999px;background:var(--mist);color:var(--muted)}
+.sfield input[type=search]{flex:1 1 auto;min-width:0;border:0;background:none;font:inherit;font-size:17px;color:var(--ink);outline:0;height:100%}.sfield:focus-within{outline:3px solid var(--ink);outline-offset:1px}
+.citypill{display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 6px 0 14px;border:1px solid var(--line2);border-radius:999px;min-width:0}
+.citypill select{border:0;background:none;font:inherit;font-weight:600;font-size:16px;color:var(--ink);height:44px;max-width:38vw;padding-inline-end:6px}
+.seg2{display:inline-flex;background:var(--mist);border-radius:999px;padding:4px;gap:2px}.seg2.wide{display:flex}
+.seg2 a,.seg2 button{flex:1 1 0;min-height:40px;padding:0 22px;border:0;border-radius:999px;background:none;font:inherit;font-size:16px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:4px;cursor:pointer;white-space:nowrap}
+.seg2 a[aria-current="true"],.seg2 button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(18,38,58,.14)}
+.daychips{display:flex;gap:8px;overflow-x:auto;margin-inline:-20px;padding:2px 20px;scrollbar-width:none}.daychips::-webkit-scrollbar{display:none}
+.daychips button{flex:0 0 54px;min-height:66px;border:1px solid var(--line2);border-radius:14px;background:#fff;font:inherit;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.daychips button span{font-size:13px;color:var(--muted)}.daychips button b{font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+.daychips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}.daychips button[aria-pressed="true"] span{color:#C9D3DC}
+.chips.pills{flex-wrap:nowrap;overflow-x:auto;margin-inline:-20px;padding:2px 20px;scrollbar-width:none}.chips.pills::-webkit-scrollbar{display:none}
+.chips.pills button{flex:none;border-radius:999px;min-height:42px;padding:0 16px;white-space:nowrap}
+.fab{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);z-index:15;display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 20px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;box-shadow:0 6px 18px rgba(18,38,58,.28)}
+.dayhead{font-size:14px;color:var(--muted);padding-top:14px}
+.srow2{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.s-when{display:flex;flex-direction:column;gap:1px}.s-when b{font-size:18px;font-weight:600}.s-when span{font-size:13px;color:var(--muted)}
+.pillbtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
+.pillbtn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line2)}
+.tagpill{display:inline-flex;align-items:center;min-height:34px;padding:0 14px;border-radius:999px;background:var(--mist);font-size:14px;font-weight:500}.tagpill.hot{background:#FFE7DC;color:#8F2C0C;font-weight:600}
+.revcard{background:var(--mist);border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;margin-top:10px}.revcard b{font-weight:600}.revcard p{font-weight:300}
+#minimap{height:150px;border-radius:18px;background:var(--mist);z-index:0;margin-top:8px}
+.ticket2{border:1px solid var(--line);border-radius:22px;overflow:hidden;background:#fff}
+.tk-photo{position:relative;height:104px;background:var(--mist)}.tk-photo img{width:100%;height:100%;object-fit:cover;display:block}.tk-photo .ph svg{width:48px;height:48px}
+.tk-badge{position:absolute;top:12px;inset-inline-end:12px;background:#fff;color:var(--teal);font-weight:600;font-size:14px;padding:5px 12px;border-radius:999px}
+.tk-body{display:flex;flex-direction:column;gap:3px;padding:18px 20px 16px;border-bottom:1px dashed var(--line2);margin-inline:0}.tk-body b{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.tk-when{color:#B4380F;font-weight:600;font-size:15px}
+.tk-qr{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;align-items:center;padding:18px 20px}.tk-qr>div:last-child{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.tk-qr .t-qr svg{width:120px;height:120px;display:block}.tk-qr .t-code{font-size:22px;font-weight:700;letter-spacing:.04em}
+.ticket2 .t-acts{display:flex;border-top:1px solid var(--line)}.ticket2 .t-acts button{flex:1 1 0;min-height:52px;border:0;border-inline-start:1px solid var(--line);background:none;font:inherit;font-weight:500;color:var(--ink);cursor:pointer}
+.ticket2 .t-acts button:first-child{border-inline-start:0}.ticket2 .t-acts .danger{color:#B4380F}
 .hollow{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:56px 0 24px}.hollow b{font-size:20px;margin-top:12px}.hollow .btn{margin-top:14px}
 .check{display:flex;align-items:flex-start;gap:12px;min-height:44px;font-size:15px;cursor:pointer}
 .check input{flex:0 0 auto;width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)}
@@ -301,6 +351,39 @@ html[dir="rtl"] .flip{transform:scaleX(-1)}
 #scanbox video{width:100%;height:100%;object-fit:cover;display:block}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .tabbar{display:none}
+.cover{height:300px;border-radius:0}.cover .ph{position:absolute;inset:0}
+.cover .over{position:static;width:46px;height:46px;border-radius:50%;box-shadow:0 1px 5px rgba(18,38,58,.2)}
+.cover a.over.start{position:absolute;top:16px;inset-inline-start:16px}
+.over-end{position:absolute;top:16px;inset-inline-end:16px;display:flex;gap:10px}
+.buybar.row2{flex-direction:row;align-items:center;justify-content:space-between;gap:14px}.buybar.row2 .total{display:flex;flex-direction:column;gap:2px;min-width:0}.buybar.row2 .btn{border-radius:999px;padding-inline:26px;min-height:50px;flex:none}
+body.is-admin header.top,body.is-admin footer,body.is-admin .tabbar{display:none}body.is-admin{padding-bottom:0;background:#F5F7F9}
+.adm{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.aside{background:var(--ink);color:#fff;padding:26px 18px;display:flex;flex-direction:column;gap:26px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.a-brand{display:flex;align-items:center;gap:10px;padding-inline:8px}.a-tag{font-size:13px;border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:2px 8px;color:#C9D3DC}
+.aside nav{display:flex;flex-direction:column;gap:4px}
+.aside nav button{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px;border:0;border-radius:12px;background:none;color:#DCE3EA;font:inherit;font-size:16px;text-align:start;cursor:pointer}
+.aside nav button:hover{background:rgba(255,255,255,.08)}.aside nav button[aria-current="page"]{background:#fff;color:var(--ink);font-weight:600}
+.a-n{background:var(--accent);color:var(--ink);font-weight:600;font-size:13px;min-width:26px;height:26px;border-radius:13px;display:inline-flex;align-items:center;justify-content:center;padding:0 7px}
+.a-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px;padding-inline:14px}.a-foot a,.a-foot button{color:#C9D3DC;font:inherit;font-size:15px;background:none;border:0;padding:8px 0;text-align:start;cursor:pointer;text-decoration:underline}
+.a-main{padding:36px 34px 64px;display:flex;flex-direction:column;gap:22px;min-width:0}.a-main h1{font-size:34px;font-weight:700}
+.a-head{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between}
+.acard{background:#fff;border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:14px;min-width:0}.acard h2{font-size:20px;font-weight:700}.acard h2:not(:first-child){margin-top:14px}
+.ktiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.kt{gap:6px;padding:20px}.kt b{font-size:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.kt-sub{font-size:14px;color:var(--muted)}.kt-sub.up{color:var(--teal);font-weight:500}.kt-sub.warn{color:#B4380F;font-weight:500}
+.a-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:18px}
+.acard .kbars{height:200px;gap:6px;border-bottom:0}.acard .kbar i{max-width:none;border-radius:5px 5px 0 0}.kbar.last i{background:var(--accent)}
+.seg2.aseg{background:#fff;border:1px solid var(--line)}.seg2.aseg button[aria-pressed="true"]{background:var(--ink);color:#fff;box-shadow:none}
+.askrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:start;color:var(--ink);cursor:pointer}
+.ini{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
+.atable th{font-weight:500;color:var(--muted);font-size:14px}.atable td,.atable th{padding:14px 10px}.atable .num{text-align:end}
+@media (max-width:900px){
+  .adm{grid-template-columns:minmax(0,1fr)}
+  .aside{position:static;height:auto;padding:14px 16px;gap:12px}
+  .aside nav{flex-direction:row;overflow-x:auto;scrollbar-width:none}.aside nav button{flex:none;min-height:42px;white-space:nowrap}
+  .a-foot{flex-direction:row;gap:18px;margin-top:0}
+  .a-main{padding:22px 16px 48px}.a-main h1{font-size:28px}
+  .ktiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kt{padding:16px}.kt b{font-size:23px}.acard{padding:18px}
+}
 @media (max-width:760px){
   nav.main a.link{display:none}
   header.top .wrap{padding-block:8px}
@@ -316,9 +399,14 @@ html[dir="rtl"] .flip{transform:scaleX(-1)}
   #toast{bottom:80px}
   dialog{margin:auto auto 0;max-width:100%;border-radius:16px 16px 0 0;max-height:92vh;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
   .ticket .t-mid{grid-template-columns:112px minmax(0,1fr);column-gap:14px}.ticket .t-qr svg{width:112px;height:112px}.ticket .t-code{font-size:20px}
-  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset-inline:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:60px;justify-content:center;text-decoration:none;font-size:12px;font-weight:400;color:var(--muted);border-top:3px solid transparent}
-  .tabbar a[aria-current="page"]{color:var(--ink);font-weight:600;border-top-color:var(--accent)}
+  .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;position:fixed;inset-inline:14px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 6px 22px rgba(18,38,58,.12)}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;text-decoration:none;font-size:12px;font-weight:400;color:var(--muted);border-radius:999px}
+  .tabbar a[aria-current="page"]{color:var(--ink);font-weight:600;background:var(--mist)}.tabbar a[aria-current="page"] svg{color:var(--accent)}
+  body{padding-bottom:92px}
+  body.is-member header.top,body.is-member footer{display:none}
+  .fab{bottom:calc(92px + env(safe-area-inset-bottom))}
+  .buybar,.buybar.row2{bottom:calc(84px + env(safe-area-inset-bottom))}
+  .cover{height:260px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
@@ -597,14 +685,20 @@ codeHint: ["Code à présenter à l'accueil", "Code to show at the front desk", 
 enlarge: ["Agrandir le code", "Enlarge the code", "تكبير الرمز"],
 settings: ["Mot de passe et compte", "Password and account", "كلمة المرور والحساب"],
 nPass: ["Mon pass", "My pass", "بطاقتي"], nPlanning: ["Planning", "Schedule", "مواعيدي"], nProfile: ["Profil", "Profile", "حسابي"],
-forYou: ["Pour vous", "For you", "لك"], seeAllShort: ["Tout voir", "See all", "عرض الكل"], newPlace: ["Nouveau", "New", "جديد"], on: ["Activées", "On", "مفعّلة"],
+forYou: ["Pour toi", "For you", "لك"], nSearch: ["Rechercher", "Search", "بحث"], searchPh2: ["Discipline, studio, quartier", "Activity, studio, area", "نشاط، استوديو، حي"],
+pcLeft: ["Il te reste {n}", "You have {n} left", "بقي لديك {n}"], pcPlan: ["Formule", "Plan:", "اشتراك"], pcUntil: ["valable jusqu'au", "valid until", "صالح حتى"], pcBook: ["Réserver un cours", "Book a class", "احجز حصة"],
+rNear: ["Près de chez toi", "Near you", "بالقرب منك"], rNearP: ["Les studios les plus proches d'abord.", "Closest studios first.", "الأقرب أولًا."],
+rTonight: ["Aujourd'hui", "Today", "اليوم"], inCity: ["à", "in", "في"], rTrend: ["Tendance en ce moment", "Trending now", "الرائج الآن"], rTrendP: ["Les studios qui reçoivent le plus d'avis.", "The studios with the most reviews.", "الاستوديوهات الأكثر تقييمًا."],
+rDisc: ["Explorer par discipline", "Explore by activity", "استكشف حسب النشاط"], rw1: ["Excellent", "Excellent", "ممتاز"], rw2: ["Très bien", "Very good", "جيد جدًا"], rw3: ["Bien", "Good", "جيد"],
+seeMap: ["Voir la carte", "View map", "عرض الخريطة"], seeList: ["Voir la liste", "View list", "عرض القائمة"], bookShort: ["Réserver", "Book", "احجز"], fromC: ["Dès", "From", "ابتداءً من"], about: ["À propos", "About", "نبذة"], share: ["Partager", "Share", "مشاركة"],
+confirmed: ["Confirmée", "Confirmed", "مؤكَّد"], today: ["Aujourd'hui", "Today", "اليوم"], plNext: ["À venir", "Upcoming", "القادمة"], plPast: ["Passées", "Past", "السابقة"], plThen: ["Ensuite", "Next", "بعد ذلك"], plNoPast: ["Aucune séance passée pour l'instant.", "No past class yet.", "لا توجد حصص سابقة بعد."], seeAllShort: ["Tout voir", "See all", "عرض الكل"], newPlace: ["Nouveau", "New", "جديد"], on: ["Activées", "On", "مفعّلة"],
 rNext: ["Prochains cours", "Upcoming classes", "الحصص القادمة"], rNextP: ["Des séances qui n'attendent que vous.", "Classes waiting for you.", "حصص في انتظارك."],
-rPlaces: ["Studios à découvrir", "Studios to discover", "استوديوهات للاكتشاف"], rPlacesP: ["Tous accessibles avec votre pass.", "All included in your pass.", "كلها متاحة باشتراكك."],
-rBest: ["Les mieux notés", "Top rated", "الأعلى تقييمًا"], rFavs: ["Vos favoris", "Your favourites", "مفضلتك"],
-promoT: ["Vous n'avez plus de crédits", "You are out of credits", "لم يبقَ لديك رصيد"], promoP: ["Choisissez une formule pour réserver vos prochaines séances.", "Choose a plan to book your next classes.", "اختر اشتراكًا لحجز حصصك القادمة."],
-mBookings: ["Réservations", "Bookings", "الحجوزات"], mFavs: ["Studios enregistrés", "Saved studios", "الاستوديوهات المحفوظة"], mSettings: ["Paramètres", "Settings", "الإعدادات"],
+rPlaces: ["Studios à découvrir", "Studios to discover", "استوديوهات للاكتشاف"], rPlacesP: ["Tous accessibles avec ton pass.", "All included in your pass.", "كلها متاحة باشتراكك."],
+rBest: ["Les mieux notés", "Top rated", "الأعلى تقييمًا"], rFavs: ["Tes favoris", "Your favourites", "مفضلتك"],
+promoT: ["Tu n'as plus de crédits", "You are out of credits", "لم يبقَ لديك رصيد"], promoP: ["Choisis une formule pour réserver tes prochaines séances.", "Choose a plan to book your next classes.", "اختر اشتراكًا لحجز حصصك القادمة."],
+mBookings: ["Réservations", "Bookings", "الحجوزات"], mFavs: ["Studios enregistrés", "Saved studios", "الاستوديوهات المحفوظة"], mSettings: ["Paramètres", "Settings", "الإعدادات"], mHelp: ["Aide et contact", "Help and contact", "المساعدة والتواصل"],
 plEmptyT: ["Il est temps de réserver", "Time to book", "حان وقت الحجز"], plEmptyGo: ["Voir les cours", "Browse classes", "تصفّح الحصص"],
-plLoginT: ["Vos réservations au même endroit", "All your bookings in one place", "كل حجوزاتك في مكان واحد"], plLoginP: ["Connectez-vous pour retrouver vos séances et vos QR codes.", "Log in to find your classes and QR codes.", "سجّل الدخول للعثور على حصصك ورموز QR."],
+plLoginT: ["Tes réservations au même endroit", "All your bookings in one place", "كل حجوزاتك في مكان واحد"], plLoginP: ["Connecte-toi pour retrouver tes séances et tes QR codes.", "Log in to find your classes and QR codes.", "سجّل الدخول للعثور على حصصك ورموز QR."],
 fgLink: ["Mot de passe oublié ?", "Forgot your password?", "نسيت كلمة المرور؟"],
 fgTitle: ["Mot de passe oublié", "Forgot password", "نسيت كلمة المرور"],
 fgP: ["Saisissez l'e-mail de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe.", "Enter your account email: we will send you a link to choose a new password.", "أدخل البريد الإلكتروني لحسابك: سنرسل إليك رابطًا لاختيار كلمة مرور جديدة."],
@@ -642,6 +736,10 @@ pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="1
 user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
 coin: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"/>',
 search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+ticket: '<path d="M4 7h16v3.200a1.800 1.800 0 0 0 0 3.600V17H4v-3.200a1.800 1.800 0 0 0 0-3.600z"/><path d="M10 10v4"/>',
+map: '<path d="M9 5 3.500 7v12L9 17l6 2 5.500-2V5L15 7zM9 5v12M15 7v12"/>',
+share: '<path d="M12 15V4M8 7.500 12 4l4 3.500M6 11v8h12v-8"/>',
+back: '<path d="M14.500 5 8 12l6.500 7"/>',
 heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.500 15.4 12 20 12 20z"/>',
 chev: '<path d="m9 5 7 7-7 7"/>',
 gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.600l2.100 2.100M16.3 16.3l2.100 2.100M5.6 18.4l2.100-2.100M16.3 7.700l2.100-2.100"/>',
@@ -658,7 +756,7 @@ boxe: ["Boxe", "Boxing", "ملاكمة"], danse: ["Danse", "Dance", "رقص"], n
 cross: ["Cross-training", "Cross-training", "كروس ترينينغ"], stretching: ["Stretching", "Stretching", "تمدّد"]
 };
 var LANGS = ["fr", "en", "ar"], LOCALE = ["fr-FR", "en-GB", "ar-DZ"];
-var ROUTES = ["accueil", "cours", "studios", "planning", "formules", "compte", "espace-studio", "admin", "faq", "contact", "confidentialite"];
+var ROUTES = ["accueil", "cours", "studios", "partenaire", "planning", "formules", "compte", "espace-studio", "admin", "faq", "contact", "confidentialite"];
 
 /* ================= État (chargé depuis le serveur) ================= */
 var D = { me: null, plans: [], studios: [], sessions: [], cfg: {}, dash: null, statement: null, adm: null, members: null, statements: null, ready: false };
@@ -792,13 +890,27 @@ function placePhoto(x) {
   if (x.photo) { return '<img src="' + esc(x.photo) + '" alt="" loading="lazy">'; }
   return '<span class="ph ph' + (Number(x.id) % 3) + '" aria-hidden="true">' + picto((x.disciplines || [])[0] || "pilates", 72) + "</span>";
 }
-function rateShort(x) {
+function rateWord(v) { return v >= 4.8 ? t("rw1") : (v >= 4.5 ? t("rw2") : (v >= 4 ? t("rw3") : "")); }
+function rateShort(x, long) {
   if (!x.reviews) { return '<span class="pc-new">' + t("newPlace") + "</span>"; }
-  return '<span class="rate"><span dir="ltr">' + String(x.rating).replace(".", lang === "fr" ? "," : ".") + "</span>" + STAR + '<span class="pc-n" dir="ltr">(' + x.reviews + ")</span></span>";
+  return '<span class="rate">' + STAR + '<span dir="ltr">' + String(x.rating).replace(".", lang === "fr" ? "," : ".") + '</span><span class="pc-n"><span dir="ltr">(' + x.reviews + (long ? " " + t("reviewsT").toLowerCase() : "") + ")</span></span>" + (rateWord(x.rating) ? "<span>" + rateWord(x.rating) + "</span>" : "") + "</span>";
+}
+function thumb(st) { return '<span class="cthumb">' + placePhoto(st).replace('width="72" height="72"', 'width="40" height="40"') + "</span>"; }
+function leftState(c) {
+  if (c.mine) { return '<span class="tt-state mine">' + t("booked") + "</span>"; }
+  if (c.wait) { return '<span class="tt-state mine">' + t("waitMine") + c.wait + "</span>"; }
+  if (c.left <= 0) { return '<span class="tt-state off">' + t(c.wait_open ? "waitTag" : "full") + "</span>"; }
+  return '<span class="tt-state' + (c.left <= 2 ? " few" : "") + '">' + places(c.left) + "</span>";
+}
+/* Ligne de cours : vignette ou pastille d'heure, titre, lieu, crédits et places. */
+function classRow(c, mode) {
+  var st = studioById(c.studio_id) || { id: c.studio_id, disciplines: [c.discipline] };
+  var lead = mode === "photo" ? thumb(st) : '<span class="timechip num"><b dir="ltr">' + timeOf(c.start) + "</b><span>" + (mode === "day" ? esc(shortDay(dateOf(c.start))) : c.duration + " " + t("min")) + "</span></span>";
+  return '<a class="crow" href="#seance=' + c.id + '">' + lead + '<span class="cr-main">' + (mode === "photo" ? '<span class="cr-top num"><span dir="ltr">' + timeOf(c.start) + "</span> · " + c.duration + " " + t("min") + "</span>" : "") + '<b>' + esc(c.title) + '</b><span class="cr-sub">' + esc(placeOf(c)) + '</span></span><span class="cr-side"><b class="num">' + credits(c.credits) + "</b>" + leftState(c) + "</span></a>";
 }
 function placeCard(x, extra) {
   var where = esc(x.area ? x.area + " · " + x.city : x.city) + (D.geo && x.km != null ? " · " + kmText(x.km) : "");
-  return '<article class="pcard"><a class="pc-link" href="#studio=' + x.id + '"><span class="pc-img">' + placePhoto(x) + '</span><span class="pc-name">' + esc(x.name) + '</span><span class="pc-sub">' + where + "</span>" + rateShort(x) + (extra || "") + "</a>" + (isMember() ? heart(x, "heart pc-heart") : "") + "</article>";
+  return '<article class="pcard"><a class="pc-link" href="#studio=' + x.id + '"><span class="pc-img">' + placePhoto(x) + ((x.disciplines || []).length ? '<span class="pc-tag">' + esc(discName(x.disciplines[0])) + "</span>" : "") + '</span><span class="pc-name">' + esc(x.name) + '</span><span class="pc-sub">' + where + "</span>" + rateShort(x) + (extra || "") + "</a>" + (isMember() ? heart(x, "heart pc-heart") : "") + "</article>";
 }
 function classCard(c) {
   var st = studioById(c.studio_id) || { id: c.studio_id, disciplines: [c.discipline] };
@@ -809,10 +921,10 @@ function rail(title, sub, cards, href, more) {
   return '<section class="railsec"><div class="between" style="align-items:baseline"><h2>' + title + "</h2>" + (href ? '<a class="link" href="#' + href + '">' + more + "</a>" : "") + "</div>" + (sub ? '<p class="small">' + sub + "</p>" : "") + '<div class="rail">' + cards.join("") + "</div></section>";
 }
 function rating(x) { return x && x.reviews ? '<span class="rate">' + STAR + '<span dir="ltr">' + String(x.rating).replace(".", lang === "fr" ? "," : ".") + "</span> " + t("onN") + " " + x.reviews + " " + t("reviewsT").toLowerCase() + "</span>" : ""; }
-function cover(x, backHref) {
-  return '<div class="cover">' + (x && x.photo ? '<img src="' + esc(x.photo) + '" alt="">' : '<span aria-hidden="true">' + esc(((x && x.name) || "g").charAt(0).toUpperCase()) + "</span>") +
-    '<a class="over start" href="#' + backHref + '" aria-label="' + t("back") + '"><svg class="flip" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3.5 5.5 9l5.5 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>' +
-    (x ? heart(x, "over end") : "") + "</div>";
+function cover(x, backHref, share) {
+  return '<div class="cover">' + (x && x.photo ? '<img src="' + esc(x.photo) + '" alt="">' : '<span class="ph ph' + (Number(x && x.id) % 3) + '" aria-hidden="true">' + picto(((x && x.disciplines) || [])[0] || "pilates", 96) + "</span>") +
+    '<a class="over start" href="#' + backHref + '" aria-label="' + t("back") + '"><span class="flip" style="display:flex">' + ico("back", 22) + "</span></a>" +
+    '<span class="over-end">' + (share && x ? '<button type="button" class="over" data-act="share-studio" data-id="' + x.id + '" aria-label="' + t("share") + '">' + ico("share", 20) + "</button>" : "") + (x && isMember() ? heart(x, "over") : "") + "</span></div>";
 }
 function mapsUrl(x) { return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.lat + "," + x.lng); }
 function distKm(a, b) { /* distance à vol d'oiseau */
@@ -875,10 +987,24 @@ PAGES.accueil = function () {
     rail(t("rPlaces"), t("rPlacesP"), places_.slice(0, 10).map(function (x) { return placeCard(x); }), "studios", t("seeAllShort")) +
     rail(t("rBest"), "", best.map(function (x) { return placeCard(x); }), "", "");
   if (member) {
-    var up = me.bookings.filter(function (b) { return b.upcoming; }).sort(function (x, y) { return x.start < y.start ? -1 : 1; })[0];
-    var promo = me.credits > 0 ? "" : '<section class="promo dark"><div><b>' + t("promoT") + "</b><p>" + t("promoP") + '</p></div><a class="btn accent" href="#formules">' + t("choosePlan") + "</a></section>";
-    var nextUp = up ? '<a class="nextup" href="#planning"><span class="nu-when num"><b dir="ltr">' + timeOf(up.start) + "</b><span>" + esc(shortDay(dateOf(up.start))) + '</span></span><span class="nu-main"><span class="small">' + t("nextBooking") + "</span><b>" + esc(up.title) + '</b><span class="small">' + esc(up.studio) + '</span></span><span class="nu-go">' + ico("qr", 22) + "</span></a>" : "";
-    return '<div class="wrap page"><div class="between" style="align-items:center"><h1>' + t("forYou") + '</h1><a class="iconbtn" href="#cours" aria-label="' + t("searchGo") + '">' + ico("search", 22) + "</a></div>" + promo + nextUp + rails + "</div>";
+    var todayKey = D.sessions.length ? D.sessions[0].start.slice(0, 10) : "";
+    var tonight = open.filter(function (c) { return c.start.slice(0, 10) === todayKey; }).slice(0, 4);
+    var cityName = F.city || (D.studios[0] && D.studios[0].city) || "";
+    var isToday = todayKey === todayIso();
+    var near = D.studios.slice();
+    if (D.geo) { near.forEach(function (x) { x.km = x.lat != null ? distKm(D.geo, x) : null; }); near.sort(function (a, b) { return (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km); }); }
+    else { near = places_; }
+    var trend = D.studios.filter(function (x) { return x.reviews; }).sort(function (x, y) { return y.reviews - x.reviews || y.rating - x.rating; }).slice(0, 8);
+    var used = []; D.sessions.forEach(function (c) { if (used.indexOf(c.discipline) === -1) { used.push(c.discipline); } });
+    var hero = me.credits > 0
+      ? '<section class="passcard"><div><b>' + t("pcLeft").replace("{n}", credits(me.credits)) + "</b><p>" + (me.plan ? t("pcPlan") + " " + esc(tr(me.plan.name)) + (me.plan_expires ? ", " + t("pcUntil") + " " + esc(fmtDate(dateOf(me.plan_expires))) : "") + "." : "") + '</p><a class="btn white" href="#cours">' + t("pcBook") + '</a></div><span class="pc-coin" aria-hidden="true">' + ico("ticket", 34) + "</span></section>"
+      : '<section class="passcard"><div><b>' + t("promoT") + "</b><p>" + t("promoP") + '</p><a class="btn white" href="#formules">' + t("choosePlan") + '</a></div><span class="pc-coin" aria-hidden="true">' + ico("ticket", 34) + "</span></section>";
+    return '<div class="wrap page app"><div class="apphead"><h1>' + t("forYou") + '</h1><a class="credpill num" href="#formules">' + ico("coin", 18) + "<bdi>" + credits(me.credits) + '</bdi></a><a class="iconbtn" href="#cours" aria-label="' + t("searchGo") + '">' + ico("search", 22) + "</a></div>" + hero +
+      rail(D.geo ? t("rNear") : t("rPlaces"), D.geo ? t("rNearP") : t("rPlacesP"), near.slice(0, 10).map(function (x) { return placeCard(x); }), "studios", t("seeAllShort")) +
+      (tonight.length ? '<section class="railsec"><div class="between" style="align-items:baseline"><h2>' + (isToday ? t("rTonight") : t("rNext")) + (cityName ? " " + t("inCity") + " " + esc(cityName) : "") + '</h2><a class="link" href="#cours">' + t("seeAllShort") + "</a></div><div>" + tonight.map(function (c) { return classRow(c, isToday ? "" : "day"); }).join("") + "</div></section>" : "") +
+      rail(t("rFavs"), "", favs.map(function (x) { return placeCard(x); }), "", "") +
+      rail(t("rTrend"), t("rTrendP"), trend.map(function (x) { return placeCard(x); }), "", "") +
+      (used.length ? '<section class="railsec"><h2>' + t("rDisc") + '</h2><div class="dtiles">' + used.slice(0, 8).map(function (d, i) { return '<button type="button" class="dt' + (i % 6) + '" data-act="disc-go" data-id="' + esc(d) + '">' + esc(discName(d)) + "</button>"; }).join("") + "</div></section>" : "") + "</div>";
   }
   var steps = [1, 2, 3].map(function (n) { return '<li><span class="n num" dir="ltr">' + n + "</span><div><h3>" + t("st" + n + "t") + "</h3><p>" + t("st" + n + "p") + "</p></div></li>"; }).join("");
   return '<div class="wrap page"><section class="hero"><div class="hero-copy"><h1>' + t("tagline") + '</h1><p class="lead">' + t("heroSub") + "</p>" +
@@ -886,7 +1012,7 @@ PAGES.accueil = function () {
     '<p class="small">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + "</p></div></section>" + rails + "</div>" +
     '<section class="band green dark"><div class="wrap sec"><div class="between"><h2>' + t("plansHome") + '</h2><p class="small">' + t("plansSub") + "</p></div>" + planRows(false) + '<div><a class="btn accent" href="#formules">' + t("choosePlan") + "</a></div></div></section>" +
     '<section><div class="wrap sec"><h2>' + t("howTitle") + '</h2><ol class="steps">' + steps + "</ol></div></section>" +
-    '<section class="band"><div class="wrap sec"><h2>' + t("forStudios") + '</h2><p class="lead">' + t("forStudiosP") + '</p><div class="row"><a class="btn dark" href="#studios">' + t("becomePartner") + '</a><a class="btn" href="#espace-studio">' + t("nStudioSpace") + "</a></div></div></section>";
+    '<section class="band"><div class="wrap sec"><h2>' + t("forStudios") + '</h2><p class="lead">' + t("forStudiosP") + '</p><div class="row"><a class="btn dark" href="#partenaire">' + t("becomePartner") + '</a><a class="btn" href="#espace-studio">' + t("nStudioSpace") + "</a></div></div></section>";
 };
 
 PAGES.cours = function () {
@@ -900,12 +1026,12 @@ PAGES.cours = function () {
   var wide = Boolean(q || F.studio); /* recherche ou studio précis : tous les jours à la suite */
   if (!wide && days.indexOf(F.day) === -1) { F.day = days[0] || ""; }
   var st = F.studio ? D.studios.filter(function (x) { return String(x.id) === String(F.studio); })[0] : null;
-  var strip = wide ? "" : '<div class="days" role="group" aria-label="' + t("fDay") + '">' + days.map(function (k) {
+  var strip = wide ? "" : '<div class="daychips" role="group" aria-label="' + t("fDay") + '">' + days.map(function (k) {
     var d = dateOf(k + "T12:00:00");
     return '<button type="button" data-act="day" data-id="' + k + '" aria-pressed="' + (F.day === k) + '" aria-label="' + esc(fmtDay(d)) + '"><span>' + esc(dayName(d.getDay())) + "</span><b>" + d.getDate() + "</b></button>"; }).join("") + "</div>";
   var used = [];
   D.sessions.forEach(function (c) { if (used.indexOf(c.discipline) === -1) { used.push(c.discipline); } });
-  var chips = '<div class="chips" role="group" aria-label="' + t("fDisc") + '"><label class="sr" for="f-city">' + t("cityLabel") + '</label><select id="f-city" data-filter="city">' + cityOptions(F.city) + "</select>" +
+  var chips = '<div class="chips pills" role="group" aria-label="' + t("fDisc") + '">' +
     '<button type="button" data-act="disc-pick" data-id="" aria-pressed="' + (!F.disc) + '">' + t("all") + "</button>" +
     used.map(function (k) { return '<button type="button" data-act="disc-pick" data-id="' + esc(k) + '" aria-pressed="' + (F.disc === k) + '">' + esc(discName(k)) + "</button>"; }).join("") + "</div>";
   var tags = (st ? '<span class="badge">' + t("studioFilter") + " " + esc(st.name) + "</span>" : "") + (q ? '<span class="badge">' + t("searchFor") + " " + esc(F.q) + "</span>" : "");
@@ -917,15 +1043,22 @@ PAGES.cours = function () {
     base.forEach(function (c) { if (c.start.slice(0, 10) !== F.day) { return; } var h = Number(c.start.slice(11, 13)); groups[h < 12 ? 0 : (h < 17 ? 1 : 2)].rows.push(c); });
     groups = groups.filter(function (g) { return g.rows.length; });
   }
-  body = groups.map(function (g) { return '<section class="tt-group"><div class="tt-head"><h2 style="font-size:17px">' + esc(g.name) + '</h2><span class="small">' + sessionsCount(g.rows.length) + "</span></div>" + g.rows.map(function (c) { return ttRow(c); }).join("") + "</section>"; }).join("");
-  return '<div class="wrap page narrow" style="gap:16px"><h1>' + t("classesTitle") + "</h1>" + strip + chips +
+  body = groups.map(function (g) { return '<section class="tt-group"><div class="tt-head"><h2 style="font-size:17px">' + esc(g.name) + '</h2><span class="small">' + sessionsCount(g.rows.length) + "</span></div>" + g.rows.map(function (c) { return classRow(c, wide ? "day" : "photo"); }).join("") + "</section>"; }).join("");
+  return '<div class="wrap page narrow app" style="gap:16px">' + searchHead("cours") + strip + chips +
     (tags ? '<p class="row">' + tags + '<button class="btn small quiet" data-act="clear-studio">' + t("clear") + "</button></p>" : "") +
     (body ? "<div>" + body + "</div>" : '<div class="empty"><p>' + t("noClass") + "</p>" + (tags || F.disc || F.city ? '<button class="btn small" data-act="clear-all">' + t("clear") + "</button>" : "") + "</div>") +
-    '<p class="small">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + "</p></div>";
+    '<p class="small">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + '</p><a class="fab" href="#studios" data-act="map-go">' + ico("map", 20) + "<span>" + t("seeMap") + "</span></a></div>";
 };
 
+/* En-tête commun de la recherche : champ, ville, bascule Cours / Studios. */
+function searchHead(tab) {
+  return "<h1>" + t("nSearch") + '</h1><form class="sfield" data-form="search" role="search" novalidate>' + ico("search", 20) + '<label class="sr" for="s-q">' + t("searchPh2") + '</label><input id="s-q" name="q" type="search" placeholder="' + t("searchPh2") + '" value="' + esc(F.q || "") + '"><input type="hidden" name="city" value="' + esc(F.city || "") + '"></form>' +
+    '<div class="between" style="align-items:center;gap:10px"><span class="citypill">' + ico("pin", 18) + '<label class="sr" for="f-city">' + t("cityLabel") + '</label><select id="f-city" data-filter="city">' + cityOptions(F.city) + '</select></span><div class="seg2" role="group"><a href="#cours"' + (tab === "cours" ? ' aria-current="true"' : "") + ">" + t("nClasses") + '</a><a href="#studios"' + (tab === "studios" ? ' aria-current="true"' : "") + ">" + t("nStudios") + "</a></div></div>";
+}
+
 PAGES.studios = function () {
-  var view = D.studioView || "list", list = D.studios.slice();
+  var view = D.studioView || "list", list = D.studios.slice(), sq = (F.q || "").toLowerCase();
+  list = list.filter(function (x) { return (!F.city || x.city === F.city) && (!sq || (x.name + " " + (x.area || "") + " " + x.city + " " + x.disciplines.map(discName).join(" ")).toLowerCase().indexOf(sq) !== -1); });
   if (D.favOnly) { list = list.filter(function (x) { return isFav(x.id); }); }
   if (D.geo) { list.forEach(function (x) { x.km = x.lat != null ? distKm(D.geo, x) : null; }); list.sort(function (a, b) { return (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km); }); }
   var rows = list.map(function (x) {
@@ -933,11 +1066,15 @@ PAGES.studios = function () {
     return placeCard(x, (x.disciplines.length ? '<span class="pc-sub">' + esc(x.disciplines.map(discName).join(", ")) + "</span>" : "") +
       (nx ? '<span class="tt-state num">' + esc(shortDay(dateOf(nx.start))) + ', <span dir="ltr">' + timeOf(nx.start) + "</span> · " + credits(nx.credits) + "</span>" : ""));
   }).join("");
-  var tools = '<div class="between" style="align-items:center"><div class="seg" role="group" aria-label="' + t("vList") + " / " + t("vMap") + '"><button type="button" data-act="studio-view" data-id="list" aria-pressed="' + (view === "list") + '">' + t("vList") + '</button><button type="button" data-act="studio-view" data-id="map" aria-pressed="' + (view === "map") + '">' + t("vMap") + "</button></div>" +
-    '<div class="row"><button type="button" class="btn small' + (D.geo ? " dark" : "") + '" data-act="near" aria-pressed="' + Boolean(D.geo) + '">' + t("nearMe") + "</button>" + (isMember() ? '<button type="button" class="btn small' + (D.favOnly ? " dark" : "") + '" data-act="fav-only" aria-pressed="' + Boolean(D.favOnly) + '">' + t("favOnly") + "</button>" : "") + "</div></div>";
-  return '<div class="wrap page" style="gap:16px"><h1>' + t("studiosTitle") + "</h1>" + tools + (view === "map" ? '<div id="map" role="region" aria-label="' + t("vMap") + '"></div><p class="small" id="mapNote"></p>' : "") +
+  var tools = '<div class="chips pills" role="group"><button type="button" data-act="near" aria-pressed="' + Boolean(D.geo) + '">' + t("nearMe") + "</button>" + (isMember() ? '<button type="button" data-act="fav-only" aria-pressed="' + Boolean(D.favOnly) + '">' + t("favOnly") + "</button>" : "") + "</div>";
+  return '<div class="wrap page app" style="gap:16px">' + searchHead("studios") + tools + (view === "map" ? '<div id="map" role="region" aria-label="' + t("vMap") + '"></div><p class="small" id="mapNote"></p>' : "") +
     (rows ? '<div class="pgrid">' + rows + "</div>" : '<div class="empty"><p>' + t("noStudios") + "</p></div>") +
-    '<section style="display:flex;flex-direction:column;gap:16px;margin-top:24px;max-width:760px"><h2>' + t("partnerTitle") + '</h2><p class="lead">' + t("partnerP") + "</p>" +
+    '<button type="button" class="fab" data-act="studio-view" data-id="' + (view === "map" ? "list" : "map") + '">' + ico(view === "map" ? "search" : "map", 20) + "<span>" + t(view === "map" ? "seeList" : "seeMap") + "</span></button></div>";
+};
+
+PAGES.partenaire = function () {
+  return '<div class="wrap page narrow">' +
+    '<section style="display:flex;flex-direction:column;gap:16px"><h1>' + t("partnerTitle") + '</h1><p class="lead">' + t("partnerP") + "</p>" +
     '<form class="stack" data-form="partner" novalidate><input type="hidden" name="lat"><input type="hidden" name="lng">' +
     "<h3>" + t("paPlace") + "</h3>" +
     '<div class="field"><label for="p-kind">' + t("paKind") + '</label><select id="p-kind" name="kind">' + ["studio", "gym", "pool", "other"].map(function (k) { return '<option value="' + k + '">' + t("paKind_" + k) + "</option>"; }).join("") + "</select></div>" +
@@ -979,15 +1116,25 @@ PAGES.seance = function () {
 
 PAGES.studio = function () {
   var x = D.studioDetail && String(D.studioDetail.id) === String(D.pageId) ? D.studioDetail : null; if (!x) { return missing(); }
-  var next = D.sessions.filter(function (c) { return String(c.studio_id) === String(x.id); }).slice(0, 12).map(function (c) { return ttRow(c, "day"); }).join("");
+  var list = D.sessions.filter(function (c) { return String(c.studio_id) === String(x.id); }).slice(0, 12);
+  var minC = list.length ? Math.min.apply(null, list.map(function (c) { return c.credits; })) : 0;
+  var lastDay = "", next = list.map(function (c) {
+    var k = c.start.slice(0, 10), head = k !== lastDay ? '<p class="dayhead">' + esc(fmtDay(dateOf(c.start))) + "</p>" : ""; lastDay = k;
+    var full = c.left <= 0, sub = credits(c.credits) + " · " + (c.mine ? t("booked") : (full ? t("full").toLowerCase() : places(c.left)));
+    var btn = c.mine ? '<span class="pillbtn ghost">' + t("booked") + "</span>" : (full ? (c.wait_open ? '<span class="pillbtn ghost">' + t("waitTag") + "</span>" : "") : '<span class="pillbtn">' + t("bookShort") + "</span>");
+    return head + '<a class="srow2" href="#seance=' + c.id + '"><span class="s-when num"><b dir="ltr">' + timeOf(c.start) + "</b><span>" + c.duration + " " + t("min") + '</span></span><span class="cr-main"><b>' + esc(c.title) + '</b><span class="cr-sub num">' + sub + "</span></span>" + btn + "</a>"; }).join("");
   var revs = x.review_list.map(function (r) {
-    return '<div class="review"><div class="between"><b style="font-weight:500">' + esc(r.name) + '</b><span class="rate" role="img" aria-label="' + r.rating + ' / 5">' + STAR + '<span dir="ltr">' + r.rating + ' / 5</span></span></div>' + (r.comment ? '<p style="font-weight:300">' + esc(r.comment) + "</p>" : "") + '<span class="small">' + esc(fmtDate(dateOf(r.at))) + "</span></div>"; }).join("");
-  return '<div class="wrap page narrow" style="gap:18px;padding-top:0">' + cover(x, "studios") + '<div style="display:flex;flex-direction:column;gap:6px"><h1>' + esc(x.name) + '</h1><p class="muted">' + esc([x.address, x.area, x.city].filter(Boolean).join(", ")) + "</p>" + rating(x) + "</div>" +
-    (x.disciplines.length ? '<p class="row">' + x.disciplines.map(function (d) { return '<span class="badge">' + esc(discName(d)) + "</span>"; }).join("") + "</p>" : "") +
-    (x.desc ? '<p style="font-weight:300">' + esc(x.desc) + "</p>" : "") +
-    (x.lat != null ? '<div><a class="btn" href="' + mapsUrl(x) + '" target="_blank" rel="noopener">' + t("route") + "</a></div>" : "") +
-    '<div><div class="tt-head"><h2>' + t("upcomingAt") + "</h2></div>" + (next || '<div class="empty"><p>' + t("noClass") + "</p></div>") + "</div>" +
-    '<div><div class="tt-head"><h2>' + t("reviewsT") + "</h2>" + rating(x) + "</div>" + (revs || '<div class="empty"><p>' + t("noReviews") + "</p></div>") + '<p class="small" style="margin-top:10px">' + t("reviewsHint") + "</p></div></div>";
+    return '<div class="revcard"><div class="between"><b>' + esc(r.name) + '</b><span class="rate" role="img" aria-label="' + r.rating + ' / 5">' + STAR + '<span dir="ltr">' + r.rating + ' / 5</span></span></div>' + (r.comment ? "<p>" + esc(r.comment) + "</p>" : "") + '<span class="small">' + esc(fmtDate(dateOf(r.at))) + "</span></div>"; }).join("");
+  var addr = [x.address, x.area, x.city].filter(Boolean).join(", ");
+  var first = list.filter(function (c) { return c.left > 0 && !c.mine; })[0];
+  return '<div class="wrap page narrow app" style="gap:26px;padding-top:0">' + cover(x, "studios", true) +
+    '<div style="display:flex;flex-direction:column;gap:8px"><h1>' + esc(x.name) + '</h1><p class="muted">' + esc(x.disciplines.map(discName).join(", ")) + (x.disciplines.length ? " · " : "") + esc([x.area, x.city].filter(Boolean).join(", ")) + "</p>" + rateShort(x, true) +
+    (minC ? '<p class="row" style="margin-top:6px"><span class="tagpill hot num">' + t("fromC") + " " + credits(minC) + "</span></p>" : "") + "</div>" +
+    '<section class="railsec"><h2>' + t("upcomingAt") + "</h2><div>" + (next || '<div class="empty"><p>' + t("noClass") + "</p></div>") + "</div></section>" +
+    (x.desc ? '<section class="railsec"><h2>' + t("about") + '</h2><p style="font-weight:300;font-size:17px;line-height:1.55">' + esc(x.desc) + "</p></section>" : "") +
+    (addr ? '<section class="railsec"><h2>' + t("pAddr") + "</h2>" + (x.lat != null ? '<div id="minimap" data-lat="' + x.lat + '" data-lng="' + x.lng + '" data-name="' + esc(x.name) + '"></div>' : "") + '<div class="between" style="align-items:center;margin-top:10px"><span>' + esc(addr) + "</span>" + (x.lat != null ? '<a class="link" href="' + mapsUrl(x) + '" target="_blank" rel="noopener">' + t("route") + "</a>" : "") + "</div></section>" : "") +
+    '<section class="railsec"><div class="between" style="align-items:baseline"><h2>' + t("reviewsT") + "</h2>" + (x.reviews ? '<span class="small">' + x.reviews + " " + t("reviewsT").toLowerCase() + "</span>" : "") + "</div>" + (revs || '<div class="empty"><p>' + t("noReviews") + "</p></div>") + '<p class="small" style="margin-top:10px">' + t("reviewsHint") + "</p></section>" +
+    (first ? '<div class="buybar row2"><div class="total"><b class="num"><span dir="ltr">' + timeOf(first.start) + "</span> · " + esc(first.title) + '</b><span class="small num">' + esc(shortDay(dateOf(first.start))) + " · " + credits(first.credits) + (isMember() && D.me.credits >= first.credits ? " · " + t("after") + " " + credits(D.me.credits - first.credits) : "") + '</span></div><a class="btn accent" href="#seance=' + first.id + '">' + t("bookShort") + "</a></div>" : "") + "</div>";
 };
 
 PAGES.formules = function () {
@@ -1042,45 +1189,46 @@ PAGES.compte = function () {
     mrow("cal", t("mBookings"), up.length, 'href="#planning"') +
     mrow("heart", t("mFavs"), favN, 'href="#studios" data-act="fav-list"') +
     mrow("coin", t("nPlans"), "", 'href="#formules"') +
-    (me.referral ? mrow("gift", t("refTitle"), "", 'href="#compte" data-act="ref-share"') : "") + "</nav>";
+    (me.referral ? mrow("gift", t("refTitle"), "", 'href="#compte" data-act="ref-share"') : "") +
+    mrow("chat", t("mHelp"), "", 'href="#faq"') + "</nav>";
   var waFold = D.cfg.whatsapp ? '<details class="mfold"' + (formMsg.whatsapp ? " open" : "") + '><summary><span class="m-ico">' + ico("chat", 24) + '</span><span class="m-label">' + t("waT") + '</span><span class="m-n">' + (wa.ok ? t("on") : "") + '</span><span class="m-chev">' + ico("chev", 18) + '</span></summary><div class="inner">' + waBox + "</div></details>" : "";
-  return '<div class="wrap page narrow"><header class="who"><span class="avatar" aria-hidden="true">' + esc((me.name || "?").charAt(0).toUpperCase()) + "</span><h1>" + esc(me.name) + '</h1><p class="small" dir="ltr">' + esc(me.email) + "</p></header>" + wallet + pushBox + menu + waFold +
-    '<details class="mfold"' + (formMsg.pw ? " open" : "") + '><summary><span class="m-ico">' + ico("gear", 24) + '</span><span class="m-label">' + t("mSettings") + '</span><span class="m-chev">' + ico("chev", 18) + '</span></summary><div class="inner" style="display:flex;flex-direction:column;gap:16px">' + pwForm() +
+  return '<div class="wrap page narrow app"><header class="who"><span class="avatar" aria-hidden="true">' + esc((me.name || "?").charAt(0).toUpperCase()) + "</span><h1>" + esc(me.name) + '</h1><p class="small" dir="ltr">' + esc(me.email) + "</p></header>" + wallet + pushBox + menu + waFold +
+    '<details class="mfold"' + (formMsg.pw ? " open" : "") + '><summary><span class="m-ico">' + ico("gear", 24) + '</span><span class="m-label">' + t("mSettings") + '</span><span class="m-chev">' + ico("chev", 18) + '</span></summary><div class="inner" style="display:flex;flex-direction:column;gap:16px"><div><p style="font-size:14px;font-weight:500;margin-bottom:6px">' + t("langLabel") + '</p><div class="langs" style="display:inline-flex" role="group" aria-label="' + t("langLabel") + '">' + [["fr", "Français"], ["en", "English"], ["ar", "العربية"]].map(function (l) { return '<button type="button" data-act="lang" data-id="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div></div>" + pwForm() +
     '<div class="row"><button class="btn small" data-act="logout">' + t("logout") + '</button><button class="btn small danger" data-act="del-account">' + t("delAccount") + "</button></div></div></details></div>";
 };
 
 PAGES.planning = function () {
   if (!isMember()) {
-    return '<div class="wrap page narrow"><h1>' + t("nPlanning") + '</h1><div class="hollow">' + CAL_ART + "<b>" + t("plLoginT") + '</b><p class="small">' + t("plLoginP") + '</p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></div></div>";
+    return '<div class="wrap page narrow app"><h1>' + t("nPlanning") + '</h1><div class="hollow">' + CAL_ART + "<b>" + t("plLoginT") + '</b><p class="small">' + t("plLoginP") + '</p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></div></div>";
   }
-  var me = D.me;
+  var me = D.me, tab = D.planTab === "past" ? "past" : "next";
   var up = me.bookings.filter(function (b) { return b.upcoming; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
   var hist = me.bookings.filter(function (b) { return !b.upcoming; });
-  var row = bookingRow;
+  var waits = me.waitlist || [];
+  var tabs = '<div class="seg2 wide" role="group"><button type="button" data-act="plan-tab" data-id="next" aria-pressed="' + (tab === "next") + '">' + t("plNext") + ' <span class="num">(' + (up.length + waits.length) + ')</span></button><button type="button" data-act="plan-tab" data-id="past" aria-pressed="' + (tab === "past") + '">' + t("plPast") + "</button></div>";
+  var hollow = '<div class="hollow">' + CAL_ART + "<b>" + t("plEmptyT") + '</b><p class="small">' + t("noUpcoming") + '</p><a class="btn accent" href="#cours">' + t("plEmptyGo") + "</a></div>";
+  if (tab === "past") {
+    return '<div class="wrap page narrow app"><h1>' + t("nPlanning") + "</h1>" + tabs + (hist.length ? "<div>" + hist.map(bookingRow).join("") + "</div>" : '<div class="hollow"><p class="small">' + t("plNoPast") + "</p></div>") + "</div>";
+  }
   var first = up[0], ticket = "";
   if (first) {
-    var q = qrSvg("GOPASS:" + first.code), fst = studioById(first.studio_id);
-    ticket = "<h2>" + t("nextBooking") + '</h2><article class="ticket"><div class="t-top"><span class="ok num">' + esc(fmtDay(dateOf(first.start))) + ', <span dir="ltr">' + timeOf(first.start) + "</span></span><b>" + esc(first.title) + '</b><span class="small">' + esc(first.studio) + "</span></div>" +
-      '<div class="t-mid"><div class="t-qr"' + (q ? ' role="img" aria-label="QR code ' + esc(first.code) + '"' : "") + ">" + q + '</div><div style="display:flex;flex-direction:column;gap:6px"><span class="small">' + t("codeHint") + '</span><span class="t-code">' + esc(first.code) + '</span><span class="small num">' + credits(first.credits) + "</span></div></div>" +
-      '<div class="t-acts"><button type="button" data-act="ticket" data-id="' + first.id + '">' + t("enlarge") + "</button>" + (NATIVE ? "" : '<button type="button" data-act="ics" data-id="' + first.id + '">' + t("calendar") + "</button>") +
-      (fst && fst.lat != null ? '<button type="button" data-act="route" data-id="' + fst.id + '">' + t("route") + "</button>" : "") + '<button type="button" class="danger" data-act="cancel" data-id="' + first.id + '">' + t("cancel") + "</button></div></article>";
+    var q = qrSvg("GOPASS:" + first.code), fst = studioById(first.studio_id), d = dateOf(first.start), end = new Date(d.getTime() + (first.duration || 60) * 60000);
+    var isToday = first.start.slice(0, 10) === todayIso();
+    ticket = '<article class="ticket2"><div class="tk-photo">' + placePhoto(fst || { id: first.studio_id, disciplines: [] }) + '<span class="tk-badge">' + t("confirmed") + '</span></div><div class="tk-body"><span class="tk-when num">' + (isToday ? t("today") : esc(fmtDay(d))) + ' · <span dir="ltr">' + timeOf(first.start) + "</span></span><b>" + esc(first.title) + '</b><span class="small">' + esc(first.studio) + (fst && (fst.address || fst.area) ? " · " + esc([fst.address, fst.area].filter(Boolean).join(", ")) : "") + "</span></div>" +
+      '<div class="tk-qr"><div class="t-qr"' + (q ? ' role="img" aria-label="QR code ' + esc(first.code) + '"' : "") + ">" + q + '</div><div><span class="small">' + t("codeHint") + '</span><span class="t-code" dir="ltr">' + esc(first.code) + '</span><span class="small num">' + credits(first.credits) + '</span><button type="button" class="link" data-act="ticket" data-id="' + first.id + '">' + t("enlarge") + "</button></div></div>" +
+      '<div class="t-acts">' + (NATIVE ? "" : '<button type="button" data-act="ics" data-id="' + first.id + '">' + t("calendar") + "</button>") + (fst && fst.lat != null ? '<button type="button" data-act="route" data-id="' + fst.id + '">' + t("route") + "</button>" : "") + '<button type="button" class="danger" data-act="cancel" data-id="' + first.id + '">' + t("cancel") + "</button></div></article>";
   }
-  var rest = up.slice(1);
-  var waits = (me.waitlist || []).map(function (w) {
-    return '<a class="tt-row" href="#seance=' + w.session_id + '"><span class="tt-when"><span class="tt-time">' + timeOf(w.start) + '</span><span class="tt-sub">' + esc(shortDay(dateOf(w.start))) + '</span></span><span class="tt-main"><span class="tt-title">' + esc(w.title) + '</span><span class="tt-place">' + esc(w.studio) + " · " + credits(w.credits) + '</span></span><span class="tt-side"><span class="tt-state mine">' + t("waitMine") + w.position + "</span></span></a>"; }).join("");
-  if (!first && !waits && !hist.length) {
-    return '<div class="wrap page narrow"><h1>' + t("nPlanning") + '</h1><div class="hollow">' + CAL_ART + "<b>" + t("plEmptyT") + '</b><p class="small">' + t("noUpcoming") + '</p><a class="btn accent" href="#cours">' + t("plEmptyGo") + "</a></div></div>";
-  }
-  return '<div class="wrap page narrow"><h1>' + t("nPlanning") + "</h1>" +
-    (first ? ticket : '<div class="hollow">' + CAL_ART + "<b>" + t("plEmptyT") + '</b><p class="small">' + t("noUpcoming") + '</p><a class="btn accent" href="#cours">' + t("plEmptyGo") + "</a></div>") +
-    (rest.length ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("otherBookings") + "</h2></div>" + rest.map(row).join("") + "</div>" : "") +
-    (waits ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("waitTitle") + "</h2></div>" + waits + "</div>" : "") +
-    (hist.length ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("history") + "</h2></div>" + hist.map(row).join("") + "</div>" : "") + "</div>";
+  var later = up.slice(1).map(function (b) { return { start: b.start, html: '<button type="button" class="crow" data-act="ticket" data-id="' + b.id + '">' + dateChip(b.start) + '<span class="cr-main"><b>' + esc(b.title) + '</b><span class="cr-sub num"><span dir="ltr">' + timeOf(b.start) + "</span> · " + esc(b.studio) + '</span></span><span class="cr-side"><span class="tt-state">' + t("confirmed") + "</span></span></button>" }; })
+    .concat(waits.map(function (w) { return { start: w.start, html: '<a class="crow" href="#seance=' + w.session_id + '">' + dateChip(w.start) + '<span class="cr-main"><b>' + esc(w.title) + '</b><span class="cr-sub num"><span dir="ltr">' + timeOf(w.start) + "</span> · " + esc(w.studio) + '</span></span><span class="cr-side"><span class="tt-state off">' + t("waitMine") + w.position + "</span></span></a>" }; }))
+    .sort(function (a, b) { return a.start < b.start ? -1 : 1; }).map(function (r) { return r.html; }).join("");
+  return '<div class="wrap page narrow app"><h1>' + t("nPlanning") + "</h1>" + tabs + (first ? ticket : hollow) + (later ? '<section class="railsec"><h2>' + t("plThen") + "</h2><div>" + later + "</div></section>" : "") + "</div>";
 };
+function todayIso() { var n = new Date(); return n.getFullYear() + "-" + String(n.getMonth() + 1).padStart(2, "0") + "-" + String(n.getDate()).padStart(2, "0"); }
+function dateChip(iso) { var d = dateOf(iso); return '<span class="timechip num"><span>' + esc(dayName(d.getDay())) + "</span><b>" + d.getDate() + "</b></span>"; }
 
 PAGES["espace-studio"] = function () {
   if (!D.me || D.me.role !== "studio" || !D.dash) {
-    return '<div class="wrap page"><h1>' + t("esTitle") + '</h1><p class="lead">' + t("esOnly") + '</p><div class="row"><a class="btn dark" href="#compte">' + t("loginBtn") + '</a><a class="btn" href="#studios">' + t("becomePartner") + "</a></div></div>";
+    return '<div class="wrap page"><h1>' + t("esTitle") + '</h1><p class="lead">' + t("esOnly") + '</p><div class="row"><a class="btn dark" href="#compte">' + t("loginBtn") + '</a><a class="btn" href="#partenaire">' + t("becomePartner") + "</a></div></div>";
   }
   var dash = D.dash, st = dash.studio, byDay = {}, order = [];
   dash.sessions.forEach(function (c) { var k = c.start.slice(0, 10); if (!byDay[k]) { byDay[k] = []; order.push(k); } byDay[k].push(c); });
@@ -1128,55 +1276,44 @@ PAGES["espace-studio"] = function () {
 };
 
 /* Indicateurs de l'administration : une période au choix, comparée à la période précédente de même durée. */
-function kpiBlock() {
-  var k = D.kpi; if (!k) { return ""; }
+function admBoard(a) {
+  var k = D.kpi; if (!k) { return "<h1>Tableau de bord</h1>"; }
   var p = k.period, q = k.previous, n = k.now, nb = function (x) { return (x < 0 ? "−" : "") + Math.abs(Number(x)).toLocaleString("fr-FR"); };
-  function delta(cur, prev, pts) {
-    if (cur == null || prev == null) { return '<span class="small">Pas de comparaison possible</span>'; }
-    if (pts) { var d = cur - prev; return '<span class="small">' + (d === 0 ? "Stable" : (d > 0 ? "+" : "−") + Math.abs(d) + " pt" + (Math.abs(d) > 1 ? "s" : "")) + " · avant : " + prev + "\u00a0%</span>"; }
-    if (!prev) { return '<span class="small">' + (cur ? "Rien sur la période précédente" : "Comme la période précédente") + "</span>"; }
-    var r = Math.round(100 * (cur - prev) / Math.abs(prev));
-    return '<span class="small">' + (r === 0 ? "Stable" : (r > 0 ? "+" : "−") + Math.abs(r) + " %") + " · avant : " + nb(prev) + "</span>";
-  }
-  function tile(label, value, sub) { return '<div><span class="small">' + label + "</span><b>" + value + "</b>" + (sub || "") + "</div>"; }
-  function pct(x) { return x == null ? "—" : x + " %"; }
-  var max = Math.max.apply(null, k.series.map(function (b) { return b.bookings; }).concat([1]));
-  function dm(iso) { return iso.slice(8, 10) + "/" + iso.slice(5, 7); }
+  function money(x) { var v = Math.abs(x); return (x < 0 ? "−" : "") + (v >= 1e6 ? String(Math.round(v / 1e5) / 10).replace(".", ",") + " M DA" : nb(v) + " DA"); }
+  function delta(cur, prev) { if (!prev) { return ""; } var r = Math.round(100 * (cur - prev) / Math.abs(prev)); return (r >= 0 ? "+" : "−") + Math.abs(r) + " % vs période précédente"; }
+  function tile(label, value, sub, cls) { return '<div class="acard kt"><span class="small">' + label + "</span><b>" + value + '</b><span class="kt-sub ' + (cls || "") + '">' + (sub || "\u00a0") + "</span></div>"; }
+  function pct(x) { return x == null ? "—" : x + "\u00a0%"; }
+  function dm(iso) { return dateOf(iso + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); }
   function span(b) { return b.from === b.to ? dm(b.from) : dm(b.from) + " au " + dm(b.to); }
-  var bars = k.series.map(function (b) {
+  var pending = a.applications.filter(function (x) { return !x.handled; });
+  var max = Math.max.apply(null, k.series.map(function (b) { return b.bookings; }).concat([1]));
+  var bars = k.series.map(function (b, i) {
     var txt = span(b) + " : " + b.bookings + (b.bookings > 1 ? " réservations" : " réservation");
-    return '<span class="kbar" tabindex="0" role="img" aria-label="' + txt + '" data-tip="' + txt + '"><i style="height:' + (b.bookings ? Math.max(3, Math.round(100 * b.bookings / max)) : 0) + '%"></i></span>';
-  }).join("");
+    return '<span class="kbar' + (i === k.series.length - 1 ? " last" : "") + '" tabindex="0" role="img" aria-label="' + txt + '" data-tip="' + txt + '"><i style="height:' + (b.bookings ? Math.max(3, Math.round(100 * b.bookings / max)) : 0) + '%"></i></span>'; }).join("");
   var rowsT = k.series.map(function (b) { return "<tr><td>" + span(b) + '</td><td class="num">' + b.bookings + "</td></tr>"; }).join("");
-  function rank(list, name) {
-    if (!list.length) { return '<p class="notice">Aucune réservation sur la période.</p>'; }
-    var top = list[0].bookings || 1;
-    return '<ol class="krank">' + list.map(function (x) { return "<li><span>" + esc(name(x.name)) + '</span><span class="num">' + x.bookings + '</span><i style="width:' + Math.round(100 * x.bookings / top) + '%"></i></li>'; }).join("") + "</ol>";
-  }
-  var days = [7, 30, 90].map(function (d) { return '<button type="button" data-act="adm-kpi" data-id="' + d + '" aria-pressed="' + (k.days === d) + '">' + d + " jours</button>"; }).join("");
-  return '<h2>Indicateurs</h2><div class="chips" role="group" aria-label="Période">' + days + '</div><p class="small">Du ' + dm(k.from) + " au " + dm(k.to) + ", comparé aux " + k.days + " jours précédents.</p>" +
-    "<h3>Argent</h3>" + '<div class="stat">' +
-      tile("Encaissé", nb(p.revenue) + " DA", delta(p.revenue, q.revenue)) +
-      tile("Dû aux studios", nb(p.due) + " DA", delta(p.due, q.due)) +
-      tile("Reste pour Gopass", nb(p.margin) + " DA", '<span class="small">Encaissé moins dû aux studios</span>') +
-      tile("Formules vendues", nb(p.payments), delta(p.payments, q.payments)) + "</div>" +
-    "<h3>Activité</h3>" + '<div class="stat">' +
-      tile("Nouveaux membres", nb(p.new_members), delta(p.new_members, q.new_members)) +
-      tile("Réservations", nb(p.bookings), delta(p.bookings, q.bookings)) +
-      tile("Remplissage des places Gopass", pct(p.fill_rate), delta(p.fill_rate, q.fill_rate, true)) +
-      tile("Présence aux séances", pct(p.attendance_rate), delta(p.attendance_rate, q.attendance_rate, true)) +
-      tile("Réservations annulées", pct(p.cancel_rate), delta(p.cancel_rate, q.cancel_rate, true)) +
-      tile("Absences sans annulation", nb(p.no_show), delta(p.no_show, q.no_show)) + "</div>" +
-    "<h3>Réservations par " + (k.step === 7 ? "semaine" : "jour") + '</h3><div class="kchart"><div class="kbars">' + bars + '</div><div class="kaxis"><span>' + dm(k.series[0].from) + "</span><span>Maximum : " + max + "</span><span>" + dm(k.to) + '</span></div><p class="small" id="ktip" role="status">Touchez ou survolez une barre pour lire le détail.</p></div>' +
-    '<details class="small"><summary>Voir les chiffres en tableau</summary><div class="tablebox"><table><thead><tr><th>' + (k.step === 7 ? "Semaine" : "Jour") + "</th><th>Réservations</th></tr></thead><tbody>" + rowsT + "</tbody></table></div></details>" +
-    '<div class="kcols"><div><h3>Studios les plus réservés</h3>' + rank(k.top_studios, function (x) { return x; }) + "</div><div><h3>Disciplines les plus réservées</h3>" + rank(k.top_disciplines, discName) + "</div></div>" +
-    "<h3>Aujourd'hui</h3>" + '<div class="stat">' +
-      tile("Membres inscrits", nb(n.members), '<span class="small">' + nb(n.subscribers) + " avec une formule en cours</span>") +
-      tile("Studios actifs", nb(n.studios)) +
-      tile("Crédits non utilisés", nb(n.credits), '<span class="small">Soit ' + nb(n.credits_value) + " DA de cours à honorer</span>") +
-      tile("Séances à venir", nb(n.upcoming_sessions), '<span class="small">' + nb(n.upcoming_booked) + " places réservées sur " + nb(n.upcoming_spots) + "</span>") +
-      tile("En liste d'attente", nb(n.waiting)) +
-      tile("Note moyenne", n.rating == null ? "—" : String(n.rating).replace(".", ",") + " / 5", '<span class="small">' + nb(n.reviews) + " avis</span>") + "</div>";
+  var days = '<div class="seg2 aseg" role="group" aria-label="Période">' + [7, 30, 90].map(function (d) { return '<button type="button" data-act="adm-kpi" data-id="' + d + '" aria-pressed="' + (k.days === d) + '">' + d + " jours</button>"; }).join("") + "</div>";
+  var TINT = ["#E9E7F2", "#E3EBF3", "#FBE9DD", "#E1EDE8"];
+  var asks = pending.slice(0, 4).map(function (x, i) {
+    var ini = x.name.split(/\s+/).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join("");
+    return '<button type="button" class="askrow" data-act="adm-tab" data-id="demandes"><span class="ini" style="background:' + TINT[i % 4] + '">' + esc(ini) + '</span><span class="cr-main"><b>' + esc(x.name) + '</b><span class="cr-sub">' + esc(x.disciplines) + " · " + esc(x.city) + " · reçue le " + esc(dm(x.at.slice(0, 10))) + '</span></span><span class="tagpill hot">À examiner</span></button>'; }).join("");
+  var tbl = (k.studio_table || []).map(function (r) { return "<tr><td><b>" + esc(r.name) + "</b></td><td>" + esc(r.area) + '</td><td class="num">' + nb(r.bookings) + '</td><td class="num">' + pct(r.attendance_rate) + '</td><td class="num">' + (r.rating == null ? "—" : String(r.rating).replace(".", ",")) + '</td><td class="num"><b>' + nb(r.due) + " DA</b></td></tr>"; }).join("");
+  return '<div class="a-head"><div><h1>Tableau de bord</h1><p class="small">Du ' + dm(k.from) + " au " + dm(k.to) + "</p></div>" + days + "</div>" +
+    '<div class="ktiles">' +
+      tile("Membres actifs", nb(n.subscribers), "+" + nb(p.new_members) + " inscrits sur la période", "up") +
+      tile("Réservations", nb(p.bookings), delta(p.bookings, q.bookings), "up") +
+      tile("Encaissements", money(p.revenue), nb(p.payments) + (p.payments > 1 ? " formules vendues" : " formule vendue")) +
+      tile("À reverser", money(p.due), "Reste pour Gopass : " + money(p.margin)) +
+      tile("Établissements actifs", nb(n.studios), pending.length ? pending.length + (pending.length > 1 ? " demandes en attente" : " demande en attente") : "Aucune demande en attente", pending.length ? "warn" : "") + "</div>" +
+    '<div class="a-two"><section class="acard"><div class="between" style="align-items:baseline"><h2>Réservations par ' + (k.step === 7 ? "semaine" : "jour") + '</h2><span class="small">' + k.days + ' derniers jours</span></div><div class="kbars">' + bars + '</div><div class="kaxis"><span>' + dm(k.series[0].from) + "</span><span>" + dm(k.to) + '</span></div><p class="small" id="ktip" role="status">Survolez ou touchez une barre pour lire le détail.</p>' +
+      '<details class="small"><summary>Voir les chiffres en tableau</summary><div class="tablebox"><table><thead><tr><th>' + (k.step === 7 ? "Semaine" : "Jour") + "</th><th>Réservations</th></tr></thead><tbody>" + rowsT + "</tbody></table></div></details></section>" +
+    '<section class="acard"><div class="between" style="align-items:baseline"><h2>Demandes d\'inscription</h2><button type="button" class="link" data-act="adm-tab" data-id="demandes">Tout voir</button></div>' + (asks || '<p class="small" style="padding:18px 0">Aucune demande en attente.</p>') + "</section></div>" +
+    '<section class="acard"><h2>Établissements les plus réservés</h2>' + (tbl ? '<div class="tablebox"><table class="atable"><thead><tr><th>Établissement</th><th>Quartier</th><th class="num">Réservations</th><th class="num">Présence</th><th class="num">Note</th><th class="num">À reverser</th></tr></thead><tbody>' + tbl + "</tbody></table></div>" : '<p class="small" style="padding:18px 0">Aucune réservation sur la période.</p>') + "</section>" +
+    '<div class="ktiles">' +
+      tile("Remplissage des places Gopass", pct(p.fill_rate), q.fill_rate == null ? "" : "Avant : " + pct(q.fill_rate)) +
+      tile("Présence aux séances", pct(p.attendance_rate), nb(p.no_show) + (p.no_show > 1 ? " absences" : " absence") + " sans annulation") +
+      tile("Réservations annulées", pct(p.cancel_rate), q.cancel_rate == null ? "" : "Avant : " + pct(q.cancel_rate)) +
+      tile("Crédits non utilisés", nb(n.credits), "Soit " + money(n.credits_value) + " de cours à honorer") +
+      tile("Note moyenne", n.rating == null ? "—" : String(n.rating).replace(".", ",") + " / 5", nb(n.reviews) + " avis · " + nb(n.waiting) + " en liste d'attente") + "</div>";
 }
 
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
@@ -1215,33 +1352,45 @@ PAGES.admin = function () {
   var logs = (D.logs || []).map(function (l) { return '<tr><td dir="ltr">' + esc(l.at.slice(0, 16).replace("T", " ")) + "</td><td>" + esc(LOGNAME[l.action] || l.action) + "</td><td>" + esc(l.detail) + "</td></tr>"; });
   var newPlan = '<h3>Ajouter une formule</h3><form class="cols" data-form="adm-plan-new" novalidate>' + field("np-fr", "Nom (FR)", 'name="name_fr"') + field("np-en", "Nom (EN)", 'name="name_en"') + field("np-ar", "Nom (AR)", 'name="name_ar" dir="rtl"') +
     field("np-cr", "Crédits", 'name="credits" type="number" min="1"') + field("np-pr", "Prix (DA)", 'name="price_dzd" type="number" min="100"') + '<button class="btn dark" type="submit">Créer la formule</button></form>' + note("adm-plan-new");
-  return '<div class="wrap page"><h1>Administration</h1>' +
-    kpiBlock() +
+  var SEC = {};
+  SEC.paiements = '<section class="acard">' +
     "<h2>Enregistrer un paiement en espèces</h2>" + '<form class="cols" data-form="adm-cash" novalidate>' + field("cash-email", "E-mail du membre", 'name="email" type="email" dir="ltr"') + '<div class="field"><label for="cash-plan">Formule</label><select id="cash-plan" name="plan_id">' + planOpts + '</select></div><button class="btn dark" type="submit">Activer la formule</button></form>' + note("adm-cash") +
+    "<h2>Paiements</h2>" + table(["Date", "Membre", "Formule", "Montant", "Moyen", "État"], pays) + '<p><a class="btn small" href="/api/admin/export/payments.csv" download>Exporter tous les paiements (CSV)</a></p>' + "</section>";
+  SEC.etabs = '<section class="acard">' +
     "<h2>Studios</h2>" + table(["Studio", "Ville", "Reversement", ""], studios) +
     '<h3>Ajouter un studio et son gérant</h3><form class="cols" data-form="adm-studio" novalidate>' + field("ns-name", "Nom du studio", 'name="name"') + field("ns-city", "Ville", 'name="city"') + field("ns-area", "Quartier", 'name="area"') + field("ns-desc", "Description", 'name="description"', "wide") +
     field("ns-mn", "Nom du gérant", 'name="manager_name"') + field("ns-me", "E-mail du gérant", 'name="manager_email" type="email" dir="ltr"') + field("ns-mp", "Mot de passe provisoire (8 caractères min.)", 'name="manager_password" type="text" dir="ltr" autocomplete="off"') + '<button class="btn dark" type="submit">Créer le studio</button></form>' + note("adm-studio") +
-    "<h2>Demandes de studios et de salles</h2><p class=\"small\">« Valider » crée le studio et le compte du gérant, puis affiche ses identifiants à lui transmettre.</p>" + table(["Lieu", "Adresse", "Contact", "Disciplines", ""], apps) +
-    "<h2>Formules</h2>" + plans + note("adm-plan") + newPlan +
-    "<h2>Fourchettes de prix conseillées</h2><p class=\"small\">Le studio voit la fourchette de sa discipline quand il saisit son prix, avec un avertissement s'il en sort. Elle conseille sans bloquer. Laissez 0 et 0 pour ne rien conseiller. Chaque studio écrit ses disciplines lui-même : une discipline nouvelle apparaît ici dès qu'un cours la porte.</p>" +
-    table(["Discipline", "Minimum et maximum (DA)", "En crédits"], D.cfg.disciplines.map(function (d, i) {
-      var g = (D.cfg.price_guides || {})[d] || { min: 0, max: 0 }, v = D.cfg.credit_value || 400;
-      return "<tr><td>" + esc(discName(d)) + (DISC[d] ? "" : ' <span class="badge">écrite par un studio</span>') + '</td><td><form class="inline" data-form="adm-guide" data-id="' + esc(d) + '" novalidate><label class="sr" for="gmin-' + i + '">Minimum</label><input id="gmin-' + i + '" name="min" type="number" min="0" max="50000" step="50" value="' + g.min + '"><label class="sr" for="gmax-' + i + '">Maximum</label><input id="gmax-' + i + '" name="max" type="number" min="0" max="50000" step="50" value="' + g.max + '"><button class="btn small" type="submit">Enregistrer</button></form></td><td class="num">' + (g.max ? Math.max(1, Math.round(g.min / v)) + " à " + Math.max(1, Math.round(g.max / v)) : "—") + "</td></tr>";
-    })) + note("adm-guide") +
     "<h2>Disciplines écrites par les studios</h2><p class=\"small\">Corrigez une faute en renommant la discipline. Pour fusionner deux disciplines, donnez à l'une le nom de l'autre : tous ses cours la rejoignent et les membres ne voient plus qu'un seul filtre. Les noms proposés par Gopass ne se modifient pas ici.</p>" +
     (a.disciplines && a.disciplines.length ? '<datalist id="adm-disc-list">' + D.cfg.disciplines.map(function (d) { return '<option value="' + esc(discName(d)) + '"></option>'; }).join("") + "</datalist>" +
       table(["Discipline", "Utilisée par", "Nouveau nom"], a.disciplines.map(function (d, i) {
         var use = [d.series ? d.series + (d.series > 1 ? " cours récurrents" : " cours récurrent") : "", d.sessions ? d.sessions + (d.sessions > 1 ? " séances à venir" : " séance à venir") : ""].filter(Boolean).join(", ");
         return "<tr><td>" + esc(d.name) + "</td><td>" + esc(d.studios.join(", ") || "Aucun studio") + (use ? '<br><span class="small">' + use + "</span>" : "") + '</td><td><form class="inline" data-form="adm-disc" data-id="' + esc(d.name) + '" novalidate><label class="sr" for="dnew-' + i + '">Nouveau nom de ' + esc(d.name) + '</label><input id="dnew-' + i + '" name="new" type="text" maxlength="40" list="adm-disc-list" autocomplete="off" value="' + esc(d.name) + '"><button class="btn small" type="submit">Renommer</button></form></td></tr>';
       })) : '<p class="notice">Aucun studio n\'a encore écrit de discipline en dehors des noms proposés.</p>') + note("adm-disc") +
-    "<h2>Prix des cours en crédits</h2>" + table(["Studio", "Cours", "Tarif de référence", "Crédits"], series) + note("adm-credits") +
-    "<h2>Membres</h2>" + '<form class="cols" data-form="adm-search" novalidate>' + field("ms-q", "Rechercher par nom ou e-mail", 'name="q"') + '<button class="btn" type="submit">Rechercher</button></form><p class="small">Touchez un nom pour ouvrir la fiche du membre.</p>' + table(["Nom", "E-mail", "Crédits", "Formule", "Ajuster les crédits"], members) + note("adm-adjust") + '<p><a class="btn small" href="/api/admin/export/members.csv" download>Exporter les membres (CSV)</a></p>' +
-    "<h2>Paiements</h2>" + table(["Date", "Membre", "Formule", "Montant", "Moyen", "État"], pays) + '<p><a class="btn small" href="/api/admin/export/payments.csv" download>Exporter tous les paiements (CSV)</a></p>' +
-    "<h2>Relevés mensuels des studios</h2>" + '<form class="cols" data-form="adm-statements" novalidate>' + field("st-month", "Mois", 'name="month" type="month" value="' + thisMonth() + '"') + '<button class="btn" type="submit">Afficher</button></form>' + (D.statements ? "<p class=\"small\">Mois affiché : <b dir=\"ltr\">" + esc(stm) + "</b>. « Marquer réglé » fige le montant une fois le virement fait au studio.</p>" + table(["Studio", "Réservations dues", "Montant à reverser", "Reversement"], sts) + '<p><a class="btn small" href="/api/admin/export/statements.csv?month=' + encodeURIComponent(stm) + '" download>Exporter les relevés (CSV)</a></p>' : "") + note("adm-statements") +
+    "<h2>Prix des cours en crédits</h2>" + table(["Studio", "Cours", "Tarif de référence", "Crédits"], series) + note("adm-credits") + "</section>";
+  SEC.demandes = '<section class="acard">' +
+    "<h2>Demandes de studios et de salles</h2><p class=\"small\">« Valider » crée le studio et le compte du gérant, puis affiche ses identifiants à lui transmettre.</p>" + table(["Lieu", "Adresse", "Contact", "Disciplines", ""], apps) + "</section>";
+  SEC.reglages = '<section class="acard">' +
+    "<h2>Formules</h2>" + plans + note("adm-plan") + newPlan +
+    "<h2>Fourchettes de prix conseillées</h2><p class=\"small\">Le studio voit la fourchette de sa discipline quand il saisit son prix, avec un avertissement s'il en sort. Elle conseille sans bloquer. Laissez 0 et 0 pour ne rien conseiller. Chaque studio écrit ses disciplines lui-même : une discipline nouvelle apparaît ici dès qu'un cours la porte.</p>" +
+    table(["Discipline", "Minimum et maximum (DA)", "En crédits"], D.cfg.disciplines.map(function (d, i) {
+      var g = (D.cfg.price_guides || {})[d] || { min: 0, max: 0 }, v = D.cfg.credit_value || 400;
+      return "<tr><td>" + esc(discName(d)) + (DISC[d] ? "" : ' <span class="badge">écrite par un studio</span>') + '</td><td><form class="inline" data-form="adm-guide" data-id="' + esc(d) + '" novalidate><label class="sr" for="gmin-' + i + '">Minimum</label><input id="gmin-' + i + '" name="min" type="number" min="0" max="50000" step="50" value="' + g.min + '"><label class="sr" for="gmax-' + i + '">Maximum</label><input id="gmax-' + i + '" name="max" type="number" min="0" max="50000" step="50" value="' + g.max + '"><button class="btn small" type="submit">Enregistrer</button></form></td><td class="num">' + (g.max ? Math.max(1, Math.round(g.min / v)) + " à " + Math.max(1, Math.round(g.max / v)) : "—") + "</td></tr>";
+    })) + note("adm-guide") +
+    "<h2>Journal des actions</h2>" + (D.logs ? table(["Date", "Action", "Détail"], logs) : '<p><button class="btn small" data-act="adm-logs">Afficher le journal</button></p>') + "</section>";
+  SEC.membres = '<section class="acard">' +
+    "<h2>Membres</h2>" + '<form class="cols" data-form="adm-search" novalidate>' + field("ms-q", "Rechercher par nom ou e-mail", 'name="q"') + '<button class="btn" type="submit">Rechercher</button></form><p class="small">Touchez un nom pour ouvrir la fiche du membre.</p>' + table(["Nom", "E-mail", "Crédits", "Formule", "Ajuster les crédits"], members) + note("adm-adjust") + '<p><a class="btn small" href="/api/admin/export/members.csv" download>Exporter les membres (CSV)</a></p>' + "</section>";
+  SEC.versements = '<section class="acard">' +
+    "<h2>Relevés mensuels des studios</h2>" + '<form class="cols" data-form="adm-statements" novalidate>' + field("st-month", "Mois", 'name="month" type="month" value="' + thisMonth() + '"') + '<button class="btn" type="submit">Afficher</button></form>' + (D.statements ? "<p class=\"small\">Mois affiché : <b dir=\"ltr\">" + esc(stm) + "</b>. « Marquer réglé » fige le montant une fois le virement fait au studio.</p>" + table(["Studio", "Réservations dues", "Montant à reverser", "Reversement"], sts) + '<p><a class="btn small" href="/api/admin/export/statements.csv?month=' + encodeURIComponent(stm) + '" download>Exporter les relevés (CSV)</a></p>' : "") + note("adm-statements") + "</section>";
+  SEC.messages = '<section class="acard">' +
     "<h2>Messages reçus</h2>" + table(["Nom", "E-mail", "Message", ""], msgs) +
-    "<h2>Avis des membres</h2>" + (D.reviews ? table(["Date", "Studio", "Membre", "Note", "Commentaire", ""], D.reviews.map(function (r) { return '<tr><td dir="ltr">' + esc(r.at.slice(0, 10)) + "</td><td>" + esc(r.studio) + '</td><td dir="ltr">' + esc(r.email) + "</td><td>" + r.rating + " / 5</td><td>" + esc(r.comment) + '</td><td><button class="btn small danger" data-act="adm-review-del" data-id="' + r.id + '">Supprimer</button></td></tr>'; })) : '<p><button class="btn small" data-act="adm-reviews">Afficher les avis</button></p>') +
-    "<h2>Journal des actions</h2>" + (D.logs ? table(["Date", "Action", "Détail"], logs) : '<p><button class="btn small" data-act="adm-logs">Afficher le journal</button></p>') +
-    '<p><button class="btn small" data-act="logout">' + t("logout") + "</button></p></div>";
+    "<h2>Avis des membres</h2>" + (D.reviews ? table(["Date", "Studio", "Membre", "Note", "Commentaire", ""], D.reviews.map(function (r) { return '<tr><td dir="ltr">' + esc(r.at.slice(0, 10)) + "</td><td>" + esc(r.studio) + '</td><td dir="ltr">' + esc(r.email) + "</td><td>" + r.rating + " / 5</td><td>" + esc(r.comment) + '</td><td><button class="btn small danger" data-act="adm-review-del" data-id="' + r.id + '">Supprimer</button></td></tr>'; })) : '<p><button class="btn small" data-act="adm-reviews">Afficher les avis</button></p>') + "</section>";
+  var TABS = [["board", "Tableau de bord", 0], ["demandes", "Demandes d'inscription", a.applications.filter(function (x) { return !x.handled; }).length], ["etabs", "Établissements", 0], ["membres", "Membres", 0], ["paiements", "Paiements", 0], ["versements", "Versements", 0], ["messages", "Messages et avis", a.messages.filter(function (x) { return !x.handled; }).length], ["reglages", "Paramètres", 0]];
+  var tab = SEC[D.admTab] ? D.admTab : "board";
+  var side = '<aside class="aside dark"><div class="a-brand"><span class="brand" dir="ltr" style="color:#fff;min-height:0"><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#FF6B35"/><rect x="7.5" y="7.5" width="11" height="11" rx="3" fill="none" stroke="#12263A" stroke-width="2.6"/></svg>gopass</span><span class="a-tag">Admin</span></div><nav aria-label="Administration">' + TABS.map(function (x) {
+    return '<button type="button" data-act="adm-tab" data-id="' + x[0] + '"' + (tab === x[0] ? ' aria-current="page"' : "") + "><span>" + x[1] + "</span>" + (x[2] ? '<span class="a-n num">' + x[2] + "</span>" : "") + "</button>"; }).join("") +
+    '</nav><div class="a-foot"><a href="#accueil">Voir le site</a><button type="button" data-act="logout">' + t("logout") + "</button></div></aside>";
+  var title = TABS.filter(function (x) { return x[0] === tab; })[0][1];
+  return '<div class="adm">' + side + '<div class="a-main">' + (tab === "board" ? admBoard(a) : '<h1>' + title + "</h1>" + SEC[tab]) + "</div></div>";
 };
 
 PAGES.faq = function () {
@@ -1262,7 +1411,9 @@ PAGES.confidentialite = function () {
 /* ================= Rendu ================= */
 function renderChrome() {
   var r = route();
-  if (r === "seance") { r = "cours"; } else if (r === "studio") { r = "studios"; }
+  if (r === "seance" || r === "studio" || r === "studios") { r = "cours"; }
+  document.body.classList.toggle("is-member", Boolean(isMember()));
+  document.body.classList.toggle("is-admin", route() === "admin" && Boolean(D.me && D.me.role === "admin"));
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   function link(id, key) { return '<a class="link" href="#' + id + '"' + (r === id ? ' aria-current="page"' : "") + ">" + t(key) + "</a>"; }
@@ -1274,13 +1425,13 @@ function renderChrome() {
     return '<button type="button" data-act="lang" data-id="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div>";
   var nav = document.getElementById("nav");
   nav.setAttribute("aria-label", t("navLabel"));
-  nav.innerHTML = link("cours", "nClasses") + link("studios", "nStudios") + (isMember() ? link("planning", "nPlanning") : "") + link("formules", "nPlans") + langs + acc;
+  nav.innerHTML = link("cours", "nSearch") + (isMember() ? link("planning", "nPlanning") : "") + link("formules", "nPlans") + langs + acc;
   document.getElementById("foot").innerHTML = '<div><span class="brand" dir="ltr" style="color:#fff;min-height:0">gopass</span></div><nav aria-label="' + t("footLabel") + '">' +
-    [["accueil", "nHome"], ["cours", "nClasses"], ["studios", "nStudios"], ["formules", "nPlans"], ["espace-studio", "nStudioSpace"], ["faq", "nFaq"], ["contact", "nContact"], ["confidentialite", "nPrivacy"]].map(function (x) {
+    [["accueil", "nHome"], ["cours", "nClasses"], ["studios", "nStudios"], ["formules", "nPlans"], ["partenaire", "becomePartner"], ["espace-studio", "nStudioSpace"], ["faq", "nFaq"], ["contact", "nContact"], ["confidentialite", "nPrivacy"]].map(function (x) {
       return '<a href="#' + x[0] + '">' + t(x[1]) + "</a>"; }).join("") + "</nav><p>" + t("rights") + "</p>";
   var tb = document.getElementById("tabbar");
   tb.setAttribute("aria-label", t("navLabel"));
-  tb.innerHTML = [["accueil", "nHome", "home"], ["cours", "nClasses", "search"], ["studios", "nStudios", "pin"], ["planning", "nPlanning", "cal"], ["compte", "nProfile", "user"]].map(function (x) {
+  tb.innerHTML = [["accueil", "nHome", "home"], ["cours", "nSearch", "search"], ["planning", "nPlanning", "cal"], ["compte", "nProfile", "user"]].map(function (x) {
     return '<a href="#' + x[0] + '"' + (r === x[0] ? ' aria-current="page"' : "") + ">" + ico(x[2], 22) + "<span>" + t(x[1]) + "</span></a>"; }).join("");
   document.title = "Gopass — " + t("tagline");
 }
@@ -1289,7 +1440,7 @@ function render(isNav) {
   var app = document.getElementById("app");
   app.innerHTML = D.ready ? PAGES[route()]() : '<div class="wrap page"><p class="notice">' + t("loading") + "</p></div>";
   if (isNav) { window.scrollTo(0, 0); try { app.focus({ preventScroll: true }); } catch (e) {} }
-  if (D.ready) { drawStudioMap(); drawPickMap(); refreshPriceInfo(); }
+  if (D.ready) { drawStudioMap(); drawPickMap(); drawMiniMap(); refreshPriceInfo(); }
 }
 /* Charge ce dont la page a besoin, puis l'affiche. */
 async function show(isNav) {
@@ -1356,6 +1507,14 @@ function baseMap(id, center, zoom) {
 }
 function pinIcon(label, me) { return window.L.divIcon({ className: "", html: '<span class="pin' + (me ? " me" : "") + '">' + esc(label) + "</span>", iconSize: [0, 0] }); }
 var ALGIERS = [36.7538, 3.0588];
+function drawMiniMap() {
+  var box = document.getElementById("minimap"); if (!box) { return; }
+  ensureLeaflet().then(function () {
+    if (box !== document.getElementById("minimap")) { return; }
+    var at = [Number(box.getAttribute("data-lat")), Number(box.getAttribute("data-lng"))], map = baseMap("minimap", at, 15);
+    window.L.marker(at, { icon: pinIcon(box.getAttribute("data-name")), interactive: false }).addTo(map);
+  }).catch(function () { box.hidden = true; });
+}
 function drawStudioMap() {
   var box = document.getElementById("map"); if (!box) { return; }
   var pts = D.studios.filter(function (x) { return x.lat != null && x.lng != null && (!D.favOnly || isFav(x.id)); });
@@ -1413,6 +1572,14 @@ var ACT = {
   fav: function (id) {
     if (!isMember()) { toast(t("favLogin")); return; }
     run(async function () { D.me = await api("POST", "/studios/" + id + "/favorite", { on: !isFav(id) }); render(false); });
+  },
+  "disc-go": function (id) { F.disc = id || ""; F.q = ""; F.studio = ""; go("cours"); },
+  "map-go": function () { D.studioView = "map"; go("studios"); },
+  "plan-tab": function (id) { D.planTab = id; render(false); },
+  "share-studio": function (id) {
+    var x = studioById(id), url = location.origin + "/#studio=" + id;
+    if (navigator.share) { navigator.share({ title: x ? x.name : "Gopass", url: url }).catch(function () {}); return; }
+    if (navigator.clipboard) { navigator.clipboard.writeText(url).then(function () { toast(t("refCopied")); }, function () {}); }
   },
   "fav-list": function () { D.favOnly = true; D.studioView = "list"; go("studios"); },
   "fav-only": function () { D.favOnly = !D.favOnly; render(false); },
@@ -1522,6 +1689,7 @@ var ACT = {
   "adm-reviews": function () { run(async function () { D.reviews = await api("GET", "/admin/reviews"); await show(false); }); },
   "adm-review-del": function (id) { confirmDlg("Supprimer cet avis ?", "<p>L'avis disparaît de la page du studio et de sa note. Cette action est définitive.</p>", "adm-review-del-yes", id); },
   "adm-review-del-yes": function (id) { closeDlg(); run(async function () { await api("DELETE", "/admin/reviews/" + id); D.reviews = await api("GET", "/admin/reviews"); D.logs = null; await loadPublic(); await show(false); }, "Avis supprimé."); },
+  "adm-tab": function (id) { D.admTab = id; render(false); window.scrollTo(0, 0); },
   "adm-kpi": function (id) { run(async function () { D.kpiDays = Number(id); D.kpi = await api("GET", "/admin/kpis?days=" + D.kpiDays); await show(false); }); },
   "adm-logs": function () { run(async function () { D.logs = await api("GET", "/admin/logs"); await show(false); }); },
   "adm-handled": function (id) { var p = id.split(":"); run(async function () { await api("POST", "/admin/handled", { kind: p[0], id: Number(p[1]) }); await show(false); }); },

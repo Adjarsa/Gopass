@@ -83,6 +83,30 @@ def kpis(db, days):
         ranked = sorted(counts.items(), key=lambda kv: (-kv[1], str(label(kv[0]))))[:5]
         return [{"name": label(k), "bookings": n} for k, n in ranked]
 
+    # --- par établissement : présence, note et montant à reverser sur la période
+    held = db.execute(select(ClassSession.id, ClassSession.studio_id, ClassSession.reference_price).where(
+        ClassSession.status == "open", ClassSession.starts_at >= start, ClassSession.starts_at < now)).all()
+    per = {}
+    if held:
+        info = {h.id: h for h in held}
+        for session_id, status, refunded in db.execute(select(Booking.session_id, Booking.status, Booking.refunded).where(
+                Booking.session_id.in_(info))).all():
+            h = info[session_id]
+            row = per.setdefault(h.studio_id, {"attended": 0, "no_show": 0, "due": 0})
+            owed = round(h.reference_price * rates.get(h.studio_id, settings.payout_rate))
+            if status == "attended":
+                row["attended"] += 1; row["due"] += owed
+            elif status == "booked":
+                row["no_show"] += 1; row["due"] += owed
+            elif status == "cancelled" and not refunded:
+                row["due"] += owed
+    notes = {sid: round(float(avg), 1) for sid, avg in db.execute(select(Review.studio_id, func.avg(Review.rating)).group_by(Review.studio_id)).all()}
+    areas = dict(db.execute(select(Studio.id, Studio.area)).all())
+    ranked = sorted(set(by_studio) | set(per), key=lambda k: (-by_studio.get(k, 0), names.get(k, "")))[:8]
+    studio_table = [{"name": names.get(k, ""), "area": areas.get(k) or "", "bookings": by_studio.get(k, 0),
+                     "attendance_rate": _rate(per.get(k, {}).get("attended", 0), per.get(k, {}).get("attended", 0) + per.get(k, {}).get("no_show", 0)),
+                     "rating": notes.get(k), "due": per.get(k, {}).get("due", 0)} for k in ranked]
+
     # --- situation à l'instant
     credits = db.scalar(select(func.coalesce(func.sum(User.credits), 0)).where(User.role == "member", User.is_active))
     upcoming = db.execute(select(func.count(), func.coalesce(func.sum(ClassSession.gopass_spots), 0)).where(
@@ -104,4 +128,4 @@ def kpis(db, days):
     return {"days": days, "from": start.strftime("%Y-%m-%d"), "to": now.strftime("%Y-%m-%d"), "step": step,
             "period": _period(db, start, end, now, rates), "previous": _period(db, prev_start, start, now, rates),
             "now": now_state, "series": buckets,
-            "top_studios": top(by_studio, lambda k: names.get(k, "")), "top_disciplines": top(by_disc, lambda k: k)}
+            "top_studios": top(by_studio, lambda k: names.get(k, "")), "studio_table": studio_table, "top_disciplines": top(by_disc, lambda k: k)}
