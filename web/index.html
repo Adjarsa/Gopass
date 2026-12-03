@@ -2,10 +2,16 @@
 <html lang="fr" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Gopass — Un seul pass. Tous vos studios.</title>
 <meta name="description" content="Gopass : un seul abonnement pour réserver vos cours de sport et de bien-être dans tous les studios partenaires, partout en Algérie.">
-<meta name="theme-color" content="#12263A">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Gopass">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="apple-touch-icon" href="/icons/gopass-180.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='3' width='26' height='26' rx='8' fill='%23FF6B35'/%3E%3Crect x='11' y='11' width='10' height='10' rx='3' fill='none' stroke='%2312263A' stroke-width='3'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -399,10 +405,10 @@ body.is-admin header.top,body.is-admin footer,body.is-admin .tabbar{display:none
   #toast{bottom:80px}
   dialog{margin:auto auto 0;max-width:100%;border-radius:16px 16px 0 0;max-height:92vh;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
   .ticket .t-mid{grid-template-columns:112px minmax(0,1fr);column-gap:14px}.ticket .t-qr svg{width:112px;height:112px}.ticket .t-code{font-size:20px}
-  .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;position:fixed;inset-inline:14px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 6px 22px rgba(18,38,58,.12)}
+  .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;position:fixed;inset-inline:14px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 12px));z-index:20;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 6px 22px rgba(18,38,58,.12)}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px;justify-content:center;text-decoration:none;font-size:12px;font-weight:400;color:var(--muted);border-radius:999px}
   .tabbar a[aria-current="page"]{color:var(--ink);font-weight:600;background:var(--mist)}.tabbar a[aria-current="page"] svg{color:var(--accent)}
-  body{padding-bottom:92px}
+  body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}
   body.is-member header.top,body.is-member footer{display:none}
   .fab{bottom:calc(92px + env(safe-area-inset-bottom))}
   .buybar,.buybar.row2{bottom:calc(84px + env(safe-area-inset-bottom))}
