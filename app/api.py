@@ -16,8 +16,8 @@ from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from . import logic, push
-from .core import (COOKIE, IS_SQLITE, PLACE_KINDS, TOKEN_DAYS, AdminLog, ApplicationDetail, Booking, ClassSession, ContactMessage, StudioContact, StudioPlace,
+from . import logic, push, whatsapp
+from .core import (COOKIE, IS_SQLITE, PLACE_KINDS, MemberPhone, TOKEN_DAYS, AdminLog, ApplicationDetail, Booking, ClassSession, ContactMessage, StudioContact, StudioPlace,
                    CreditEntry, Favorite, Payment, Payout, Plan, PriceGuide, Review, Series, Waitlist, Studio, StudioApplication, User, check_password, get_db,
                    hash_password, make_reset_token, make_token, now_local, read_reset_token, read_token, settings, RESET_MINUTES)
 
@@ -108,6 +108,8 @@ def out_me(db, user):
             "plan_expires": user.plan_expires_at.isoformat() if user.plan_expires_at else None,
             "studio_id": user.studio_id, "bookings": [out_booking(b) for b in bookings]}
     if user.role == "member":
+        phone = db.get(MemberPhone, user.id)
+        data["whatsapp"] = {"phone": phone.phone if phone else "", "ok": bool(phone and phone.whatsapp_ok)}
         reviewed = set(db.scalars(select(Review.booking_id).where(Review.user_id == user.id)).all())
         for b in data["bookings"]:
             b["can_review"] = b["status"] == "attended" and b["id"] not in reviewed
@@ -139,7 +141,7 @@ def config(db: Session = Depends(get_db)):
     guides = {g.discipline: {"min": g.min_price, "max": g.max_price} for g in db.scalars(select(PriceGuide)).all()}
     return {"credit_value": settings.credit_value, "price_guides": guides, "cancel_hours": settings.cancel_hours, "online_payment": bool(settings.chargily_secret_key),
             "window_days": settings.window_days, "disciplines": logic.all_disciplines(db), "mail": settings.mail_enabled,
-            "referral_credits": settings.referral_credits, "push": push.enabled()}
+            "referral_credits": settings.referral_credits, "push": push.enabled(), "whatsapp": whatsapp.enabled()}
 
 
 @router.get("/plans")
@@ -287,6 +289,33 @@ def me(user: User = Depends(current_user), db: Session = Depends(get_db)):
     return out_me(db, user)
 
 
+class WhatsappIn(BaseModel):
+    phone: str = Field(default="", max_length=24)
+    ok: bool = False
+
+
+@router.put("/me/whatsapp")
+def set_whatsapp(data: WhatsappIn, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    """Le membre donne son numéro et accepte, ou refuse, d'être prévenu sur WhatsApp. Refuser efface le numéro."""
+    if user.role != "member":
+        raise HTTPException(403, "eForbidden")
+    row = db.get(MemberPhone, user.id)
+    if not data.ok:
+        if row:
+            db.delete(row)
+        db.commit()
+        return out_me(db, user)
+    number = whatsapp.clean_number(data.phone)
+    if not number:
+        raise HTTPException(422, "badPhone")
+    if not row:
+        row = MemberPhone(user_id=user.id)
+        db.add(row)
+    row.phone, row.whatsapp_ok, row.updated_at = number, True, now_local()
+    db.commit()
+    return out_me(db, user)
+
+
 class PasswordIn(BaseModel):
     current: str = Field(min_length=1, max_length=128)
     new: str = Field(min_length=8, max_length=128)
@@ -395,6 +424,7 @@ def create_booking(data: BookIn, tasks: BackgroundTasks, user: User = Depends(cu
     s = booking.session
     tasks.add_task(logic.send_mail, user.email, "booked", user.lang, title=s.title,
                    when=s.starts_at.strftime("%d/%m/%Y %H:%M"), studio=s.studio.name, code=booking.code)
+    tasks.add_task(push.notify, user.id, "booked", title=s.title, when=s.starts_at.strftime("%d/%m %H:%M"), studio=s.studio.name)
     db.refresh(user)
     return out_me(db, user)
 

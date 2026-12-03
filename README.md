@@ -77,6 +77,25 @@ Les e-mails (lien « mot de passe oublié », confirmation de réservation, annu
 
 Tant que ces variables sont absentes, « Mot de passe oublié ? » invite à écrire depuis la page Contact. Le lien envoyé est valable 30 minutes, ne sert qu'une fois, et les demandes sont limitées à 3 par heure et par adresse.
 
+## Brancher WhatsApp
+
+Les membres qui donnent leur numéro et leur accord dans « Mon compte » reçoivent sur WhatsApp : la confirmation de réservation, le rappel avant le cours, la place libérée en liste d'attente, l'annulation d'une séance par le studio et l'expiration prochaine des crédits.
+
+1. Créer un compte WhatsApp Business chez Meta (business.facebook.com) et y ajouter un numéro réservé à Gopass.
+2. Dans WhatsApp Manager, créer ces cinq modèles, catégorie « Utilitaire », chacun en français (`fr`), anglais (`en`) et arabe (`ar`), puis attendre leur approbation :
+
+| Nom du modèle | Texte français | Variables |
+|---|---|---|
+| `gopass_reservation` | Votre réservation est confirmée : {{1}}, le {{2}}, chez {{3}}. Votre QR code est dans votre compte Gopass. | cours, date et heure, studio |
+| `gopass_rappel` | C'est bientôt l'heure : {{1}} à {{2}}, chez {{3}}. Pensez à votre QR code. | cours, heure, studio |
+| `gopass_place_liberee` | Une place s'est libérée : vous êtes inscrit à {{1}}, le {{2}}. | cours, date et heure |
+| `gopass_seance_annulee` | {{1}} a annulé {{2}} du {{3}}. Vos crédits vous sont rendus. | studio, cours, date et heure |
+| `gopass_credits_expirent` | Il vous reste {{1}} crédits Gopass, valables jusqu'au {{2}}. | crédits, date |
+
+3. Dans Railway : `WHATSAPP_TOKEN` (jeton permanent d'un utilisateur système) et `WHATSAPP_PHONE_ID` (identifiant du numéro d'envoi).
+
+Les noms et l'ordre des variables doivent être exactement ceux du tableau. Meta facture chaque message de modèle délivré, selon le pays du destinataire. L'envoi a été écrit d'après la documentation de Meta et testé avec un faux serveur, pas avec un vrai compte.
+
 ## Brancher Chargily Pay
 
 1. Ouvrir un compte Chargily Pay et récupérer la **clé secrète**.

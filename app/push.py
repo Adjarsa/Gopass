@@ -10,6 +10,7 @@ import jwt
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
+from . import whatsapp
 from .core import Booking, ClassSession, DeviceToken, PushSent, SessionLocal, User, now_local, settings
 
 TEXT = {
@@ -72,9 +73,14 @@ def deliver(token, title, body, route):
     return "error"
 
 
+def any_enabled():
+    """Vrai si au moins un canal de notification est branché : applications (Firebase) ou WhatsApp."""
+    return enabled() or whatsapp.enabled()
+
+
 def notify(user_id, kind, route="compte", **values):
-    """Notifie tous les appareils d'un utilisateur. Ne fait jamais échouer l'action en cours."""
-    if not enabled():
+    """Notifie un utilisateur sur ses appareils et, s'il l'a accepté, sur WhatsApp. Ne fait jamais échouer l'action en cours."""
+    if not any_enabled():
         return 0
     sent = 0
     try:
@@ -82,14 +88,16 @@ def notify(user_id, kind, route="compte", **values):
             user = db.get(User, user_id)
             if not user or not user.is_active:
                 return 0
-            title, body = TEXT[kind].get(user.lang, TEXT[kind]["fr"])
-            for row in db.scalars(select(DeviceToken).where(DeviceToken.user_id == user_id)).all():
-                result = deliver(row.token, title, body.format(**values), route)
-                if result == "ok":
-                    sent += 1
-                elif result == "gone":
-                    db.delete(row)
-            db.commit()
+            if enabled() and kind in TEXT:
+                title, body = TEXT[kind].get(user.lang, TEXT[kind]["fr"])
+                for row in db.scalars(select(DeviceToken).where(DeviceToken.user_id == user_id)).all():
+                    result = deliver(row.token, title, body.format(**values), route)
+                    if result == "ok":
+                        sent += 1
+                    elif result == "gone":
+                        db.delete(row)
+                db.commit()
+            sent += whatsapp.notify(db, user, kind, values)
     except Exception as exc:
         print("push error:", type(exc).__name__)
     return sent
@@ -108,7 +116,7 @@ def once(db, kind, ref):
 
 def send_due():
     """Rappels à envoyer maintenant : cours dans moins de deux heures, formule qui expire dans trois jours."""
-    if not enabled():
+    if not any_enabled():
         return 0
     now, sent = now_local(), 0
     with SessionLocal() as db:

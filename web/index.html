@@ -144,6 +144,8 @@ p.ok[role="status"]{background:var(--teal-soft);padding:12px 14px;border-radius:
 .stat{display:flex;flex-wrap:wrap;gap:12px}
 .stat>div{flex:1 1 150px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .stat>div>.small{display:block}
+.check{display:flex;align-items:flex-start;gap:12px;min-height:44px;font-size:15px;cursor:pointer}
+.check input{flex:0 0 auto;width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)}
 .kchart{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .kbars{display:flex;align-items:flex-end;gap:2px;height:140px;border-bottom:1px solid var(--line2)}
 .kbar{flex:1 1 0;min-width:0;height:100%;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;border-radius:4px 4px 0 0}
@@ -508,6 +510,11 @@ reviewOk: ["Merci, votre avis est publié.", "Thank you, your review is posted."
 eReviewNo: ["Un avis se donne après une séance à laquelle vous avez assisté.", "You can review after a class you attended.", "يمكنك التقييم بعد حصة حضرتها."], eReviewDone: ["Vous avez déjà donné votre avis sur cette séance.", "You already reviewed this class.", "لقد قيّمت هذه الحصة من قبل."],
 onN: ["sur", "from", "من"], upcomingAt: ["Prochains cours", "Upcoming classes", "الحصص القادمة"], aboutStudio: ["À propos du studio", "About the studio", "عن الاستوديو"],
 notFound: ["Cette page n'est plus disponible.", "This page is no longer available.", "هذه الصفحة لم تعد متاحة."],
+waT: ["Notifications WhatsApp", "WhatsApp notifications", "إشعارات واتساب"],
+waP: ["Recevez sur WhatsApp la confirmation de vos réservations, un rappel avant chaque cours et les changements de dernière minute.", "Get your booking confirmations, a reminder before each class and last-minute changes on WhatsApp.", "استقبل على واتساب تأكيد حجوزاتك وتذكيرًا قبل كل حصة والتغييرات الطارئة."],
+waOn: ["Activées sur le", "Turned on for", "مفعّلة على الرقم"], waPhone: ["Numéro WhatsApp", "WhatsApp number", "رقم واتساب"],
+waOk: ["J'accepte de recevoir les notifications Gopass sur WhatsApp.", "I agree to receive Gopass notifications on WhatsApp.", "أوافق على استقبال إشعارات Gopass على واتساب."],
+waSaved: ["Notifications WhatsApp activées.", "WhatsApp notifications turned on.", "تم تفعيل إشعارات واتساب."], waOff: ["Notifications WhatsApp désactivées. Votre numéro est effacé.", "WhatsApp notifications turned off. Your number has been deleted.", "تم إيقاف إشعارات واتساب وحُذف رقمك."],
 refTitle: ["Invitez une amie", "Invite a friend", "ادعُ صديقة"], refShare: ["Partager mon lien", "Share my link", "شارك رابطي"], refCopied: ["Lien copié.", "Link copied.", "تم نسخ الرابط."],
 refP1: ["Vous recevez chacune", "You each get", "تحصل كل منكما على"], refP2: ["dès sa première formule.", "as soon as she buys her first plan.", "عند شرائها أول اشتراك."],
 refText: ["Rejoins-moi sur Gopass : un seul pass pour tous les studios.", "Join me on Gopass: one pass for every studio.", "انضمي إليّ على Gopass: بطاقة واحدة لكل الاستوديوهات."],
@@ -954,12 +961,16 @@ PAGES.compte = function () {
     return '<a class="tt-row" style="grid-template-columns:minmax(0,1fr) auto" href="#studio=' + x.id + '"><span class="tt-main"><span class="tt-title">' + esc(x.name) + '</span><span class="tt-place">' + esc(x.area ? x.area + ", " + x.city : x.city) + '</span></span><span class="tt-side">' + rating(x) + "</span></a>"; }).join("");
   var pushBox = NATIVE && D.cfg.push && PUSH.state && PUSH.state !== "granted" && PUSH.state !== "off" ? '<section class="notice" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px"><div style="flex:1 1 220px"><b>' + t("pushT") + '</b><p class="small">' + t("pushP") + '</p></div><button class="btn small dark" data-act="push-on">' + t("pushOn") + "</button></section>" : "";
   var refBox = me.referral ? '<section class="notice" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px"><div style="flex:1 1 220px"><b>' + t("refTitle") + '</b><p class="small">' + t("refP1") + " " + credits(me.referral.credits) + " " + t("refP2") + '</p></div><button class="btn small" data-act="ref-share">' + t("refShare") + "</button></section>" : "";
+  var wa = me.whatsapp || { phone: "", ok: false };
+  var waBox = D.cfg.whatsapp ? '<section class="notice" style="padding:16px"><b>' + t("waT") + '</b><p class="small">' + (wa.ok ? t("waOn") + ' <span dir="ltr">' + esc(wa.phone) + "</span>" : t("waP")) + "</p>" +
+    '<form class="stack" data-form="whatsapp" novalidate style="margin-top:12px">' + field("wa-phone", t("waPhone"), 'name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="0550 12 34 56" value="' + esc(wa.phone) + '"') +
+    '<label class="check"><input type="checkbox" name="ok"' + (wa.ok ? " checked" : "") + "> <span>" + t("waOk") + '</span></label><button class="btn dark" type="submit">' + t("save") + "</button>" + note("whatsapp") + "</form></section>" : "";
   return '<div class="wrap page narrow"><h1>' + t("hello") + " " + esc(me.name) + "</h1>" + wallet + pushBox +
     (first ? ticket : "<h2>" + t("upcoming") + '</h2><div class="empty"><p>' + t("noUpcoming") + '</p><a class="btn dark" href="#cours">' + t("ctaClasses") + "</a></div>") +
     (rest.length ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("otherBookings") + "</h2></div>" + rest.map(row).join("") + "</div>" : "") +
     (waits ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("waitTitle") + "</h2></div>" + waits + "</div>" : "") +
     (hist.length ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("history") + "</h2></div>" + hist.map(row).join("") + "</div>" : "") +
-    (favs ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("favTitle") + "</h2></div>" + favs + "</div>" : "") + refBox +
+    (favs ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("favTitle") + "</h2></div>" + favs + "</div>" : "") + waBox + refBox +
     "<details><summary>" + t("settings") + '</summary><div class="inner" style="display:flex;flex-direction:column;gap:16px">' + pwForm() +
     '<div class="row"><button class="btn small" data-act="logout">' + t("logout") + '</button><button class="btn small danger" data-act="del-account">' + t("delAccount") + "</button></div></div></details></div>";
 };
@@ -1519,6 +1530,12 @@ var FORMS = {
     var cur = f.elements.current.value, nw = f.elements["new"].value;
     if (!cur) { return bad("required"); } if (nw.length < 8) { return bad("eShortPw"); }
     await api("POST", "/auth/password", { current: cur, new: nw }); return { ok: true, text: t("pwOk") };
+  } },
+  whatsapp: { key: "whatsapp", run: async function (f) {
+    var ok = f.elements.ok.checked, phone = val(f, "phone"), digits = phone.replace(/\D/g, "");
+    if (ok && (!/^\+?[0-9 ().-]+$/.test(phone) || digits.length < 9 || digits.length > 15)) { return bad("badPhone"); }
+    D.me = await api("PUT", "/me/whatsapp", { phone: ok ? phone : "", ok: ok });
+    return { ok: true, text: t(ok ? "waSaved" : "waOff") };
   } },
   partner: { key: "partner", run: async function (f) {
     var b = { kind: val(f, "kind"), name: val(f, "name"), disciplines: val(f, "disciplines"), city: val(f, "city"), area: val(f, "area"), address: val(f, "address"),

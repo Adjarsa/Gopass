@@ -38,6 +38,10 @@ class Settings:
     referral_credits = int(_env("REFERRAL_CREDITS", "0"))  # crédits offerts au parrain et au filleul ; 0 = parrainage fermé
     # Notifications push des applications : contenu du fichier « compte de service » de Firebase (JSON), tel quel.
     firebase_service_account = _env("FIREBASE_SERVICE_ACCOUNT")
+    # WhatsApp (API officielle de Meta). Sans ces deux valeurs, aucun message WhatsApp n'est envoyé.
+    whatsapp_token = _env("WHATSAPP_TOKEN")
+    whatsapp_phone_id = _env("WHATSAPP_PHONE_ID")
+    whatsapp_api_version = _env("WHATSAPP_API_VERSION", "v23.0")
     brevo_api_key = _env("BREVO_API_KEY")  # envoi par API HTTPS (Railway bloque SMTP hors offre Pro)
 
     @property
@@ -367,6 +371,16 @@ class DeviceToken(Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), index=True)
     token: Mapped[str] = mapped_column(String(400), unique=True)
     platform: Mapped[str] = mapped_column(String(10), default="")
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+
+
+class MemberPhone(Base):
+    """Numéro WhatsApp d'un membre et son accord pour y recevoir les notifications. Table à part : la table des
+    comptes existe déjà en production et create_all n'y ajoute pas de colonnes."""
+    __tablename__ = "member_phones"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    phone: Mapped[str] = mapped_column(String(20), default="")
+    whatsapp_ok: Mapped[bool] = mapped_column(Boolean, default=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
 
 

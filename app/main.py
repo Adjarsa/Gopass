@@ -99,7 +99,7 @@ async def lifespan(app):
     Base.metadata.create_all(engine)
     widen_disciplines()
     seed()
-    task = asyncio.create_task(reminders()) if push.enabled() else None
+    task = asyncio.create_task(reminders()) if push.any_enabled() else None
     yield
     if task:
         task.cancel()

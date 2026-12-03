@@ -634,3 +634,59 @@ def test_full_partner_application():
         assert "phone" not in public and "contact_name" not in public      # le téléphone reste réservé à l'administration
         with core.SessionLocal() as db:
             assert db.scalar(select(core.User.name).where(core.User.email == "atlas@salle.dz")) == "Karim M."
+
+
+def test_whatsapp_notifications(monkeypatch):
+    """WhatsApp : numéro et accord du membre, modèle envoyé à la réservation, rien sans accord ni sans réglage."""
+    from app import push, whatsapp
+    for raw, clean in (("0550 12 34 56", "+213550123456"), ("+213 (0)550-12.34.56", "+213550123456"), ("00213770112233", "+213770112233"),
+                       ("213661223344", "+213661223344"), ("+33 6 12 34 56 78", "+33612345678"), ("0212345678", None), ("abc", None), ("055", None)):
+        assert whatsapp.clean_number(raw) == clean, raw
+    sent = []
+
+    class Reply:
+        status_code, text = 200, "{}"
+
+    def fake_post(url, **kw):
+        sent.append((url, kw["json"], kw["headers"]))
+        return Reply()
+
+    monkeypatch.setattr(whatsapp.httpx, "post", fake_post)
+    with client() as admin, client() as member:
+        login(admin, "admin@test.dz")
+        r = member.post("/api/auth/register", json={"name": "Wafa", "email": "wafa@test.dz", "password": "motdepasse1", "lang": "ar"})
+        assert r.status_code == 200 and r.json()["whatsapp"] == {"phone": "", "ok": False}
+        uid = r.json()["id"]
+        assert member.get("/api/config").json()["whatsapp"] is False
+        assert member.put("/api/me/whatsapp", json={"phone": "12", "ok": True}).status_code == 422
+        assert admin.put("/api/me/whatsapp", json={"phone": "0550123456", "ok": True}).status_code == 403
+        assert member.put("/api/me/whatsapp", json={"phone": "0550 12 34 56", "ok": True}).json()["whatsapp"] == {"phone": "+213550123456", "ok": True}
+        # --- non réglé : rien ne part, même avec l'accord
+        assert push.notify(uid, "reminder", title="Yoga", time="18:00", studio="Zen") == 0 and sent == []
+        monkeypatch.setattr(core.settings, "whatsapp_token", "jeton-de-test")
+        monkeypatch.setattr(core.settings, "whatsapp_phone_id", "1234567890")
+        assert member.get("/api/config").json()["whatsapp"] is True
+        assert push.notify(uid, "reminder", title="Yoga", time="18:00", studio="Zen") == 1
+        url, body, headers = sent[-1]
+        assert url == "https://graph.facebook.com/v23.0/1234567890/messages" and headers["Authorization"] == "Bearer jeton-de-test"
+        assert body["to"] == "213550123456" and body["type"] == "template"
+        assert body["template"]["name"] == "gopass_rappel" and body["template"]["language"] == {"code": "ar"}
+        assert [p["text"] for p in body["template"]["components"][0]["parameters"]] == ["Yoga", "18:00", "Zen"]
+        # --- une réservation envoie la confirmation
+        plan = admin.get("/api/admin/overview").json()["plans"][0]["id"]
+        assert admin.post("/api/admin/payments/cash", json={"email": "wafa@test.dz", "plan_id": plan}).status_code == 200
+        target = [s for s in member.get("/api/sessions").json() if s["left"] > 0 and s["credits"] <= 5][0]
+        before = len(sent)
+        assert member.post("/api/bookings", json={"session_id": target["id"]}).status_code == 200
+        assert len(sent) == before + 1 and sent[-1][1]["template"]["name"] == "gopass_reservation"
+        assert sent[-1][1]["template"]["components"][0]["parameters"][0]["text"] == target["title"]
+        # --- un refus de Meta ne fait rien échouer
+        Reply.status_code = 400
+        assert push.notify(uid, "wait_ok", title="Yoga", when="03/12 18:00") == 0
+        Reply.status_code = 200
+        # --- retirer son accord efface le numéro et arrête les envois
+        assert member.put("/api/me/whatsapp", json={"phone": "", "ok": False}).json()["whatsapp"] == {"phone": "", "ok": False}
+        with core.SessionLocal() as db:
+            assert db.get(core.MemberPhone, uid) is None
+        before = len(sent)
+        assert push.notify(uid, "reminder", title="Yoga", time="18:00", studio="Zen") == 0 and len(sent) == before
