@@ -115,4 +115,15 @@ def health():
     return {"ok": True}
 
 
-app.mount("/", StaticFiles(directory=WEB, html=True), name="web")
+class FreshPages(StaticFiles):
+    """La page du site est revérifiée à chaque visite : après une mise à jour, personne ne garde l'ancienne version.
+    Le navigateur ne la retélécharge que si elle a changé. Les autres fichiers (polices, carte) restent en cache."""
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if path in ("", ".") or path.endswith(".html") or response.headers.get("content-type", "").startswith("text/html"):
+            response.headers["Cache-Control"] = "no-cache"
+        return response
+
+
+app.mount("/", FreshPages(directory=WEB, html=True), name="web")
