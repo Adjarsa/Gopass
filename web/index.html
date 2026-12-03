@@ -144,6 +144,42 @@ p.ok[role="status"]{background:var(--teal-soft);padding:12px 14px;border-radius:
 .stat{display:flex;flex-wrap:wrap;gap:12px}
 .stat>div{flex:1 1 150px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .stat>div>.small{display:block}
+.railsec{display:flex;flex-direction:column;gap:6px;min-width:0}.railsec h2{font-size:22px;letter-spacing:-.02em}
+.rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-20px;padding:10px 20px 6px;scroll-padding-inline:20px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}.rail .pcard{flex:0 0 min(70vw,272px);scroll-snap-align:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:28px 20px}
+.pcard{position:relative;min-width:0}
+.pc-link{display:flex;flex-direction:column;gap:3px;text-decoration:none;color:var(--ink);min-width:0}
+.pc-img{position:relative;display:block;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:var(--mist);margin-bottom:8px}
+.pc-img.wide{aspect-ratio:16/10}
+.pc-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}
+.pc-link:hover .pc-img img{transform:scale(1.04)}.pc-link:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:16px}
+.ph{width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--ink)}
+.ph0{background:#E7EEF3}.ph1{background:#DCEFEC}.ph2{background:#FFE7DC}
+.pc-tag{position:absolute;inset-inline-start:10px;bottom:10px;background:#fff;color:var(--ink);font-size:13px;font-weight:600;padding:5px 10px;border-radius:999px}
+.pc-name{font-size:18px;font-weight:500;line-height:1.25;overflow-wrap:anywhere}
+.pc-sub{font-size:14px;color:var(--muted);overflow-wrap:anywhere}.pc-sub b{color:var(--ink);font-weight:600}
+.pc-new{font-size:13px;font-weight:600;color:var(--teal)}.pc-n{font-weight:400;color:var(--muted)}
+.pcard .rate{gap:4px}.pcard .tt-state{margin-top:2px}
+.pc-heart{position:absolute;top:8px;inset-inline-end:8px;background:#fff;border-radius:50%;box-shadow:0 1px 4px rgba(18,38,58,.18)}
+.iconbtn{flex:none;width:48px;height:48px;border-radius:50%;background:var(--mist);color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.promo{background:var(--ink);color:#fff;border-radius:18px;padding:22px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.promo>div{flex:1 1 220px;display:flex;flex-direction:column;gap:4px}.promo b{font-size:18px}.promo p{color:#C9D3DC;font-weight:300}
+.nextup{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:16px;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:18px;text-decoration:none;color:var(--ink);background:#fff}
+.nu-when{display:flex;flex-direction:column;align-items:center;gap:2px;padding-inline-end:16px;border-inline-end:1px solid var(--line)}.nu-when b{font-size:22px}.nu-when span{font-size:13px;color:var(--muted)}
+.nu-main{display:flex;flex-direction:column;gap:2px;min-width:0}.nu-main b{font-weight:500;font-size:17px;overflow-wrap:anywhere}
+.nu-go{width:44px;height:44px;border-radius:50%;background:var(--accent);color:var(--ink);display:flex;align-items:center;justify-content:center}
+.who{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;padding-top:8px}.who h1{font-size:28px}
+.avatar{width:96px;height:96px;border-radius:50%;background:var(--mist);display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:600;margin-bottom:8px}
+.page.narrow .wallet{max-width:none}
+.menu{display:flex;flex-direction:column}
+.menu a,.mfold>summary{display:grid;grid-template-columns:28px minmax(0,1fr) auto 18px;gap:14px;align-items:center;min-height:64px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line);cursor:pointer;list-style:none}
+.mfold>summary::-webkit-details-marker{display:none}
+.m-ico{display:flex}.m-label{font-size:18px;font-weight:500}.m-n{grid-column:3;color:var(--muted);font-size:16px}.m-chev{grid-column:4;display:flex;color:var(--muted)}
+.mfold>summary::after{content:none}
+[dir="rtl"] .m-chev svg,[dir="rtl"] .nu-go svg{transform:scaleX(-1)}
+.mfold{margin-top:-26px}.mfold[open]>summary .m-chev svg{transform:rotate(90deg)}.mfold .inner{padding:18px 0 4px}
+.hollow{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;padding:56px 0 24px}.hollow b{font-size:20px;margin-top:12px}.hollow .btn{margin-top:14px}
 .check{display:flex;align-items:flex-start;gap:12px;min-height:44px;font-size:15px;cursor:pointer}
 .check input{flex:0 0 auto;width:22px;height:22px;margin:2px 0 0;accent-color:var(--ink)}
 .kchart{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
@@ -280,7 +316,7 @@ html[dir="rtl"] .flip{transform:scaleX(-1)}
   #toast{bottom:80px}
   dialog{margin:auto auto 0;max-width:100%;border-radius:16px 16px 0 0;max-height:92vh;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
   .ticket .t-mid{grid-template-columns:112px minmax(0,1fr);column-gap:14px}.ticket .t-qr svg{width:112px;height:112px}.ticket .t-code{font-size:20px}
-  .tabbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:fixed;inset-inline:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  .tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;inset-inline:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
   .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:60px;justify-content:center;text-decoration:none;font-size:12px;font-weight:400;color:var(--muted);border-top:3px solid transparent}
   .tabbar a[aria-current="page"]{color:var(--ink);font-weight:600;border-top-color:var(--accent)}
 }
@@ -560,7 +596,15 @@ nextBooking: ["Prochaine séance", "Next class", "الحصة القادمة"], o
 codeHint: ["Code à présenter à l'accueil", "Code to show at the front desk", "الرمز الذي تُظهره عند الاستقبال"],
 enlarge: ["Agrandir le code", "Enlarge the code", "تكبير الرمز"],
 settings: ["Mot de passe et compte", "Password and account", "كلمة المرور والحساب"],
-nPass: ["Mon pass", "My pass", "بطاقتي"],
+nPass: ["Mon pass", "My pass", "بطاقتي"], nPlanning: ["Planning", "Schedule", "مواعيدي"], nProfile: ["Profil", "Profile", "حسابي"],
+forYou: ["Pour vous", "For you", "لك"], seeAllShort: ["Tout voir", "See all", "عرض الكل"], newPlace: ["Nouveau", "New", "جديد"], on: ["Activées", "On", "مفعّلة"],
+rNext: ["Prochains cours", "Upcoming classes", "الحصص القادمة"], rNextP: ["Des séances qui n'attendent que vous.", "Classes waiting for you.", "حصص في انتظارك."],
+rPlaces: ["Studios à découvrir", "Studios to discover", "استوديوهات للاكتشاف"], rPlacesP: ["Tous accessibles avec votre pass.", "All included in your pass.", "كلها متاحة باشتراكك."],
+rBest: ["Les mieux notés", "Top rated", "الأعلى تقييمًا"], rFavs: ["Vos favoris", "Your favourites", "مفضلتك"],
+promoT: ["Vous n'avez plus de crédits", "You are out of credits", "لم يبقَ لديك رصيد"], promoP: ["Choisissez une formule pour réserver vos prochaines séances.", "Choose a plan to book your next classes.", "اختر اشتراكًا لحجز حصصك القادمة."],
+mBookings: ["Réservations", "Bookings", "الحجوزات"], mFavs: ["Studios enregistrés", "Saved studios", "الاستوديوهات المحفوظة"], mSettings: ["Paramètres", "Settings", "الإعدادات"],
+plEmptyT: ["Il est temps de réserver", "Time to book", "حان وقت الحجز"], plEmptyGo: ["Voir les cours", "Browse classes", "تصفّح الحصص"],
+plLoginT: ["Vos réservations au même endroit", "All your bookings in one place", "كل حجوزاتك في مكان واحد"], plLoginP: ["Connectez-vous pour retrouver vos séances et vos QR codes.", "Log in to find your classes and QR codes.", "سجّل الدخول للعثور على حصصك ورموز QR."],
 fgLink: ["Mot de passe oublié ?", "Forgot your password?", "نسيت كلمة المرور؟"],
 fgTitle: ["Mot de passe oublié", "Forgot password", "نسيت كلمة المرور"],
 fgP: ["Saisissez l'e-mail de votre compte : nous vous envoyons un lien pour choisir un nouveau mot de passe.", "Enter your account email: we will send you a link to choose a new password.", "أدخل البريد الإلكتروني لحسابك: سنرسل إليك رابطًا لاختيار كلمة مرور جديدة."],
@@ -597,6 +641,12 @@ cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M1
 pin: '<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
 user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
 coin: '<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9"/>',
+search: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>',
+heart: '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.500 15.4 12 20 12 20z"/>',
+chev: '<path d="m9 5 7 7-7 7"/>',
+gear: '<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.600l2.100 2.100M16.3 16.3l2.100 2.100M5.6 18.4l2.100-2.100M16.3 7.700l2.100-2.100"/>',
+gift: '<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M3 7h18v3H3zM12 7v13M12 7c-1.500-4-6-3.500-5-1 .5 1 3 1 5 1zm0 0c1.500-4 6-3.500 5-1-.5 1-3 1-5 1z"/>',
+chat: '<path d="M4 5h16v11H9l-5 4z"/>',
 qr: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM21 14v7M14 21h3"/>'
 };
 function ico(name, size) { return '<svg viewBox="0 0 24 24" width="' + (size || 24) + '" height="' + (size || 24) + '" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + "</svg>"; }
@@ -608,7 +658,7 @@ boxe: ["Boxe", "Boxing", "ملاكمة"], danse: ["Danse", "Dance", "رقص"], n
 cross: ["Cross-training", "Cross-training", "كروس ترينينغ"], stretching: ["Stretching", "Stretching", "تمدّد"]
 };
 var LANGS = ["fr", "en", "ar"], LOCALE = ["fr-FR", "en-GB", "ar-DZ"];
-var ROUTES = ["accueil", "cours", "studios", "formules", "compte", "espace-studio", "admin", "faq", "contact", "confidentialite"];
+var ROUTES = ["accueil", "cours", "studios", "planning", "formules", "compte", "espace-studio", "admin", "faq", "contact", "confidentialite"];
 
 /* ================= État (chargé depuis le serveur) ================= */
 var D = { me: null, plans: [], studios: [], sessions: [], cfg: {}, dash: null, statement: null, adm: null, members: null, statements: null, ready: false };
@@ -737,6 +787,27 @@ function heart(x, cls) {
   var on = isFav(x.id);
   return '<button type="button" class="' + (cls || "heart") + '" data-act="fav" data-id="' + x.id + '" aria-pressed="' + on + '" aria-label="' + t(on ? "favDel" : "favAdd") + " : " + esc(x.name) + '"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16.5s-6-3.6-6-8a3.4 3.4 0 0 1 6-2.1 3.4 3.4 0 0 1 6 2.1c0 4.4-6 8-6 8Z" fill="' + (on ? "#FF6B35" : "none") + '" stroke="' + (on ? "#FF6B35" : "currentColor") + '" stroke-width="1.6" stroke-linejoin="round"/></svg></button>';
 }
+/* Carte d'un lieu : la photo d'abord. Sans photo, un aplat avec le pictogramme de sa première discipline. */
+function placePhoto(x) {
+  if (x.photo) { return '<img src="' + esc(x.photo) + '" alt="" loading="lazy">'; }
+  return '<span class="ph ph' + (Number(x.id) % 3) + '" aria-hidden="true">' + picto((x.disciplines || [])[0] || "pilates", 72) + "</span>";
+}
+function rateShort(x) {
+  if (!x.reviews) { return '<span class="pc-new">' + t("newPlace") + "</span>"; }
+  return '<span class="rate"><span dir="ltr">' + String(x.rating).replace(".", lang === "fr" ? "," : ".") + "</span>" + STAR + '<span class="pc-n" dir="ltr">(' + x.reviews + ")</span></span>";
+}
+function placeCard(x, extra) {
+  var where = esc(x.area ? x.area + " · " + x.city : x.city) + (D.geo && x.km != null ? " · " + kmText(x.km) : "");
+  return '<article class="pcard"><a class="pc-link" href="#studio=' + x.id + '"><span class="pc-img">' + placePhoto(x) + '</span><span class="pc-name">' + esc(x.name) + '</span><span class="pc-sub">' + where + "</span>" + rateShort(x) + (extra || "") + "</a>" + (isMember() ? heart(x, "heart pc-heart") : "") + "</article>";
+}
+function classCard(c) {
+  var st = studioById(c.studio_id) || { id: c.studio_id, disciplines: [c.discipline] };
+  return '<article class="pcard"><a class="pc-link" href="#seance=' + c.id + '"><span class="pc-img wide">' + placePhoto(st) + '<span class="pc-tag num">' + esc(shortDay(dateOf(c.start))) + ' · <span dir="ltr">' + timeOf(c.start) + '</span></span></span><span class="pc-name">' + esc(c.title) + '</span><span class="pc-sub">' + esc(placeOf(c)) + '</span><span class="pc-sub num"><b>' + credits(c.credits) + "</b> · " + (c.mine ? t("booked") : places(c.left)) + "</span></a></article>";
+}
+function rail(title, sub, cards, href, more) {
+  if (!cards.length) { return ""; }
+  return '<section class="railsec"><div class="between" style="align-items:baseline"><h2>' + title + "</h2>" + (href ? '<a class="link" href="#' + href + '">' + more + "</a>" : "") + "</div>" + (sub ? '<p class="small">' + sub + "</p>" : "") + '<div class="rail">' + cards.join("") + "</div></section>";
+}
 function rating(x) { return x && x.reviews ? '<span class="rate">' + STAR + '<span dir="ltr">' + String(x.rating).replace(".", lang === "fr" ? "," : ".") + "</span> " + t("onN") + " " + x.reviews + " " + t("reviewsT").toLowerCase() + "</span>" : ""; }
 function cover(x, backHref) {
   return '<div class="cover">' + (x && x.photo ? '<img src="' + esc(x.photo) + '" alt="">' : '<span aria-hidden="true">' + esc(((x && x.name) || "g").charAt(0).toUpperCase()) + "</span>") +
@@ -794,12 +865,25 @@ function field(id, label, attrs, cls) { return '<div class="field' + (cls ? " " 
 var PAGES = {};
 
 PAGES.accueil = function () {
-  var next = D.sessions.filter(function (c) { return c.left > 0 || c.mine; }).slice(0, 5).map(function (c) { return ttRow(c, "day"); }).join("");
+  var member = isMember(), me = D.me;
+  var open = D.sessions.filter(function (c) { return c.left > 0 || c.mine; });
+  var places_ = D.studios.slice().sort(function (x, y) { return (y.photo ? 1 : 0) - (x.photo ? 1 : 0); });
+  var best = D.studios.filter(function (x) { return x.reviews; }).sort(function (x, y) { return y.rating - x.rating || y.reviews - x.reviews; }).slice(0, 8);
+  var favs = member ? (me.favorites || []).map(studioById).filter(Boolean) : [];
+  var rails = rail(t("rNext"), t("rNextP"), open.slice(0, 10).map(classCard), "cours", t("seeAllShort")) +
+    rail(t("rFavs"), "", favs.map(function (x) { return placeCard(x); }), "", "") +
+    rail(t("rPlaces"), t("rPlacesP"), places_.slice(0, 10).map(function (x) { return placeCard(x); }), "studios", t("seeAllShort")) +
+    rail(t("rBest"), "", best.map(function (x) { return placeCard(x); }), "", "");
+  if (member) {
+    var up = me.bookings.filter(function (b) { return b.upcoming; }).sort(function (x, y) { return x.start < y.start ? -1 : 1; })[0];
+    var promo = me.credits > 0 ? "" : '<section class="promo dark"><div><b>' + t("promoT") + "</b><p>" + t("promoP") + '</p></div><a class="btn accent" href="#formules">' + t("choosePlan") + "</a></section>";
+    var nextUp = up ? '<a class="nextup" href="#planning"><span class="nu-when num"><b dir="ltr">' + timeOf(up.start) + "</b><span>" + esc(shortDay(dateOf(up.start))) + '</span></span><span class="nu-main"><span class="small">' + t("nextBooking") + "</span><b>" + esc(up.title) + '</b><span class="small">' + esc(up.studio) + '</span></span><span class="nu-go">' + ico("qr", 22) + "</span></a>" : "";
+    return '<div class="wrap page"><div class="between" style="align-items:center"><h1>' + t("forYou") + '</h1><a class="iconbtn" href="#cours" aria-label="' + t("searchGo") + '">' + ico("search", 22) + "</a></div>" + promo + nextUp + rails + "</div>";
+  }
   var steps = [1, 2, 3].map(function (n) { return '<li><span class="n num" dir="ltr">' + n + "</span><div><h3>" + t("st" + n + "t") + "</h3><p>" + t("st" + n + "p") + "</p></div></li>"; }).join("");
   return '<div class="wrap page"><section class="hero"><div class="hero-copy"><h1>' + t("tagline") + '</h1><p class="lead">' + t("heroSub") + "</p>" +
     '<form class="search" data-form="search" role="search" novalidate><label class="sr" for="s-city">' + t("cityLabel") + '</label><select id="s-city" name="city">' + cityOptions(F.city) + '</select><label class="sr" for="s-q">' + t("searchPh") + '</label><input id="s-q" name="q" type="search" placeholder="' + t("searchPh") + '" value="' + esc(F.q || "") + '"><button type="submit" aria-label="' + t("searchGo") + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="5.2"/><path d="m12 12 4 4"/></svg><span>' + t("searchGo") + "</span></button></form>" +
-    '<p class="small">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + "</p></div>" +
-    (next ? '<div><div class="tt-head"><h2>' + t("nextClasses") + "</h2></div>" + next + '<p style="margin-top:14px"><a class="btn block" href="#cours">' + t("seeAll") + "</a></p></div>" : "") + "</section></div>" +
+    '<p class="small">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + "</p></div></section>" + rails + "</div>" +
     '<section class="band green dark"><div class="wrap sec"><div class="between"><h2>' + t("plansHome") + '</h2><p class="small">' + t("plansSub") + "</p></div>" + planRows(false) + '<div><a class="btn accent" href="#formules">' + t("choosePlan") + "</a></div></div></section>" +
     '<section><div class="wrap sec"><h2>' + t("howTitle") + '</h2><ol class="steps">' + steps + "</ol></div></section>" +
     '<section class="band"><div class="wrap sec"><h2>' + t("forStudios") + '</h2><p class="lead">' + t("forStudiosP") + '</p><div class="row"><a class="btn dark" href="#studios">' + t("becomePartner") + '</a><a class="btn" href="#espace-studio">' + t("nStudioSpace") + "</a></div></div></section>";
@@ -846,16 +930,14 @@ PAGES.studios = function () {
   if (D.geo) { list.forEach(function (x) { x.km = x.lat != null ? distKm(D.geo, x) : null; }); list.sort(function (a, b) { return (a.km == null ? 1e9 : a.km) - (b.km == null ? 1e9 : b.km); }); }
   var rows = list.map(function (x) {
     var nx = D.sessions.filter(function (c) { return c.studio_id === x.id; })[0];
-    return '<article class="srow">' + (x.photo ? '<img class="thumb" src="' + esc(x.photo) + '" alt="" loading="lazy">' : '<span class="thumb" aria-hidden="true">' + esc((x.name || "?").charAt(0).toUpperCase()) + "</span>") +
-      '<a class="main" href="#studio=' + x.id + '"><h3>' + esc(x.name) + '</h3><span class="small">' + esc(x.area ? x.area + ", " + x.city : x.city) + (D.geo && x.km != null ? " · " + kmText(x.km) : "") + "</span>" + rating(x) +
-      (x.disciplines.length ? '<span class="small">' + esc(x.disciplines.map(discName).join(", ")) + "</span>" : "") +
-      (nx ? '<span class="tt-state num">' + esc(shortDay(dateOf(nx.start))) + ', <span dir="ltr">' + timeOf(nx.start) + "</span> · " + credits(nx.credits) + "</span>" : "") + "</a>" + heart(x) + "</article>";
+    return placeCard(x, (x.disciplines.length ? '<span class="pc-sub">' + esc(x.disciplines.map(discName).join(", ")) + "</span>" : "") +
+      (nx ? '<span class="tt-state num">' + esc(shortDay(dateOf(nx.start))) + ', <span dir="ltr">' + timeOf(nx.start) + "</span> · " + credits(nx.credits) + "</span>" : ""));
   }).join("");
   var tools = '<div class="between" style="align-items:center"><div class="seg" role="group" aria-label="' + t("vList") + " / " + t("vMap") + '"><button type="button" data-act="studio-view" data-id="list" aria-pressed="' + (view === "list") + '">' + t("vList") + '</button><button type="button" data-act="studio-view" data-id="map" aria-pressed="' + (view === "map") + '">' + t("vMap") + "</button></div>" +
     '<div class="row"><button type="button" class="btn small' + (D.geo ? " dark" : "") + '" data-act="near" aria-pressed="' + Boolean(D.geo) + '">' + t("nearMe") + "</button>" + (isMember() ? '<button type="button" class="btn small' + (D.favOnly ? " dark" : "") + '" data-act="fav-only" aria-pressed="' + Boolean(D.favOnly) + '">' + t("favOnly") + "</button>" : "") + "</div></div>";
-  return '<div class="wrap page narrow" style="gap:16px"><h1>' + t("studiosTitle") + "</h1>" + tools + (view === "map" ? '<div id="map" role="region" aria-label="' + t("vMap") + '"></div><p class="small" id="mapNote"></p>' : "") +
-    (rows ? '<div style="border-top:2px solid var(--ink)">' + rows + "</div>" : '<div class="empty"><p>' + t("noStudios") + "</p></div>") +
-    '<section style="display:flex;flex-direction:column;gap:16px;margin-top:24px"><h2>' + t("partnerTitle") + '</h2><p class="lead">' + t("partnerP") + "</p>" +
+  return '<div class="wrap page" style="gap:16px"><h1>' + t("studiosTitle") + "</h1>" + tools + (view === "map" ? '<div id="map" role="region" aria-label="' + t("vMap") + '"></div><p class="small" id="mapNote"></p>' : "") +
+    (rows ? '<div class="pgrid">' + rows + "</div>" : '<div class="empty"><p>' + t("noStudios") + "</p></div>") +
+    '<section style="display:flex;flex-direction:column;gap:16px;margin-top:24px;max-width:760px"><h2>' + t("partnerTitle") + '</h2><p class="lead">' + t("partnerP") + "</p>" +
     '<form class="stack" data-form="partner" novalidate><input type="hidden" name="lat"><input type="hidden" name="lng">' +
     "<h3>" + t("paPlace") + "</h3>" +
     '<div class="field"><label for="p-kind">' + t("paKind") + '</label><select id="p-kind" name="kind">' + ["studio", "gym", "pool", "other"].map(function (k) { return '<option value="' + k + '">' + t("paKind_" + k) + "</option>"; }).join("") + "</select></div>" +
@@ -873,7 +955,7 @@ PAGES.studios = function () {
 PAGES.seance = function () {
   var c = D.sessions.filter(function (x) { return String(x.id) === String(D.pageId); })[0]; if (!c) { return missing(); }
   var st = studioById(c.studio_id), member = isMember(), enough = member && D.me.credits >= c.credits, full = c.left <= 0, cta, state;
-  if (c.mine) { state = '<p class="tt-state mine">' + t("booked") + "</p>"; cta = '<a class="btn dark block" href="#compte">' + t("showQr") + "</a>"; }
+  if (c.mine) { state = '<p class="tt-state mine">' + t("booked") + "</p>"; cta = '<a class="btn dark block" href="#planning">' + t("showQr") + "</a>"; }
   else if (c.wait) { state = '<p class="tt-state mine">' + t("waitYou") + " " + c.wait + ".</p>"; cta = '<button class="btn block" data-act="wait-leave" data-id="' + c.id + '">' + t("waitLeave") + "</button>"; }
   else if (full && !c.wait_open) { state = '<p class="tt-state off">' + t("full") + "</p>"; cta = '<p class="notice">' + t("waitClosedP") + "</p>"; }
   else {
@@ -912,6 +994,16 @@ PAGES.formules = function () {
   return '<div class="wrap page"><h1>' + t("plansTitle") + '</h1><p class="lead">' + t("plansSub") + "</p>" + planRows(true) + '<p class="notice">' + t(D.cfg.online_payment ? "payInfo" : "ePayOff") + "</p></div>";
 };
 
+var CAL_ART = '<svg class="art" viewBox="0 0 120 108" width="120" height="108" aria-hidden="true"><rect x="6" y="14" width="108" height="88" rx="12" fill="#F3F5F7"/><rect x="6" y="14" width="108" height="26" rx="12" fill="#12263A"/><rect x="6" y="28" width="108" height="12" fill="#12263A"/><rect x="30" y="4" width="8" height="20" rx="4" fill="#FF6B35"/><rect x="82" y="4" width="8" height="20" rx="4" fill="#FF6B35"/><g fill="#fff"><rect x="20" y="52" width="18" height="16" rx="4"/><rect x="51" y="52" width="18" height="16" rx="4"/><rect x="82" y="52" width="18" height="16" rx="4"/><rect x="20" y="76" width="18" height="16" rx="4"/><rect x="82" y="76" width="18" height="16" rx="4"/></g><rect x="51" y="76" width="18" height="16" rx="4" fill="#0B7A6F"/><path d="m56 84 3 3 6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function bookingRow(b) {
+  var d = dateOf(b.start);
+  var open = b.upcoming ? '<button type="button" class="tt-row" data-act="ticket" data-id="' + b.id + '">' : '<div class="tt-row" style="cursor:default">';
+  if (b.can_review) {
+    return '<div class="tt-row" style="cursor:default"><span class="tt-when"><span class="tt-time">' + timeOf(b.start) + '</span><span class="tt-sub">' + esc(shortDay(d)) + '</span></span><span class="tt-main"><span class="tt-title">' + esc(b.title) + '</span><span class="tt-place">' + esc(b.studio) + '</span></span><button class="btn small" data-act="review" data-id="' + b.id + '">' + t("reviewBtn") + "</button></div>";
+  }
+  return open + '<span class="tt-when"><span class="tt-time">' + timeOf(b.start) + '</span><span class="tt-sub">' + esc(shortDay(d)) + '</span></span><span class="tt-main"><span class="tt-title">' + esc(b.title) + '</span><span class="tt-place">' + esc(b.studio) + " · " + credits(b.credits) + "</span></span>" +
+    '<span class="tt-side"><span class="tt-state' + (b.upcoming ? "" : " off") + '">' + statusLabel(b) + "</span></span>" + (b.upcoming ? "</button>" : "</div>");
+}
 PAGES.compte = function () {
   if (D.resetToken) {
     return '<div class="wrap page"><h1>' + t("rsTitle") + '</h1><form class="stack" data-form="reset" novalidate>' +
@@ -934,20 +1026,37 @@ PAGES.compte = function () {
     return '<div class="wrap page"><h1>' + t("hello") + " " + esc(me.name) + '</h1><div class="row"><a class="btn accent" href="#' + (me.role === "admin" ? "admin" : "espace-studio") + '">' + (me.role === "admin" ? "Administration" : t("nStudioSpace")) + '</a><button class="btn" data-act="logout">' + t("logout") + "</button></div>" + pwForm() + "</div>";
   }
   var up = me.bookings.filter(function (b) { return b.upcoming; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
-  var hist = me.bookings.filter(function (b) { return !b.upcoming; });
-  function row(b) {
-    var d = dateOf(b.start);
-    var open = b.upcoming ? '<button type="button" class="tt-row" data-act="ticket" data-id="' + b.id + '">' : '<div class="tt-row" style="cursor:default">';
-    if (b.can_review) {
-      return '<div class="tt-row" style="cursor:default"><span class="tt-when"><span class="tt-time">' + timeOf(b.start) + '</span><span class="tt-sub">' + esc(shortDay(d)) + '</span></span><span class="tt-main"><span class="tt-title">' + esc(b.title) + '</span><span class="tt-place">' + esc(b.studio) + '</span></span><button class="btn small" data-act="review" data-id="' + b.id + '">' + t("reviewBtn") + "</button></div>";
-    }
-    return open + '<span class="tt-when"><span class="tt-time">' + timeOf(b.start) + '</span><span class="tt-sub">' + esc(shortDay(d)) + '</span></span><span class="tt-main"><span class="tt-title">' + esc(b.title) + '</span><span class="tt-place">' + esc(b.studio) + " · " + credits(b.credits) + "</span></span>" +
-      '<span class="tt-side"><span class="tt-state' + (b.upcoming ? "" : " off") + '">' + statusLabel(b) + "</span></span>" + (b.upcoming ? "</button>" : "</div>");
-  }
   var pct = me.plan && me.plan.credits ? Math.max(0, Math.min(100, Math.round(100 * me.credits / me.plan.credits))) : 0;
   var wallet = '<section class="wallet dark"><div class="between" style="align-items:flex-end"><div><p class="small">' + t("available") + '</p><p class="big">' + me.credits + '</p></div><a class="btn accent small" href="#formules">' + t("topUp") + "</a></div>" +
     (me.plan ? '<div class="meter" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' : "") +
     '<p class="small num">' + (me.plan ? esc(tr(me.plan.name)) + (me.plan_expires ? ". " + t("expires") + " " + esc(fmtDate(dateOf(me.plan_expires))) + "." : "") : t("noPlan")) + "</p></section>";
+  var favN = (me.favorites || []).map(studioById).filter(Boolean).length;
+  var pushBox = NATIVE && D.cfg.push && PUSH.state && PUSH.state !== "granted" && PUSH.state !== "off" ? '<section class="notice" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px"><div style="flex:1 1 220px"><b>' + t("pushT") + '</b><p class="small">' + t("pushP") + '</p></div><button class="btn small dark" data-act="push-on">' + t("pushOn") + "</button></section>" : "";
+  var refBox = me.referral ? '<section class="notice" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px"><div style="flex:1 1 220px"><b>' + t("refTitle") + '</b><p class="small">' + t("refP1") + " " + credits(me.referral.credits) + " " + t("refP2") + '</p></div><button class="btn small" data-act="ref-share">' + t("refShare") + "</button></section>" : "";
+  var wa = me.whatsapp || { phone: "", ok: false };
+  var waBox = D.cfg.whatsapp ? '<section class="notice" style="padding:16px"><b>' + t("waT") + '</b><p class="small">' + (wa.ok ? t("waOn") + ' <span dir="ltr">' + esc(wa.phone) + "</span>" : t("waP")) + "</p>" +
+    '<form class="stack" data-form="whatsapp" novalidate style="margin-top:12px">' + field("wa-phone", t("waPhone"), 'name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="0550 12 34 56" value="' + esc(wa.phone) + '"') +
+    '<label class="check"><input type="checkbox" name="ok"' + (wa.ok ? " checked" : "") + "> <span>" + t("waOk") + '</span></label><button class="btn dark" type="submit">' + t("save") + "</button>" + note("whatsapp") + "</form></section>" : "";
+  function mrow(icon, label, count, attrs) { return "<a " + attrs + '><span class="m-ico">' + ico(icon, 24) + '</span><span class="m-label">' + label + "</span>" + (count ? '<span class="m-n num">' + count + "</span>" : "") + '<span class="m-chev">' + ico("chev", 18) + "</span></a>"; }
+  var menu = '<nav class="menu" aria-label="' + t("nProfile") + '">' +
+    mrow("cal", t("mBookings"), up.length, 'href="#planning"') +
+    mrow("heart", t("mFavs"), favN, 'href="#studios" data-act="fav-list"') +
+    mrow("coin", t("nPlans"), "", 'href="#formules"') +
+    (me.referral ? mrow("gift", t("refTitle"), "", 'href="#compte" data-act="ref-share"') : "") + "</nav>";
+  var waFold = D.cfg.whatsapp ? '<details class="mfold"' + (formMsg.whatsapp ? " open" : "") + '><summary><span class="m-ico">' + ico("chat", 24) + '</span><span class="m-label">' + t("waT") + '</span><span class="m-n">' + (wa.ok ? t("on") : "") + '</span><span class="m-chev">' + ico("chev", 18) + '</span></summary><div class="inner">' + waBox + "</div></details>" : "";
+  return '<div class="wrap page narrow"><header class="who"><span class="avatar" aria-hidden="true">' + esc((me.name || "?").charAt(0).toUpperCase()) + "</span><h1>" + esc(me.name) + '</h1><p class="small" dir="ltr">' + esc(me.email) + "</p></header>" + wallet + pushBox + menu + waFold +
+    '<details class="mfold"' + (formMsg.pw ? " open" : "") + '><summary><span class="m-ico">' + ico("gear", 24) + '</span><span class="m-label">' + t("mSettings") + '</span><span class="m-chev">' + ico("chev", 18) + '</span></summary><div class="inner" style="display:flex;flex-direction:column;gap:16px">' + pwForm() +
+    '<div class="row"><button class="btn small" data-act="logout">' + t("logout") + '</button><button class="btn small danger" data-act="del-account">' + t("delAccount") + "</button></div></div></details></div>";
+};
+
+PAGES.planning = function () {
+  if (!isMember()) {
+    return '<div class="wrap page narrow"><h1>' + t("nPlanning") + '</h1><div class="hollow">' + CAL_ART + "<b>" + t("plLoginT") + '</b><p class="small">' + t("plLoginP") + '</p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></div></div>";
+  }
+  var me = D.me;
+  var up = me.bookings.filter(function (b) { return b.upcoming; }).sort(function (a, b) { return a.start < b.start ? -1 : 1; });
+  var hist = me.bookings.filter(function (b) { return !b.upcoming; });
+  var row = bookingRow;
   var first = up[0], ticket = "";
   if (first) {
     var q = qrSvg("GOPASS:" + first.code), fst = studioById(first.studio_id);
@@ -959,22 +1068,14 @@ PAGES.compte = function () {
   var rest = up.slice(1);
   var waits = (me.waitlist || []).map(function (w) {
     return '<a class="tt-row" href="#seance=' + w.session_id + '"><span class="tt-when"><span class="tt-time">' + timeOf(w.start) + '</span><span class="tt-sub">' + esc(shortDay(dateOf(w.start))) + '</span></span><span class="tt-main"><span class="tt-title">' + esc(w.title) + '</span><span class="tt-place">' + esc(w.studio) + " · " + credits(w.credits) + '</span></span><span class="tt-side"><span class="tt-state mine">' + t("waitMine") + w.position + "</span></span></a>"; }).join("");
-  var favs = (me.favorites || []).map(studioById).filter(Boolean).map(function (x) {
-    return '<a class="tt-row" style="grid-template-columns:minmax(0,1fr) auto" href="#studio=' + x.id + '"><span class="tt-main"><span class="tt-title">' + esc(x.name) + '</span><span class="tt-place">' + esc(x.area ? x.area + ", " + x.city : x.city) + '</span></span><span class="tt-side">' + rating(x) + "</span></a>"; }).join("");
-  var pushBox = NATIVE && D.cfg.push && PUSH.state && PUSH.state !== "granted" && PUSH.state !== "off" ? '<section class="notice" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px"><div style="flex:1 1 220px"><b>' + t("pushT") + '</b><p class="small">' + t("pushP") + '</p></div><button class="btn small dark" data-act="push-on">' + t("pushOn") + "</button></section>" : "";
-  var refBox = me.referral ? '<section class="notice" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px"><div style="flex:1 1 220px"><b>' + t("refTitle") + '</b><p class="small">' + t("refP1") + " " + credits(me.referral.credits) + " " + t("refP2") + '</p></div><button class="btn small" data-act="ref-share">' + t("refShare") + "</button></section>" : "";
-  var wa = me.whatsapp || { phone: "", ok: false };
-  var waBox = D.cfg.whatsapp ? '<section class="notice" style="padding:16px"><b>' + t("waT") + '</b><p class="small">' + (wa.ok ? t("waOn") + ' <span dir="ltr">' + esc(wa.phone) + "</span>" : t("waP")) + "</p>" +
-    '<form class="stack" data-form="whatsapp" novalidate style="margin-top:12px">' + field("wa-phone", t("waPhone"), 'name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="0550 12 34 56" value="' + esc(wa.phone) + '"') +
-    '<label class="check"><input type="checkbox" name="ok"' + (wa.ok ? " checked" : "") + "> <span>" + t("waOk") + '</span></label><button class="btn dark" type="submit">' + t("save") + "</button>" + note("whatsapp") + "</form></section>" : "";
-  return '<div class="wrap page narrow"><h1>' + t("hello") + " " + esc(me.name) + "</h1>" + wallet + pushBox +
-    (first ? ticket : "<h2>" + t("upcoming") + '</h2><div class="empty"><p>' + t("noUpcoming") + '</p><a class="btn dark" href="#cours">' + t("ctaClasses") + "</a></div>") +
+  if (!first && !waits && !hist.length) {
+    return '<div class="wrap page narrow"><h1>' + t("nPlanning") + '</h1><div class="hollow">' + CAL_ART + "<b>" + t("plEmptyT") + '</b><p class="small">' + t("noUpcoming") + '</p><a class="btn accent" href="#cours">' + t("plEmptyGo") + "</a></div></div>";
+  }
+  return '<div class="wrap page narrow"><h1>' + t("nPlanning") + "</h1>" +
+    (first ? ticket : '<div class="hollow">' + CAL_ART + "<b>" + t("plEmptyT") + '</b><p class="small">' + t("noUpcoming") + '</p><a class="btn accent" href="#cours">' + t("plEmptyGo") + "</a></div>") +
     (rest.length ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("otherBookings") + "</h2></div>" + rest.map(row).join("") + "</div>" : "") +
     (waits ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("waitTitle") + "</h2></div>" + waits + "</div>" : "") +
-    (hist.length ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("history") + "</h2></div>" + hist.map(row).join("") + "</div>" : "") +
-    (favs ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("favTitle") + "</h2></div>" + favs + "</div>" : "") + waBox + refBox +
-    "<details><summary>" + t("settings") + '</summary><div class="inner" style="display:flex;flex-direction:column;gap:16px">' + pwForm() +
-    '<div class="row"><button class="btn small" data-act="logout">' + t("logout") + '</button><button class="btn small danger" data-act="del-account">' + t("delAccount") + "</button></div></div></details></div>";
+    (hist.length ? '<div><div class="tt-head"><h2 style="font-size:17px">' + t("history") + "</h2></div>" + hist.map(row).join("") + "</div>" : "") + "</div>";
 };
 
 PAGES["espace-studio"] = function () {
@@ -1173,13 +1274,13 @@ function renderChrome() {
     return '<button type="button" data-act="lang" data-id="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div>";
   var nav = document.getElementById("nav");
   nav.setAttribute("aria-label", t("navLabel"));
-  nav.innerHTML = link("cours", "nClasses") + link("studios", "nStudios") + link("formules", "nPlans") + langs + acc;
+  nav.innerHTML = link("cours", "nClasses") + link("studios", "nStudios") + (isMember() ? link("planning", "nPlanning") : "") + link("formules", "nPlans") + langs + acc;
   document.getElementById("foot").innerHTML = '<div><span class="brand" dir="ltr" style="color:#fff;min-height:0">gopass</span></div><nav aria-label="' + t("footLabel") + '">' +
     [["accueil", "nHome"], ["cours", "nClasses"], ["studios", "nStudios"], ["formules", "nPlans"], ["espace-studio", "nStudioSpace"], ["faq", "nFaq"], ["contact", "nContact"], ["confidentialite", "nPrivacy"]].map(function (x) {
       return '<a href="#' + x[0] + '">' + t(x[1]) + "</a>"; }).join("") + "</nav><p>" + t("rights") + "</p>";
   var tb = document.getElementById("tabbar");
   tb.setAttribute("aria-label", t("navLabel"));
-  tb.innerHTML = [["accueil", "nHome", "home"], ["cours", "nClasses", "cal"], ["studios", "nStudios", "pin"], ["compte", (D.me && D.me.role === "member") ? "nPass" : "nAccount", "user"]].map(function (x) {
+  tb.innerHTML = [["accueil", "nHome", "home"], ["cours", "nClasses", "search"], ["studios", "nStudios", "pin"], ["planning", "nPlanning", "cal"], ["compte", "nProfile", "user"]].map(function (x) {
     return '<a href="#' + x[0] + '"' + (r === x[0] ? ' aria-current="page"' : "") + ">" + ico(x[2], 22) + "<span>" + t(x[1]) + "</span></a>"; }).join("");
   document.title = "Gopass — " + t("tagline");
 }
@@ -1313,6 +1414,7 @@ var ACT = {
     if (!isMember()) { toast(t("favLogin")); return; }
     run(async function () { D.me = await api("POST", "/studios/" + id + "/favorite", { on: !isFav(id) }); render(false); });
   },
+  "fav-list": function () { D.favOnly = true; D.studioView = "list"; go("studios"); },
   "fav-only": function () { D.favOnly = !D.favOnly; render(false); },
   "studio-view": function (id) { D.studioView = id; render(false); },
   near: function () {
