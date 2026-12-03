@@ -94,8 +94,7 @@ class Base(DeclarativeBase):
 
 
 # "pilates" désigne le Pilates Reformer : la clé date de la première version et reste pour les cours déjà créés.
-DISCIPLINES = ["pilates", "pilates_sol", "barre", "pilates_appareils", "yoga", "boxe", "danse", "natation", "cross", "stretching",
-               "hammam", "massage", "soin", "spa"]
+DISCIPLINES = ["pilates", "pilates_sol", "barre", "pilates_appareils", "yoga", "boxe", "danse", "natation", "cross", "stretching"]
 # Chaque studio écrit sa discipline lui-même. Si son texte correspond à l'un de ces noms, on garde la clé :
 # le nom est alors traduit dans les trois langues. Sinon la discipline s'affiche telle que le studio l'a écrite.
 DISCIPLINE_NAMES = {
@@ -106,9 +105,6 @@ DISCIPLINE_NAMES = {
     "yoga": ["Yoga", "يوغا"], "boxe": ["Boxe", "Boxing", "ملاكمة"], "danse": ["Danse", "Dance", "رقص"],
     "natation": ["Natation", "Swimming", "سباحة"], "cross": ["Cross-training", "Cross training", "كروس ترينينغ"],
     "stretching": ["Stretching", "تمدّد"],
-    "hammam": ["Hammam", "حمّام"], "massage": ["Massage", "تدليك"],
-    "soin": ["Soin du visage et du corps", "Face and body care", "عناية بالوجه والجسم", "Soin", "Soins"],
-    "spa": ["Accès spa", "Spa access", "دخول السبا", "Spa", "Sauna", "Jacuzzi"],
 }
 DISCIPLINE_MAX = 40
 
@@ -253,7 +249,7 @@ class StudioApplication(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
 
 
-PLACE_KINDS = ("studio", "gym", "pool", "spa", "other")
+PLACE_KINDS = ("studio", "gym", "pool", "other")
 
 
 class ApplicationDetail(Base):
