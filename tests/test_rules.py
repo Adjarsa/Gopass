@@ -926,3 +926,27 @@ def test_settlements_every_30_days(monkeypatch):
             db.add(empty); db.commit(); eid = empty.id
         assert admin.post("/api/admin/settlements", json={"studio_id": eid, "period": 1}).json()["detail"] == "eNothingDue"
         assert [s for s in admin.get("/api/admin/settlements").json()["studios"] if s["studio_id"] == eid][0]["due"] == []
+
+
+def test_studio_phone():
+    """Téléphone du studio : saisi à la création, corrigé par l'administration ou par le studio, jamais public."""
+    with client() as admin, client() as manager, client() as visitor:
+        login(admin, "admin@test.dz")
+        body = {"name": "Studio Tel", "city": "Alger", "area": "Hydra", "manager_name": "Gérante",
+                "manager_email": "tel@test.dz", "manager_password": "motdepasse1"}
+        assert admin.post("/api/admin/studios", json=dict(body, phone="abc")).status_code == 422
+        assert admin.post("/api/admin/studios", json=dict(body, phone="0550 12 34 56")).status_code == 200
+        row = [s for s in admin.get("/api/admin/overview").json()["studios"] if s["name"] == "Studio Tel"][0]
+        assert row["phone"].replace(" ", "") == "0550123456" and row["contact_name"] == "Gérante"
+        edit = {"name": "Studio Tel", "city": "Alger", "area": "Hydra", "description": "", "payout_rate": 0.75}
+        assert admin.put(f"/api/admin/studios/{row['id']}", json=edit).status_code == 200                    # sans téléphone : inchangé
+        assert admin.put(f"/api/admin/studios/{row['id']}", json=dict(edit, phone="12")).status_code == 422
+        assert admin.put(f"/api/admin/studios/{row['id']}", json=dict(edit, phone="+213 661 00 11 22")).status_code == 200
+        login(manager, "tel@test.dz")
+        assert manager.get("/api/studio/phone").json()["phone"].replace(" ", "") == "+213661001122"
+        assert manager.put("/api/studio/phone", json={"phone": "pas un numéro"}).status_code == 422
+        assert manager.put("/api/studio/phone", json={"phone": "0770 99 88 77"}).status_code == 200
+        pay = [s for s in admin.get("/api/admin/settlements").json()["studios"] if s["studio_id"] == row["id"]][0]
+        assert pay["phone"].replace(" ", "") == "0770998877"
+        assert "0770" not in visitor.get(f"/api/studios/{row['id']}").text and visitor.get("/api/studio/phone").status_code == 401
+        assert "Studio Tel" not in admin.get("/api/admin/settlements").json()["summary"]["missing_phone"]

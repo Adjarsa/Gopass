@@ -11,7 +11,8 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from . import logic
-from .core import Booking, ClassSession, PushSent, SessionLocal, Settlement, Studio, StudioBank, now_local, settings
+from .core import (Booking, ClassSession, PushSent, SessionLocal, Settlement, Studio, StudioBank, StudioContact, now_local,
+                   settings)
 
 PERIOD_DAYS = 30
 SOON_DAYS = 7
@@ -58,6 +59,7 @@ def overview(db, now=None):
     now = now or now_local()
     studios = db.scalars(select(Studio).order_by(Studio.name)).all()
     banks = {b.studio_id: b for b in db.scalars(select(StudioBank)).all()}
+    phones = {c.studio_id: c.phone for c in db.scalars(select(StudioContact)).all()}
     paid = {}
     for s in db.scalars(select(Settlement)).all():
         paid.setdefault(s.studio_id, {})[s.period] = s
@@ -92,10 +94,10 @@ def overview(db, now=None):
         now_p = _period_out(s, cur, *totals.get((s.id, cur), [0, 0]), now)
         bank = out_bank(banks.get(s.id))
         row = {"studio_id": s.id, "studio": s.name, "city": s.city, "active": s.is_active, "rate": s.payout_rate,
-               "start": start_of(s).strftime("%Y-%m-%d"), "bank": bank, "due": due, "current": now_p}
+               "start": start_of(s).strftime("%Y-%m-%d"), "bank": bank, "phone": phones.get(s.id, ""), "due": due, "current": now_p}
         out.append(row)
         for d in due:
-            due_all.append(dict(d, studio_id=s.id, studio=s.name, bank=bank))
+            due_all.append(dict(d, studio_id=s.id, studio=s.name, bank=bank, phone=phones.get(s.id, "")))
         if now_p["amount"] > 0:
             next_all.append(dict(now_p, studio_id=s.id, studio=s.name, has_bank=bool(bank)))
     due_all.sort(key=lambda d: (d["due_date"], d["studio"].casefold()))
@@ -111,7 +113,8 @@ def overview(db, now=None):
                         "no_bank": sum(1 for d in due_all if not d["bank"]),
                         "soon_count": sum(1 for d in next_all if d["days_left"] <= SOON_DAYS),
                         "soon_total": sum(d["amount"] for d in next_all if d["days_left"] <= SOON_DAYS),
-                        "missing_bank": [s["studio"] for s in out if s["active"] and not s["bank"]]}}
+                        "missing_bank": [s["studio"] for s in out if s["active"] and not s["bank"]],
+                        "missing_phone": [s["studio"] for s in out if s["active"] and not s["phone"]]}}
 
 
 def pay(db, studio, period, admin_id, reference=""):

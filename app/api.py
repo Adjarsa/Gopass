@@ -752,6 +752,22 @@ class StudioIn(BaseModel):
     manager_name: str = Field(min_length=1, max_length=80)
     manager_email: EmailStr
     manager_password: str = Field(min_length=8, max_length=128)
+    phone: str = Field(default="", max_length=24)
+
+
+def set_phone(db, studio_id, text, contact_name=None):
+    """Téléphone du studio, réservé à l'administration. Renvoie le numéro nettoyé ; refuse un numéro invalide."""
+    phone = clean_phone(text)
+    if not phone:
+        raise HTTPException(422, "badPhone")
+    c = db.get(StudioContact, studio_id)
+    if not c:
+        c = StudioContact(studio_id=studio_id)
+        db.add(c)
+    c.phone = phone
+    if contact_name:
+        c.contact_name = contact_name.strip()[:80]
+    return phone
 
 
 @router.post("/admin/studios")
@@ -765,6 +781,8 @@ def add_studio(data: StudioIn, admin: User = Depends(admin_user), db: Session = 
     db.flush()
     db.add(User(name=data.manager_name.strip(), email=email, password_hash=hash_password(data.manager_password),
                 role="studio", studio_id=studio.id))
+    if data.phone.strip():
+        set_phone(db, studio.id, data.phone, data.manager_name)
     log(db, admin, "studio.create", studio.name)
     db.commit()
     return {"ok": True}
@@ -1022,6 +1040,7 @@ class StudioEdit(BaseModel):
     area: str = Field(default="", max_length=120)
     description: str = Field(default="", max_length=2000)
     payout_rate: float = Field(ge=0, le=1)
+    phone: str | None = Field(default=None, max_length=24)     # absent ou vide : inchangé
 
 
 @router.put("/admin/studios/{studio_id}")
@@ -1031,6 +1050,8 @@ def update_studio(studio_id: int, data: StudioEdit, admin: User = Depends(admin_
         raise HTTPException(404, "eGone")
     studio.name, studio.city, studio.area = data.name.strip(), data.city.strip(), data.area.strip()
     studio.description, studio.payout_rate = data.description.strip(), data.payout_rate
+    if data.phone and data.phone.strip():
+        set_phone(db, studio.id, data.phone)
     log(db, admin, "studio.update", f"{studio.name} ({studio.city}) reversement {data.payout_rate:.0%}")
     db.commit()
     return {"ok": True}

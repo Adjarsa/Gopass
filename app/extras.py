@@ -14,8 +14,8 @@ from . import kpis as kpi_rules
 from . import live as live_rules
 from . import payouts as payout_rules
 from . import logic
-from .api import admin_user, current_user, log, out_me, out_studio, rule, studio_user
-from .core import (Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Settlement, Studio, StudioBank, StudioMedia,
+from .api import admin_user, current_user, log, out_me, out_studio, rule, set_phone, studio_user
+from .core import (Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Settlement, Studio, StudioBank, StudioContact, StudioMedia,
                    StudioPlace, User, get_db, now_local, settings)
 
 router = APIRouter(prefix="/api")
@@ -390,3 +390,21 @@ def studio_bank_save(data: BankIn, user: User = Depends(studio_user), db: Sessio
         raise HTTPException(422, "badRib")
     db.commit()
     return {"bank": payout_rules.out_bank(row)}
+
+
+# ---------------------------------------------------------------- téléphone du studio (pour l'administration)
+class PhoneIn(BaseModel):
+    phone: str = Field(min_length=8, max_length=24)
+
+
+@router.get("/studio/phone")
+def studio_phone(user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    c = db.get(StudioContact, user.studio_id)
+    return {"phone": c.phone if c else ""}
+
+
+@router.put("/studio/phone")
+def studio_phone_save(data: PhoneIn, user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    phone = set_phone(db, user.studio_id, data.phone)
+    db.commit()
+    return {"phone": phone}
