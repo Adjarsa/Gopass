@@ -724,7 +724,8 @@ nextBooking: ["Prochaine séance", "Next class", "الحصة القادمة"], o
 codeHint: ["Code à présenter à l'accueil", "Code to show at the front desk", "الرمز الذي تُظهره عند الاستقبال"],
 enlarge: ["Agrandir le code", "Enlarge the code", "تكبير الرمز"],
 settings: ["Mot de passe et compte", "Password and account", "كلمة المرور والحساب"],
-nPass: ["Mon pass", "My pass", "بطاقتي"], nPlanning: ["Planning", "Schedule", "مواعيدي"], nProfile: ["Profil", "Profile", "حسابي"],
+nPass: ["Mon pass", "My pass", "بطاقتي"], nPlanning: ["Planning", "Schedule", "مواعيدي"], nMyStudio: ["Mon studio", "My studio", "استوديوي"],
+spBooked: ["réservées", "booked", "محجوزة"], spWaiting: ["en attente", "waiting", "في الانتظار"], spHint: ["touchez une séance pour voir les inscrits", "tap a class to see who is booked", "اضغط على حصة لرؤية المسجّلين"], spEmptyT: ["Aucune séance à venir", "No upcoming class", "لا توجد حصص قادمة"], nProfile: ["Profil", "Profile", "حسابي"],
 forYou: ["Pour toi", "For you", "لك"], nSearch: ["Rechercher", "Search", "بحث"], searchPh2: ["Discipline, studio, quartier", "Activity, studio, area", "نشاط، استوديو، حي"],
 pcLeft: ["Il te reste {n}", "You have {n} left", "بقي لديك {n}"], pcPlan: ["Formule", "Plan:", "اشتراك"], pcUntil: ["valable jusqu'au", "valid until", "صالح حتى"], pcBook: ["Réserver un cours", "Book a class", "احجز حصة"],
 rNear: ["Près de chez toi", "Near you", "بالقرب منك"], rNearP: ["Les studios les plus proches d'abord.", "Closest studios first.", "الأقرب أولًا."],
@@ -1264,7 +1265,20 @@ PAGES.compte = function () {
     '<div class="row"><button class="btn small" data-act="logout">' + t("logout") + '</button><button class="btn small danger" data-act="del-account">' + t("delAccount") + "</button></div></div></details></div>";
 };
 
+/* Planning d'un studio : ses propres séances jour par jour, avec les réservations Gopass et la validation des arrivées. */
+function studioPlanning() {
+  var dash = D.dash, byDay = {}, order = [];
+  dash.sessions.forEach(function (c) { var k = c.start.slice(0, 10); if (!byDay[k]) { byDay[k] = []; order.push(k); } byDay[k].push(c); });
+  var days = order.map(function (k) {
+    return '<section class="railsec"><h2>' + esc(fmtDay(dateOf(k + "T12:00:00"))) + "</h2><div>" + byDay[k].map(function (c) {
+      var off = c.status !== "open", n = c.taken + " / " + c.spots;
+      return '<button type="button" class="crow" data-act="' + (off ? "restore" : "slot") + '" data-id="' + c.id + '"><span class="timechip num"><b dir="ltr">' + timeOf(c.start) + "</b><span>" + c.duration + " " + t("min") + '</span></span><span class="cr-main"><b>' + esc(c.title) + '</b><span class="cr-sub">' + (off ? t("cancelledTag") + " · " + t("restore") : esc(discName(c.discipline)) + " · " + credits(c.credits)) + '</span></span><span class="cr-side">' + (off ? '<span class="tt-state off">' + t("cancelledTag") + "</span>" : '<b class="num" dir="ltr">' + n + '</b><span class="tt-state' + (c.taken ? "" : " off") + '">' + t("spBooked") + "</span>" + (c.waiting ? '<span class="tt-state mine">' + c.waiting + " " + t("spWaiting") + "</span>" : "")) + "</span></button>"; }).join("") + "</div></section>"; }).join("");
+  return '<div class="wrap page narrow app"><h1>' + t("nPlanning") + '</h1><p class="small">' + esc(dash.studio.name) + " · " + t("spHint") + "</p>" +
+    '<form class="cols" data-form="checkin" novalidate>' + field("ck-code", t("checkLabel"), 'name="code" dir="ltr" autocomplete="off" placeholder="GP-XXXXXX"', "") + '<button class="btn dark" type="submit">' + t("check") + '</button><button class="btn" type="button" data-act="scan">' + t("scan") + "</button></form>" + note("checkin") +
+    (days || '<div class="hollow">' + CAL_ART + "<b>" + t("spEmptyT") + '</b><p class="small">' + t("noSlot") + '</p><a class="btn accent" href="#espace-studio">' + t("addTitle") + "</a></div>") + "</div>";
+}
 PAGES.planning = function () {
+  if (D.me && D.me.role === "studio" && D.dash) { return studioPlanning(); }
   if (!isMember()) {
     return '<div class="wrap page narrow app"><h1>' + t("nPlanning") + '</h1><div class="hollow">' + CAL_ART + "<b>" + t("plLoginT") + '</b><p class="small">' + t("plLoginP") + '</p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></div></div>";
   }
@@ -1499,7 +1513,11 @@ function renderChrome() {
       return '<a href="#' + x[0] + '">' + t(x[1]) + "</a>"; }).join("") + "</nav><p>" + t("rights") + "</p>";
   var tb = document.getElementById("tabbar");
   tb.setAttribute("aria-label", t("navLabel"));
-  tb.innerHTML = [["accueil", "nHome", "home"], ["cours", "nSearch", "search"], ["planning", "nPlanning", "cal"], ["compte", "nProfile", "user"]].map(function (x) {
+  var isStudio = Boolean(D.me && D.me.role === "studio");
+  if (isStudio && (route() === "espace-studio")) { r = "espace-studio"; }
+  var tabs = isStudio ? [["planning", "nPlanning", "cal"], ["espace-studio", "nMyStudio", "home"], ["compte", "nProfile", "user"]] : [["accueil", "nHome", "home"], ["cours", "nSearch", "search"], ["planning", "nPlanning", "cal"], ["compte", "nProfile", "user"]];
+  tb.style.gridTemplateColumns = "repeat(" + tabs.length + ",minmax(0,1fr))";
+  tb.innerHTML = tabs.map(function (x) {
     return '<a href="#' + x[0] + '"' + (r === x[0] ? ' aria-current="page"' : "") + ">" + ico(x[2], 22) + "<span>" + t(x[1]) + "</span></a>"; }).join("");
   document.title = "Gopass — " + t("tagline");
 }
@@ -1515,7 +1533,7 @@ function render(isNav) {
 async function show(isNav) {
   var r = route();
   try {
-    if (r === "espace-studio" && D.me && D.me.role === "studio") { await loadDash(); }
+    if ((r === "espace-studio" || r === "planning") && D.me && D.me.role === "studio") { await loadDash(); }
     if (r === "admin" && D.me && D.me.role === "admin") { await loadAdmin(); }
     if (r === "studio" && D.ready) { try { D.studioDetail = await api("GET", "/studios/" + D.pageId); } catch (e) { D.studioDetail = null; } }
   } catch (e) { toast(errText(e)); }
