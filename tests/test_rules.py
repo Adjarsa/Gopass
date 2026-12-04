@@ -745,6 +745,12 @@ def test_admin_live(monkeypatch):
                                       duration=duration, capacity=10, gopass_spots=4, reference_price=2000, credits=5)
                 db.add(s); db.flush(); return s
             locked, free, done, running = sess("D verrouillée", 3), sess("D libre", 20), sess("D passée", -2), sess("D en cours", -1 / 6)
+            twins = [core.Studio(name="Oran A", city="Oran Test"), core.Studio(name="Oran B", city="ORAN  test"),
+                     core.Studio(name="Studio Sans Séance", city="Alger"), core.Studio(name="Studio Fermé", city="Alger", is_active=False)]
+            db.add_all(twins); db.flush()
+            for t in twins[:2]:
+                db.add(core.ClassSession(studio_id=t.id, discipline="Yoga", title="D Oran", starts_at=fixed + timedelta(hours=1),
+                                         duration=60, capacity=10, gopass_spots=3, reference_price=1000, credits=3))
             users = [core.User(name=f"d{i}", email=f"direct{i}@test.dz", password_hash="x", credits=20) for i in range(7)]
             db.add_all(users); db.flush()
             plan = [(locked, "booked"), (locked, "booked"), (free, "booked"), (done, "attended"), (done, "booked"),
@@ -778,5 +784,19 @@ def test_admin_live(monkeypatch):
         lock = [x for x in r["feed"] if x["kind"] == "lock" and x["title"] == "D verrouillée"][0]
         assert lock["n"] == 2 and lock["payout"] == 3000
         assert r["feed"] == sorted(r["feed"], key=lambda x: x["at"], reverse=True)
+        # --- par studio et par ville : mêmes montants que les totaux, villes regroupées sans tenir compte de la casse
+        row = [x for x in r["geo"]["today"]["studios"] if x["name"] == "Studio Direct"][0]
+        assert row["sessions"] == 3 and row["spots"] == 12 and row["taken"] == 4 and row["fill"] == 33
+        assert row["payout"] == 7500 and row["attended"] == 1 and row["no_show"] == 1 and row["late"] == 1 and row["attendance"] == 50
+        assert row["city"] == "Alger" and row["key"] == "alger" and "Studio Direct" not in r["idle_studios"]
+        assert "Studio Sans Séance" in r["idle_studios"] and "Studio Fermé" not in r["idle_studios"]
+        city = lambda data, key: ([x for x in data["geo"]["today"]["cities"] if x["key"] == key] or [{"payout": 0, "studios": 0, "sessions": 0}])[0]
+        assert city(r, "alger")["payout"] - city(before, "alger")["payout"] == 7500
+        assert city(r, "alger")["studios"] - city(before, "alger")["studios"] == 1
+        assert city(r, "oran test")["studios"] == 2 and city(r, "oran test")["sessions"] == 2 and city(r, "oran test")["name"] in ("Oran Test", "ORAN  test")
+        for scope in ("today", "month"):
+            g = r["geo"][scope]
+            assert sum(x["payout"] for x in g["studios"]) == sum(x["payout"] for x in g["cities"]) == r[scope]["earned"]["payout"]
+            assert sum(x["taken"] for x in g["cities"]) == r[scope]["taken"] and sum(x["spots"] for x in g["cities"]) == r[scope]["spots"]
         with core.SessionLocal() as db:
             assert {c.kind for c in db.scalars(select(core.Cancellation).where(core.Cancellation.booking_id.in_(bid[1:3])))} == {"late", "free"}

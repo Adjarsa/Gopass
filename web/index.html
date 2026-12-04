@@ -399,6 +399,8 @@ body.is-admin header.top,body.is-admin footer,body.is-admin .tabbar{display:none
 .lv-feed li:first-child{border-top:0}.lv-feed time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13.5px}
 .lv-feed i{width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--line2)}
 .lv-feed .k-money i{background:var(--teal)}.lv-feed .k-warn i{background:var(--accent)}.lv-feed .k-new i{background:var(--ink)}
+.lv-city{border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:32px}
+.lv-city:hover{color:var(--teal)}.lv-city[aria-pressed="true"]{color:var(--teal)}.lv-money tr.on td{background:var(--teal-soft)}
 .lv-money td.num,.lv-money th.num{text-align:end;font-variant-numeric:tabular-nums}.lv-money tfoot td{font-weight:600}.lv-money tr.muted td{color:var(--muted)}
 @media (max-width:700px){.lv-money,.lv-money tbody,.lv-money tfoot{display:block}.lv-money thead{display:none}
   .lv-money tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;padding:14px 4px;border-top:1px solid var(--line)}.lv-money tr:first-child{border-top:0}
@@ -1508,7 +1510,26 @@ function admLive() {
   var feed = items.length ? '<ul class="lv-feed">' + items.slice(0, 12).join("") + "</ul>" + (items.length > 12 ? '<details class="small"><summary>Voir les ' + (items.length - 12) + ' événements précédents</summary><ul class="lv-feed">' + items.slice(12).join("") + "</ul></details>" : "") : "";
   var feedCard = '<section class="acard"><div class="between" style="align-items:baseline"><h2>Fil d\'activité</h2><span class="small">48 dernières heures</span></div>' +
     (feed || '<p class="small" style="padding:12px 0">Rien depuis 48 heures.</p>') + "</section>";
-  return '<div class="a-head"><div><h1>En direct</h1>' + status + "</div></div>" + today + '<div class="a-two">' + sessCard + feedCard + "</div>" + moneyCard + rates + cash;
+  var scope = D.liveScope === "today" ? "today" : "month", G = (L.geo || {})[scope] || { cities: [], studios: [] };
+  var pick = G.cities.filter(function (c) { return c.key === D.liveCity; })[0] || null;
+  function geoCells(r, forStudio) {
+    return '<td class="num" data-l="Séances">' + lvNb(r.sessions) + '</td><td class="num" data-l="Places prises">' + lvNb(r.taken) + " / " + lvNb(r.spots) + '</td><td class="num" data-l="Remplissage">' + lvPct(r.fill) +
+      '</td><td class="num" data-l="Présence">' + lvPct(r.attendance) + '</td><td class="num" data-l="Absents">' + lvNb(r.no_show) + '</td><td class="num" data-l="Acquis">' + lvDA(r.revenue) +
+      '</td><td class="num" data-l="' + (forStudio ? "Pour le studio" : "Pour les studios") + '">' + lvDA(r.payout) + '</td><td class="num" data-l="Marge Gopass">' + lvDA(r.margin) + "</td>"; }
+  function geoHead(first, forStudio) { return "<thead><tr><th>" + first + '</th><th class="num">Séances</th><th class="num">Places prises</th><th class="num">Remplissage</th><th class="num">Présence</th><th class="num">Absents</th><th class="num">Acquis</th><th class="num">' + (forStudio ? "Pour le studio" : "Pour les studios") + '</th><th class="num">Marge Gopass</th></tr></thead>'; }
+  var cityRows = G.cities.map(function (c) {
+    var on = pick && pick.key === c.key;
+    return "<tr" + (on ? ' class="on"' : "") + '><td><button type="button" class="lv-city" data-act="lv-city" data-id="' + esc(c.key) + '" aria-pressed="' + Boolean(on) + '">' + esc(c.name) + '</button> <span class="small">' + lvPlural(c.studios, "studio", "studios") + "</span></td>" + geoCells(c, false) + "</tr>"; }).join("");
+  var shown = G.studios.filter(function (r) { return !pick || r.key === pick.key; });
+  var studioRows = shown.map(function (r) { return "<tr><td><b>" + esc(r.name) + '</b><br><span class="small">' + esc(r.city) + "</span></td>" + geoCells(r, true) + "</tr>"; }).join("");
+  var seg = '<div class="seg2 aseg" role="group" aria-label="Période">' + [["today", "Aujourd'hui"], ["month", "Ce mois-ci"]].map(function (x) { return '<button type="button" data-act="lv-scope" data-id="' + x[0] + '" aria-pressed="' + (scope === x[0]) + '">' + x[1] + "</button>"; }).join("") + "</div>";
+  var none = '<p class="small" style="padding:12px 0">' + (scope === "today" ? "Aucune séance aujourd'hui." : "Aucune séance ce mois-ci.") + "</p>";
+  var idle = scope === "month" && (L.idle_studios || []).length ? '<p class="small">' + lvPlural(L.idle_studios.length, "studio actif", "studios actifs") + " sans séance ce mois-ci : " + L.idle_studios.map(esc).join(", ") + ".</p>" : "";
+  var geoCard = '<section class="acard"><div class="a-head"><h2>Par ville et par studio</h2>' + seg + "</div>" +
+    (cityRows ? '<p class="small">Touchez une ville pour n\'afficher que ses studios.</p><div class="tablebox"><table class="atable lv-money">' + geoHead("Ville", false) + "<tbody>" + cityRows + "</tbody></table></div>" +
+      '<div class="between" style="align-items:baseline;margin-top:8px"><h3 style="font-size:16.5px;font-weight:600">' + (pick ? "Studios · " + esc(pick.name) : "Tous les studios") + "</h3>" + (pick ? '<button type="button" class="link" data-act="lv-city" data-id="">Toutes les villes</button>' : "") + "</div>" +
+      '<div class="tablebox"><table class="atable lv-money">' + geoHead("Studio", true) + "<tbody>" + studioRows + "</tbody></table></div>" : none) + idle + "</section>";
+  return '<div class="a-head"><div><h1>En direct</h1>' + status + "</div></div>" + today + '<div class="a-two">' + sessCard + feedCard + "</div>" + geoCard + moneyCard + rates + cash;
 }
 function liveTab() { return D.me && D.me.role === "admin" && route() === "admin" ? (D.admTab || "direct") : ""; }
 function liveBusy() { var a = document.activeElement; return a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName); }
@@ -1522,10 +1543,19 @@ async function liveTick(force) {
     LIVE.failed = false;
   } catch (e) { LIVE.failed = true; }
   if (liveTab() !== tab || liveBusy()) { return; }
+  lvPaint(tab);
+}
+function lvPaint(tab, focusAct, focusId) {
   var main = document.querySelector(".a-main"); if (!main) { return; }
   var open = Array.prototype.map.call(main.querySelectorAll("details"), function (d) { return d.open; });
+  var a = document.activeElement;
+  if (!focusAct && a && main.contains(a) && a.getAttribute("data-act")) { focusAct = a.getAttribute("data-act"); focusId = a.getAttribute("data-id"); }
   main.innerHTML = tab === "direct" ? admLive() : admBoard(D.adm);
   Array.prototype.forEach.call(main.querySelectorAll("details"), function (d, i) { if (open[i]) { d.open = true; } });
+  if (focusAct) {
+    var again = Array.prototype.filter.call(main.querySelectorAll("[data-act]"), function (b) { return b.getAttribute("data-act") === focusAct && (b.getAttribute("data-id") || "") === (focusId || ""); })[0];
+    if (again) { try { again.focus({ preventScroll: true }); } catch (e) {} }
+  }
 }
 function liveStart() {
   if (LIVE.timer) { return; }
@@ -1921,6 +1951,8 @@ var ACT = {
   "adm-review-del": function (id) { confirmDlg("Supprimer cet avis ?", "<p>L'avis disparaît de la page du studio et de sa note. Cette action est définitive.</p>", "adm-review-del-yes", id); },
   "adm-review-del-yes": function (id) { closeDlg(); run(async function () { await api("DELETE", "/admin/reviews/" + id); D.reviews = await api("GET", "/admin/reviews"); D.logs = null; await loadPublic(); await show(false); }, "Avis supprimé."); },
   "adm-tab": function (id) { D.admTab = id; render(false); window.scrollTo(0, 0); if (id === "direct" || id === "board") { liveTick(true); } },
+  "lv-scope": function (id) { D.liveScope = id; lvPaint("direct", "lv-scope", id); },
+  "lv-city": function (id) { D.liveCity = id && D.liveCity !== id ? id : ""; lvPaint("direct", "lv-city", id); },
   "adm-kpi": function (id) { run(async function () { D.kpiDays = Number(id); D.kpi = await api("GET", "/admin/kpis?days=" + D.kpiDays); await show(false); }); },
   "adm-logs": function () { run(async function () { D.logs = await api("GET", "/admin/logs"); await show(false); }); },
   "adm-handled": function (id) { var p = id.split(":"); run(async function () { await api("POST", "/admin/handled", { kind: p[0], id: Number(p[1]) }); await show(false); }); },

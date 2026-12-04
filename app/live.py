@@ -25,6 +25,11 @@ def _rate(part, whole):
     return round(100 * part / whole) if whole else None
 
 
+def city_key(name):
+    """« Alger », « alger » et « Alger  » sont la même ville."""
+    return " ".join((name or "").split()).casefold()
+
+
 def credit_price(db):
     """Prix moyen payé pour un crédit, toutes formules confondues. Tarif de base tant que rien n'est vendu."""
     amount, credits = db.execute(select(func.coalesce(func.sum(Payment.amount), 0), func.coalesce(func.sum(Payment.credits), 0))
@@ -62,6 +67,14 @@ class Tally:
         row = self.b[st]
         row["n"] += 1; row["credits"] += credits; row["revenue"] += revenue; row["payout"] += payout
 
+    def merge(self, other):
+        for k in BUCKETS:
+            for f in ("n", "credits", "revenue", "payout"):
+                self.b[k][f] += other.b[k][f]
+        self.cancel_free += other.cancel_free
+        self.spots += other.spots
+        self.sessions |= other.sessions
+
     def out(self):
         b = {k: {"n": v["n"], "credits": v["credits"], "revenue": round(v["revenue"]), "payout": v["payout"],
                  "margin": round(v["revenue"]) - v["payout"]} for k, v in self.b.items()}
@@ -78,6 +91,35 @@ class Tally:
                           "free_cancel": _rate(self.cancel_free, made), "margin": earned["margin_rate"]}}
 
 
+def _geo_row(tally):
+    o = tally.out()
+    b, e = o["buckets"], o["earned"]
+    return {"sessions": o["sessions"], "spots": o["spots"], "taken": o["taken"], "fill": o["rates"]["fill"],
+            "attendance": o["rates"]["attendance"], "attended": b["attended"]["n"], "no_show": b["no_show"]["n"],
+            "late": b["late"]["n"], "revenue": e["revenue"], "payout": e["payout"], "margin": e["margin"],
+            "margin_rate": e["margin_rate"], "pending": o["pending"]["revenue"]}
+
+
+def breakdown(groups, studios):
+    """Par studio puis par ville, pour chaque période : mêmes règles que les totaux."""
+    out = {}
+    order = lambda r: (-r["revenue"], -r["taken"], r["name"].casefold())
+    for scope, per in groups.items():
+        rows, cities = [], {}
+        for studio_id, tally in per.items():
+            s = studios.get(studio_id)
+            city = " ".join((s.city if s else "").split()) or "Ville non indiquée"
+            key = city_key(city)
+            rows.append(dict(_geo_row(tally), id=studio_id, name=s.name if s else "", city=city, key=key))
+            c = cities.setdefault(key, {"name": city, "tally": Tally(), "studios": 0})
+            c["tally"].merge(tally)
+            c["studios"] += 1
+        out[scope] = {"studios": sorted(rows, key=order),
+                      "cities": sorted((dict(_geo_row(c["tally"]), name=c["name"], key=k, studios=c["studios"])
+                                        for k, c in cities.items()), key=order)}
+    return out
+
+
 def live(db):
     now = now_local()
     lock = timedelta(hours=settings.cancel_hours)
@@ -87,7 +129,7 @@ def live(db):
     next_month = (month + timedelta(days=32)).replace(day=1)
     horizon = max(next_month, now + timedelta(days=settings.window_days + 1))
     price = credit_price(db)
-    studios = {s.id: s for s in db.execute(select(Studio.id, Studio.name, Studio.payout_rate)).all()}
+    studios = {s.id: s for s in db.execute(select(Studio.id, Studio.name, Studio.payout_rate, Studio.city, Studio.is_active)).all()}
 
     def payout_of(studio_id, ref):
         s = studios.get(studio_id)
@@ -104,6 +146,7 @@ def live(db):
                           .where(Booking.session_id.in_(by_id))).all() if by_id else []
 
     scopes = {"today": Tally(), "month": Tally(), "week": Tally()}
+    groups = {"today": {}, "month": {}}     # période -> studio -> Tally
     def scopes_of(s):
         out = []
         if today <= s.starts_at < tomorrow:
@@ -116,22 +159,28 @@ def live(db):
 
     for s in sessions:
         for name in scopes_of(s):
-            scopes[name].spots += s.gopass_spots
-            scopes[name].sessions.add(s.id)
+            targets = [scopes[name]] + ([groups[name].setdefault(s.studio_id, Tally())] if name in groups else [])
+            for t in targets:
+                t.spots += s.gopass_spots
+                t.sessions.add(s.id)
 
     per_session = {}
     for session_id, status, refunded, credits in bookings:
         s = by_id[session_id]
         st = state(status, refunded, s.starts_at, s.duration, now)
-        names = scopes_of(s)
+        targets = []
+        for name in scopes_of(s):
+            targets.append(scopes[name])
+            if name in groups:
+                targets.append(groups[name][s.studio_id])
         if status == "cancelled" and refunded:
-            for name in names:
-                scopes[name].cancel_free += 1
+            for t in targets:
+                t.cancel_free += 1
         if not st:
             continue
         revenue, payout = credits * price, payout_of(s.studio_id, s.reference_price)
-        for name in names:
-            scopes[name].add(st, credits, revenue, payout)
+        for t in targets:
+            t.add(st, credits, revenue, payout)
         row = per_session.setdefault(session_id, Tally())
         row.add(st, credits, revenue, payout)
 
@@ -184,6 +233,8 @@ def live(db):
     return {"as_of": now.isoformat(timespec="seconds"), "cancel_hours": settings.cancel_hours,
             "payout_rate": settings.payout_rate, "today": scopes["today"].out(), "month": month_out,
             "week": scopes["week"].out(), "sessions": board, "money": money, "members": members,
+            "geo": breakdown(groups, studios),
+            "idle_studios": sorted((s.name for s in studios.values() if s.is_active and s.id not in groups["month"]), key=str.casefold),
             "studio_cancelled": db.scalar(select(func.count()).select_from(ClassSession).where(
                 ClassSession.status == "cancelled", ClassSession.starts_at >= month, ClassSession.starts_at < next_month)),
             "feed": feed(db, now, price, studios, payout_of)}
