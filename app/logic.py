@@ -8,7 +8,7 @@ from email.message import EmailMessage
 
 from sqlalchemy import func, select, update
 
-from .core import (DISCIPLINE_MAX, DISCIPLINE_NAMES, DISCIPLINES, Booking, ClassSession, CreditEntry, Favorite, Payment,
+from .core import (DISCIPLINE_MAX, DISCIPLINE_NAMES, DISCIPLINES, Booking, Cancellation, ClassSession, CreditEntry, Favorite, Payment,
                    PriceGuide, Referral, ReferralUse, Review, Series, Studio, StudioMedia, StudioPlace, User, Waitlist, fold,
                    now_local, settings)
 
@@ -137,6 +137,7 @@ def cancel_booking(db, user_id, booking_id):
         booking.refunded = True
         user = db.scalar(select(User).where(User.id == user_id).with_for_update())
         move_credits(db, user, booking.credits, f"Annulation : {sess.title}")
+    db.add(Cancellation(booking_id=booking.id, session_id=sess.id, kind="free" if booking.refunded else "late"))
     db.flush()
     promoted = promote_waitlist(db, sess)
     db.commit()
@@ -281,6 +282,7 @@ def cancel_session(db, sess):
     affected = []
     for b in db.scalars(select(Booking).where(Booking.session_id == sess.id, Booking.status == "booked")).all():
         b.status, b.refunded = "studio_cancelled", True
+        db.add(Cancellation(booking_id=b.id, session_id=sess.id, kind="studio"))
         user = db.scalar(select(User).where(User.id == b.user_id).with_for_update())
         move_credits(db, user, b.credits, f"Séance annulée par le studio : {sess.title}")
         affected.append((user, sess))

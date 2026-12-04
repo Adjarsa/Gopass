@@ -708,3 +708,75 @@ def test_admin_resets_manager_password():
         last = admin.get("/api/admin/logs").json()[0]
         assert last["action"] == "studio.password" and "nouveau-secret-1" not in last["detail"]
         assert admin.put(url, json={"password": "motdepasse1"}).status_code == 200      # remis pour les autres tests
+
+
+def test_live_states():
+    """Une réservation devient acquise 12 h avant la séance, présente ou non ; seule l'annulation gratuite la retire."""
+    from app import live
+    now = datetime(2026, 12, 4, 15, 0)
+    h = lambda x: now + timedelta(hours=x)
+    assert live.state("booked", False, h(20), 60, now) == "free"
+    assert live.state("booked", False, h(11.9), 60, now) == "locked"
+    assert live.state("booked", False, h(-0.5), 60, now) == "live"
+    assert live.state("booked", False, h(-2), 60, now) == "no_show"
+    assert live.state("attended", False, h(-2), 60, now) == "attended"
+    assert live.state("cancelled", False, h(3), 60, now) == "late"
+    assert live.state("cancelled", True, h(30), 60, now) is None
+    assert live.state("studio_cancelled", True, h(3), 60, now) is None
+
+
+def test_admin_live(monkeypatch):
+    """Onglet « En direct » : argent acquis par séance, réservations encore annulables, annulations datées, fil d'activité."""
+    from app import live
+    fixed = core.now_local().replace(hour=15, minute=0, second=0, microsecond=0)
+    monkeypatch.setattr(live, "now_local", lambda: fixed)
+    monkeypatch.setattr(logic, "now_local", lambda: fixed)
+    monkeypatch.setattr(live, "FEED_SIZE", 1000)      # la base de test contient les événements des autres tests
+    with client() as admin, client() as manager:
+        login(admin, "admin@test.dz")
+        login(manager, "file@test.dz")
+        assert manager.get("/api/admin/live").status_code == 403
+        before = admin.get("/api/admin/live").json()
+        with core.SessionLocal() as db:
+            studio = core.Studio(name="Studio Direct", city="Alger", payout_rate=0.75)
+            db.add(studio); db.flush()
+            def sess(title, hours, duration=60):
+                s = core.ClassSession(studio_id=studio.id, discipline="Yoga", title=title, starts_at=fixed + timedelta(hours=hours),
+                                      duration=duration, capacity=10, gopass_spots=4, reference_price=2000, credits=5)
+                db.add(s); db.flush(); return s
+            locked, free, done, running = sess("D verrouillée", 3), sess("D libre", 20), sess("D passée", -2), sess("D en cours", -1 / 6)
+            users = [core.User(name=f"d{i}", email=f"direct{i}@test.dz", password_hash="x", credits=20) for i in range(7)]
+            db.add_all(users); db.flush()
+            plan = [(locked, "booked"), (locked, "booked"), (free, "booked"), (done, "attended"), (done, "booked"),
+                    (running, "booked"), (free, "booked")]
+            books = [core.Booking(user_id=users[i].id, session_id=s.id, credits=5, code=f"GP-LIV{i:03d}", status=st)
+                     for i, (s, st) in enumerate(plan)]
+            db.add_all(books); db.commit()
+            uid = [u.id for u in users]; bid = [b.id for b in books]
+        with core.SessionLocal() as db:
+            assert logic.cancel_booking(db, uid[1], bid[1])[0].refunded is False      # 3 h avant : dû au studio
+        with core.SessionLocal() as db:
+            assert logic.cancel_booking(db, uid[2], bid[2])[0].refunded is True       # 20 h avant : crédits rendus
+            price = live.credit_price(db)
+        r = admin.get("/api/admin/live").json()
+        board = {s["title"]: s for s in r["sessions"]}
+        assert board["D verrouillée"]["phase"] == "locked" and board["D verrouillée"]["taken"] == 1 and board["D verrouillée"]["late"] == 1
+        assert board["D verrouillée"]["payout"] == 3000 and board["D verrouillée"]["revenue"] == round(10 * price)
+        assert board["D libre"]["phase"] == "free" and board["D libre"]["taken"] == 1 and board["D libre"]["payout"] == 0
+        assert board["D libre"]["pending"] == round(5 * price)
+        assert board["D passée"]["phase"] == "done" and board["D passée"]["attended"] == 1 and board["D passée"]["no_show"] == 1
+        assert board["D passée"]["payout"] == 3000 and board["D en cours"]["phase"] == "live" and board["D en cours"]["payout"] == 1500
+        t, tb = r["today"], before["today"]
+        assert t["earned"]["n"] - tb["earned"]["n"] == 5 and t["earned"]["payout"] - tb["earned"]["payout"] == 7500
+        assert t["buckets"]["late"]["n"] - tb["buckets"]["late"]["n"] == 1 and t["buckets"]["no_show"]["n"] - tb["buckets"]["no_show"]["n"] == 1
+        assert r["week"]["pending"]["n"] - before["week"]["pending"]["n"] >= 1
+        assert r["week"]["cancel_free"] - before["week"]["cancel_free"] == 1
+        assert t["earned"]["margin"] == t["earned"]["revenue"] - t["earned"]["payout"]
+        kinds = {(x["kind"], x.get("who") or x.get("title")) for x in r["feed"]}
+        assert ("cancel_late", "d1") in kinds and ("cancel_free", "d2") in kinds
+        assert ("lock", "D verrouillée") in kinds and ("lock", "D passée") in kinds and ("lock", "D libre") not in kinds
+        lock = [x for x in r["feed"] if x["kind"] == "lock" and x["title"] == "D verrouillée"][0]
+        assert lock["n"] == 2 and lock["payout"] == 3000
+        assert r["feed"] == sorted(r["feed"], key=lambda x: x["at"], reverse=True)
+        with core.SessionLocal() as db:
+            assert {c.kind for c in db.scalars(select(core.Cancellation).where(core.Cancellation.booking_id.in_(bid[1:3])))} == {"late", "free"}

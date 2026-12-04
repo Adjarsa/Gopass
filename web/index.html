@@ -382,6 +382,29 @@ body.is-admin header.top,body.is-admin footer,body.is-admin .tabbar{display:none
 .askrow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;padding:14px 0;border:0;border-top:1px solid var(--line);background:none;font:inherit;text-align:start;color:var(--ink);cursor:pointer}
 .ini{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700}
 .atable th{font-weight:500;color:var(--muted);font-size:14px}.atable td,.atable th{padding:14px 10px}.atable .num{text-align:end}
+.lv-status{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}.lv-status.off{color:var(--red);font-weight:500}
+.lv-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex:none;box-shadow:0 0 0 0 rgba(11,122,111,.45);animation:lvpulse 2s infinite}.lv-status.off .lv-dot{background:var(--red);animation:none}
+@keyframes lvpulse{0%{box-shadow:0 0 0 0 rgba(11,122,111,.45)}70%{box-shadow:0 0 0 8px rgba(11,122,111,0)}100%{box-shadow:0 0 0 0 rgba(11,122,111,0)}}
+@media (prefers-reduced-motion:reduce){.lv-dot{animation:none}}
+.lv-rule{background:var(--teal-soft);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.5;color:var(--ink)}
+.lv-sess{display:flex;flex-direction:column}
+.lv-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.lv-row:first-child{border-top:0}.lv-time{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}.lv-time span{display:block;font-size:12.5px;font-weight:400;color:var(--muted)}
+.lv-main{display:flex;flex-direction:column;gap:4px;min-width:0}.lv-main b{font-weight:600;overflow-wrap:anywhere}.lv-main .small{color:var(--muted)}
+.lv-nums{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums;text-align:end}.lv-nums b{font-weight:600}
+.lv-ph{display:inline-flex;align-self:flex-start;align-items:center;min-height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:500;background:var(--mist);color:var(--ink)}
+.lv-ph.locked{background:var(--teal-soft);color:#075A52}.lv-ph.live{background:#FFE7DC;color:#8F2C0C}.lv-ph.done{background:#EEF1F4;color:var(--muted)}
+.lv-feed{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.lv-feed li{display:grid;grid-template-columns:54px 12px minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.45}
+.lv-feed li:first-child{border-top:0}.lv-feed time{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13.5px}
+.lv-feed i{width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--line2)}
+.lv-feed .k-money i{background:var(--teal)}.lv-feed .k-warn i{background:var(--accent)}.lv-feed .k-new i{background:var(--ink)}
+.lv-money td.num,.lv-money th.num{text-align:end;font-variant-numeric:tabular-nums}.lv-money tfoot td{font-weight:600}.lv-money tr.muted td{color:var(--muted)}
+@media (max-width:700px){.lv-money,.lv-money tbody,.lv-money tfoot{display:block}.lv-money thead{display:none}
+  .lv-money tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;padding:14px 4px;border-top:1px solid var(--line)}.lv-money tr:first-child{border-top:0}
+  .lv-money td{padding:0;border:0}.lv-money td:first-child{grid-column:1/-1;font-weight:500}.lv-money td.num{text-align:start}
+  .lv-money td.num::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--muted);font-weight:400}.lv-money tfoot tr{background:var(--mist);border-radius:10px;padding:14px}}
+@media (max-width:900px){.lv-row{grid-template-columns:52px minmax(0,1fr)}.lv-nums{grid-column:2;align-items:flex-start;text-align:start;flex-direction:row;flex-wrap:wrap;gap:4px 14px}}
 @media (max-width:900px){
   .adm{grid-template-columns:minmax(0,1fr)}
   .aside{position:static;height:auto;padding:14px 16px;gap:12px}
@@ -903,7 +926,7 @@ async function loadSessions() { D.sessions = await api("GET", "/sessions"); }
 async function loadMe() { try { D.me = await api("GET", "/me"); } catch (e) { D.me = null; } }
 function thisMonth() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
 async function loadDash() { var r = await Promise.all([api("GET", "/studio/dashboard"), api("GET", "/studio/statement?month=" + thisMonth())]); D.dash = r[0]; D.statement = r[1]; }
-async function loadAdmin() { D.adm = await api("GET", "/admin/overview"); D.adm.disciplines = await api("GET", "/admin/disciplines"); D.kpi = await api("GET", "/admin/kpis?days=" + (D.kpiDays || 30)); if (!D.members) { D.members = await api("GET", "/admin/members"); } }
+async function loadAdmin() { liveStart(); D.live = await api("GET", "/admin/live"); D.adm = await api("GET", "/admin/overview"); D.adm.disciplines = await api("GET", "/admin/disciplines"); D.kpi = await api("GET", "/admin/kpis?days=" + (D.kpiDays || 30)); if (!D.members) { D.members = await api("GET", "/admin/members"); } }
 
 /* ================= Fragments ================= */
 function empty(d, text) { return '<div class="empty ' + discCls(d) + '"><div class="tile">' + picto(d, 52) + "</div><p>" + text + "</p></div>"; }
@@ -1397,6 +1420,119 @@ function admBoard(a) {
       tile("Note moyenne", n.rating == null ? "—" : String(n.rating).replace(".", ",") + " / 5", nb(n.reviews) + " avis · " + nb(n.waiting) + " en liste d'attente") + "</div>";
 }
 
+/* ================= Administration : onglet « En direct » =================
+   Actualisé toutes les 15 secondes tant que l'onglet est affiché et la page visible. Les heures sont celles d'Alger,
+   telles que le serveur les donne : elles ne dépendent pas du fuseau du téléphone de l'administrateur. */
+var LIVE = { timer: null, ticks: 0, failed: false, every: 15000 };
+function lvNb(x) { return (x < 0 ? "−" : "") + Math.abs(Math.round(Number(x) || 0)).toLocaleString("fr-FR"); }
+function lvDA(x) { return lvNb(x) + " DA"; }
+function lvPct(x) { return x == null ? "—" : x + " %"; }
+function lvHM(iso) { return String(iso || "").slice(11, 16); }
+function lvDay(iso, ref) {
+  var d = String(iso || "").slice(0, 10), r = String(ref || "").slice(0, 10);
+  if (d === r) { return ""; }
+  var a = new Date(d + "T12:00:00"), b = new Date(r + "T12:00:00"), n = Math.round((a - b) / 864e5);
+  return n === 1 ? "demain" : n === -1 ? "hier" : a.toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+}
+function lvCells(label, n, revenue, payout, margin) {
+  return "<td>" + label + '</td><td class="num" data-l="Nombre">' + lvNb(n) + '</td><td class="num" data-l="Valeur">' + lvDA(revenue) + '</td><td class="num" data-l="Pour les studios">' + lvDA(payout) + '</td><td class="num" data-l="Marge Gopass">' + margin + "</td>";
+}
+function lvPlural(n, one, many) { return lvNb(n) + " " + (n > 1 ? many : one); }
+function admLive() {
+  var L = D.live;
+  if (!L) { return '<p class="notice">Chargement de la situation en direct…</p>'; }
+  var T = L.today, M = L.month, W = L.week, $ = L.money, P = L.members, H = L.cancel_hours;
+  function tile(label, value, sub, cls) { return '<div class="acard kt"><span class="small">' + label + "</span><b>" + value + '</b><span class="kt-sub ' + (cls || "") + '">' + (sub || " ") + "</span></div>"; }
+  var status = LIVE.failed ? '<span class="lv-status off" role="status"><span class="lv-dot" aria-hidden="true"></span>Connexion interrompue. Nouvel essai dans 15 secondes.</span>'
+    : '<span class="lv-status" role="status"><span class="lv-dot" aria-hidden="true"></span>En direct · mis à jour à ' + esc(String(L.as_of).slice(11, 19)) + "</span>";
+  var waiting = T.buckets.live.n + T.buckets.locked.n;
+  var today = '<div class="ktiles">' +
+    tile("Acquis aujourd'hui", lvDA(T.earned.revenue), "Pour les studios : " + lvDA(T.earned.payout) + " · marge " + lvPct(T.earned.margin_rate), "up") +
+    tile("Places Gopass réservées aujourd'hui", lvNb(T.taken) + " / " + lvNb(T.spots), "Remplissage " + lvPct(T.rates.fill) + " · " + lvPlural(T.sessions, "séance", "séances")) +
+    tile("Arrivées validées", lvNb(T.buckets.attended.n), lvPlural(T.buckets.no_show.n, "absent", "absents") + " · " + lvNb(waiting) + " à valider", T.buckets.no_show.n ? "warn" : "") +
+    tile("Encaissé aujourd'hui", lvDA($.cash_today.amount), lvPlural($.cash_today.n, "formule vendue", "formules vendues")) +
+    tile("Encore annulables sur 7 jours", lvDA(W.pending.revenue), lvPlural(W.pending.n, "réservation", "réservations") + " pas encore acquises") + "</div>";
+  var ROWS = [["attended", "Venus, arrivée validée"], ["no_show", "Absents sans avoir annulé"], ["late", "Annulés moins de " + H + " h avant"],
+    ["live", "Séance en cours, arrivée pas encore validée"], ["locked", "Séance dans moins de " + H + " h"]];
+  var money = ROWS.map(function (r) { var b = M.buckets[r[0]]; return "<tr>" + lvCells(r[1], b.n, b.revenue, b.payout, lvDA(b.margin)) + "</tr>"; }).join("") +
+    '<tr class="muted">' + lvCells("Encore annulables gratuitement (non comptés)", M.pending.n, M.pending.revenue, M.pending.payout, lvDA(M.pending.margin)) + "</tr>";
+  var moneyCard = '<section class="acard"><div class="between" style="align-items:baseline"><h2>Argent acquis ce mois-ci</h2><span class="small">Séances du mois</span></div>' +
+    '<p class="lv-rule">Une réservation est acquise dès que la séance commence dans moins de ' + H + " h : le membre n'est plus remboursé et le studio est payé, qu'il vienne ou non. " +
+    "Valeur calculée au prix moyen du crédit vendu, " + lvDA($.credit_price) + " (tarif de base " + lvDA($.credit_base) + ").</p>" +
+    '<div class="tablebox"><table class="atable lv-money"><thead><tr><th>Réservations</th><th class="num">Nombre</th><th class="num">Valeur</th><th class="num">Pour les studios</th><th class="num">Marge Gopass</th></tr></thead><tbody>' + money +
+    '</tbody><tfoot><tr>' + lvCells("Total acquis", M.earned.n, M.earned.revenue, M.earned.payout, lvDA(M.earned.margin) + " (" + lvPct(M.earned.margin_rate) + ")") + "</tr></tfoot></table></div></section>";
+  var R = M.rates;
+  var rates = "<h2 style=\"margin-top:6px\">Taux du mois</h2><div class=\"ktiles\">" +
+    tile("Présence", lvPct(R.attendance), lvPlural(M.buckets.attended.n, "venu", "venus") + " sur " + lvNb(M.buckets.attended.n + M.buckets.no_show.n) + " séances terminées") +
+    tile("Absence", lvPct(R.no_show), lvPlural(M.buckets.no_show.n, "absent", "absents") + ", payés au studio", R.no_show >= 20 ? "warn" : "") +
+    tile("Annulation tardive", lvPct(R.late_cancel), "Moins de " + H + " h avant : " + lvNb(M.buckets.late.n)) +
+    tile("Annulation gratuite", lvPct(R.free_cancel), "Plus de " + H + " h avant : " + lvNb(M.cancel_free)) +
+    tile("Remplissage", lvPct(R.fill), lvNb(M.taken) + " places prises sur " + lvNb(M.spots)) +
+    tile("Marge Gopass", lvPct(R.margin), lvDA(M.earned.margin) + " sur " + lvDA(M.earned.revenue), "up") +
+    tile("Crédits utilisés", lvPct($.credit_use), "Crédits acquis du mois ÷ crédits vendus ce mois-ci") +
+    tile("Prix moyen du crédit", lvDA($.credit_price), "Tarif de base " + lvDA($.credit_base)) + "</div>";
+  var cash = '<h2 style="margin-top:6px">Trésorerie et membres</h2><div class="ktiles">' +
+    tile("Encaissé ce mois-ci", lvDA($.cash_month.amount), lvPlural($.cash_month.n, "formule", "formules") + " · " + lvNb($.cash_month.credits) + " crédits vendus") +
+    tile("Crédits en circulation", lvNb($.credits_out), "Valeur " + lvDA($.credits_out_value) + " · jusqu'à " + lvDA($.credits_out_payout) + " pour les studios") +
+    tile("Abonnés actifs", lvNb(P.subscribers), P.expiring ? lvPlural(P.expiring, "formule expire", "formules expirent") + " sous 7 jours" : "Aucune formule n'expire sous 7 jours", P.expiring ? "warn" : "") +
+    tile("Nouveaux membres aujourd'hui", "+" + lvNb(P.new_today), "+" + lvNb(P.new_month) + " ce mois-ci · " + lvNb(P.active) + " comptes actifs") +
+    tile("Séances annulées par les studios", lvNb(L.studio_cancelled), "Ce mois-ci · membres remboursés, studios non payés", L.studio_cancelled ? "warn" : "") + "</div>";
+  var PH = { free: function (s) { return "Annulable jusqu'à " + lvHM(s.lock_at) + (lvDay(s.lock_at, L.as_of) ? " " + lvDay(s.lock_at, L.as_of) : ""); },
+    locked: function () { return "Acquise · commence bientôt"; }, live: function () { return "En cours · arrivées à valider"; }, done: function () { return "Terminée"; } };
+  var sess = L.sessions.map(function (s) {
+    var day = lvDay(s.at, L.as_of), detail = [];
+    if (s.attended) { detail.push(lvPlural(s.attended, "venu", "venus")); }
+    if (s.no_show) { detail.push(lvPlural(s.no_show, "absent", "absents")); }
+    if (s.late) { detail.push(lvPlural(s.late, "annulation tardive", "annulations tardives")); }
+    if (s.waiting_check && s.phase !== "free") { detail.push(lvNb(s.waiting_check) + " à valider"); }
+    var nums = s.phase === "free"
+      ? "<span>" + lvDA(s.pending) + '</span><span class="small">pas encore acquis</span>'
+      : "<b>" + lvDA(s.revenue) + '</b><span class="small">dont ' + lvDA(s.payout) + " pour le studio</span>";
+    return '<div class="lv-row"><div class="lv-time">' + lvHM(s.at) + (day ? "<span>" + day + "</span>" : "") + '</div><div class="lv-main"><b>' + esc(s.title) + '</b><span class="small">' + esc(s.studio) + " · " + lvNb(s.taken) + " / " + lvNb(s.spots) + " places Gopass" + (detail.length ? " · " + detail.join(", ") : "") +
+      '</span><span class="lv-ph ' + s.phase + '">' + PH[s.phase](s) + '</span></div><div class="lv-nums">' + nums + "</div></div>"; }).join("");
+  var sessCard = '<section class="acard"><div class="between" style="align-items:baseline"><h2>Séances d\'aujourd\'hui et des prochaines 24 h</h2><span class="small">Heures d\'Alger</span></div>' +
+    (sess ? '<div class="lv-sess">' + sess + "</div>" : '<p class="small" style="padding:12px 0">Aucune séance prévue.</p>') + "</section>";
+  var K = {
+    booked: ["k-new", function (x) { return "<b>" + esc(x.who) + "</b> a réservé " + esc(x.title) + " chez " + esc(x.studio) + " (" + (lvDay(x.when, L.as_of) || "aujourd'hui") + " à " + lvHM(x.when) + ") · " + lvPlural(x.credits, "crédit", "crédits"); }],
+    checkin: ["k-money", function (x) { return "Arrivée validée : <b>" + esc(x.who) + "</b> à " + esc(x.title) + " chez " + esc(x.studio) + " · " + lvDA(x.payout) + " pour le studio"; }],
+    cancel_free: ["", function (x) { return "<b>" + esc(x.who) + "</b> a annulé " + esc(x.title) + " chez " + esc(x.studio) + " plus de " + H + " h avant · crédits rendus, place libérée"; }],
+    cancel_late: ["k-warn", function (x) { return "<b>" + esc(x.who) + "</b> a annulé " + esc(x.title) + " chez " + esc(x.studio) + " moins de " + H + " h avant · " + lvDA(x.revenue) + " acquis"; }],
+    cancel_studio: ["k-warn", function (x) { return esc(x.studio) + " a annulé " + esc(x.title) + " (" + (lvDay(x.when, L.as_of) || "aujourd'hui") + " à " + lvHM(x.when) + ") · <b>" + esc(x.who) + "</b> remboursé"; }],
+    payment: ["k-money", function (x) { return "<b>" + esc(x.who) + "</b> a payé la formule " + esc(x.title) + " · " + lvDA(x.amount) + (x.method === "cash" ? " en espèces" : " en ligne"); }],
+    member: ["k-new", function (x) { return "Nouveau membre : <b>" + esc(x.who) + "</b>"; }],
+    application: ["k-warn", function (x) { return "Demande de partenariat : <b>" + esc(x.who) + "</b> (" + esc(x.title) + ")"; }],
+    lock: ["k-money", function (x) { return esc(x.title) + " chez " + esc(x.studio) + " (" + lvHM(x.when) + ") passe à moins de " + H + " h : <b>" + lvPlural(x.n, "réservation acquise", "réservations acquises") + "</b> · " + lvDA(x.revenue) + ", dont " + lvDA(x.payout) + " pour le studio"; }] };
+  var items = L.feed.filter(function (x) { return K[x.kind]; }).map(function (x) {
+    var k = K[x.kind], day = lvDay(x.at, L.as_of);
+    return '<li class="' + k[0] + '"><time datetime="' + esc(x.at) + '">' + lvHM(x.at) + (day ? "<br>" + day : "") + '</time><i aria-hidden="true"></i><span>' + k[1](x) + "</span></li>"; });
+  var feed = items.length ? '<ul class="lv-feed">' + items.slice(0, 12).join("") + "</ul>" + (items.length > 12 ? '<details class="small"><summary>Voir les ' + (items.length - 12) + ' événements précédents</summary><ul class="lv-feed">' + items.slice(12).join("") + "</ul></details>" : "") : "";
+  var feedCard = '<section class="acard"><div class="between" style="align-items:baseline"><h2>Fil d\'activité</h2><span class="small">48 dernières heures</span></div>' +
+    (feed || '<p class="small" style="padding:12px 0">Rien depuis 48 heures.</p>') + "</section>";
+  return '<div class="a-head"><div><h1>En direct</h1>' + status + "</div></div>" + today + '<div class="a-two">' + sessCard + feedCard + "</div>" + moneyCard + rates + cash;
+}
+function liveTab() { return D.me && D.me.role === "admin" && route() === "admin" ? (D.admTab || "direct") : ""; }
+function liveBusy() { var a = document.activeElement; return a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName); }
+async function liveTick(force) {
+  var tab = liveTab();
+  if (!tab || document.hidden || (tab !== "direct" && tab !== "board")) { return; }
+  LIVE.ticks += 1;
+  if (tab === "board" && !force && LIVE.ticks % 4) { return; }   // indicateurs de période : chaque minute suffit
+  try {
+    if (tab === "direct") { D.live = await api("GET", "/admin/live"); } else { D.kpi = await api("GET", "/admin/kpis?days=" + (D.kpiDays || 30)); }
+    LIVE.failed = false;
+  } catch (e) { LIVE.failed = true; }
+  if (liveTab() !== tab || liveBusy()) { return; }
+  var main = document.querySelector(".a-main"); if (!main) { return; }
+  var open = Array.prototype.map.call(main.querySelectorAll("details"), function (d) { return d.open; });
+  main.innerHTML = tab === "direct" ? admLive() : admBoard(D.adm);
+  Array.prototype.forEach.call(main.querySelectorAll("details"), function (d, i) { if (open[i]) { d.open = true; } });
+}
+function liveStart() {
+  if (LIVE.timer) { return; }
+  LIVE.timer = setInterval(function () { liveTick(false); }, LIVE.every);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { liveTick(true); } });
+}
+
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
 var LOGNAME = { "studio.create": "Studio créé", "studio.update": "Studio modifié", "studio.edit": "Studio suspendu ou réactivé", "application.approve": "Demande validée", "plan.create": "Formule créée", "plan.edit": "Formule modifiée",
   "series.credits": "Prix en crédits modifié", "studio.password": "Mot de passe du gérant changé", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
@@ -1465,13 +1601,13 @@ PAGES.admin = function () {
   SEC.messages = '<section class="acard">' +
     "<h2>Messages reçus</h2>" + table(["Nom", "E-mail", "Message", ""], msgs) +
     "<h2>Avis des membres</h2>" + (D.reviews ? table(["Date", "Studio", "Membre", "Note", "Commentaire", ""], D.reviews.map(function (r) { return '<tr><td dir="ltr">' + esc(r.at.slice(0, 10)) + "</td><td>" + esc(r.studio) + '</td><td dir="ltr">' + esc(r.email) + "</td><td>" + r.rating + " / 5</td><td>" + esc(r.comment) + '</td><td><button class="btn small danger" data-act="adm-review-del" data-id="' + r.id + '">Supprimer</button></td></tr>'; })) : '<p><button class="btn small" data-act="adm-reviews">Afficher les avis</button></p>') + "</section>";
-  var TABS = [["board", "Tableau de bord", 0], ["demandes", "Demandes d'inscription", a.applications.filter(function (x) { return !x.handled; }).length], ["etabs", "Établissements", 0], ["membres", "Membres", 0], ["paiements", "Paiements", 0], ["versements", "Versements", 0], ["messages", "Messages et avis", a.messages.filter(function (x) { return !x.handled; }).length], ["reglages", "Paramètres", 0]];
-  var tab = SEC[D.admTab] ? D.admTab : "board";
+  var TABS = [["direct", "En direct", 0], ["board", "Tableau de bord", 0], ["demandes", "Demandes d'inscription", a.applications.filter(function (x) { return !x.handled; }).length], ["etabs", "Établissements", 0], ["membres", "Membres", 0], ["paiements", "Paiements", 0], ["versements", "Versements", 0], ["messages", "Messages et avis", a.messages.filter(function (x) { return !x.handled; }).length], ["reglages", "Paramètres", 0]];
+  var tab = SEC[D.admTab] || D.admTab === "board" ? D.admTab : "direct";
   var side = '<aside class="aside dark"><div class="a-brand"><span class="brand" dir="ltr" style="color:#fff;min-height:0"><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#FF6B35"/><rect x="7.5" y="7.5" width="11" height="11" rx="3" fill="none" stroke="#12263A" stroke-width="2.6"/></svg>gopass</span><span class="a-tag">Admin</span></div><nav aria-label="Administration">' + TABS.map(function (x) {
     return '<button type="button" data-act="adm-tab" data-id="' + x[0] + '"' + (tab === x[0] ? ' aria-current="page"' : "") + "><span>" + x[1] + "</span>" + (x[2] ? '<span class="a-n num">' + x[2] + "</span>" : "") + "</button>"; }).join("") +
     '</nav><div class="a-foot"><a href="#accueil">Voir le site</a><button type="button" data-act="logout">' + t("logout") + "</button></div></aside>";
   var title = TABS.filter(function (x) { return x[0] === tab; })[0][1];
-  return '<div class="adm">' + side + '<div class="a-main">' + (tab === "board" ? admBoard(a) : '<h1>' + title + "</h1>" + SEC[tab]) + "</div></div>";
+  return '<div class="adm">' + side + '<div class="a-main">' + (tab === "direct" ? admLive() : tab === "board" ? admBoard(a) : '<h1>' + title + "</h1>" + SEC[tab]) + "</div></div>";
 };
 
 PAGES.faq = function () {
@@ -1784,7 +1920,7 @@ var ACT = {
   "adm-reviews": function () { run(async function () { D.reviews = await api("GET", "/admin/reviews"); await show(false); }); },
   "adm-review-del": function (id) { confirmDlg("Supprimer cet avis ?", "<p>L'avis disparaît de la page du studio et de sa note. Cette action est définitive.</p>", "adm-review-del-yes", id); },
   "adm-review-del-yes": function (id) { closeDlg(); run(async function () { await api("DELETE", "/admin/reviews/" + id); D.reviews = await api("GET", "/admin/reviews"); D.logs = null; await loadPublic(); await show(false); }, "Avis supprimé."); },
-  "adm-tab": function (id) { D.admTab = id; render(false); window.scrollTo(0, 0); },
+  "adm-tab": function (id) { D.admTab = id; render(false); window.scrollTo(0, 0); if (id === "direct" || id === "board") { liveTick(true); } },
   "adm-kpi": function (id) { run(async function () { D.kpiDays = Number(id); D.kpi = await api("GET", "/admin/kpis?days=" + D.kpiDays); await show(false); }); },
   "adm-logs": function () { run(async function () { D.logs = await api("GET", "/admin/logs"); await show(false); }); },
   "adm-handled": function (id) { var p = id.split(":"); run(async function () { await api("POST", "/admin/handled", { kind: p[0], id: Number(p[1]) }); await show(false); }); },

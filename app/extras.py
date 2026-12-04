@@ -10,6 +10,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import kpis as kpi_rules
+from . import live as live_rules
 from . import logic
 from .api import admin_user, current_user, log, out_me, out_studio, rule, studio_user
 from .core import (Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Studio, StudioMedia, StudioPlace, User, get_db,
@@ -228,6 +229,12 @@ def admin_kpis(days: int = 30, admin: User = Depends(admin_user), db: Session = 
     if days not in kpi_rules.PERIODS:
         raise HTTPException(422, "badPeriod")
     return kpi_rules.kpis(db, days)
+
+
+@router.get("/admin/live")
+def admin_live(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    """Situation à l'instant : interrogée toutes les 15 secondes par l'onglet « En direct »."""
+    return live_rules.live(db)
 
 
 # ---------------------------------------------------------------- disciplines écrites par les studios

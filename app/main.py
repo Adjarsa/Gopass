@@ -94,10 +94,23 @@ def widen_disciplines():
             conn.execute(text(f"ALTER TABLE {table} ALTER COLUMN discipline TYPE VARCHAR(60)"))
 
 
+# Index ajoutés après la mise en ligne sur des tables existantes : create_all ne les crée pas.
+# Ils accélèrent les écrans en direct de l'administration. Mêmes noms que ceux de SQLAlchemy : rejouable sans risque.
+LATE_INDEXES = (("ix_bookings_created_at", "bookings", "created_at"), ("ix_bookings_checked_in_at", "bookings", "checked_in_at"),
+                ("ix_payments_paid_at", "payments", "paid_at"), ("ix_users_created_at", "users", "created_at"))
+
+
+def add_indexes():
+    with engine.begin() as conn:
+        for name, table, column in LATE_INDEXES:
+            conn.execute(text(f"CREATE INDEX IF NOT EXISTS {name} ON {table} ({column})"))
+
+
 @asynccontextmanager
 async def lifespan(app):
     Base.metadata.create_all(engine)
     widen_disciplines()
+    add_indexes()
     seed()
     task = asyncio.create_task(reminders()) if push.any_enabled() else None
     yield

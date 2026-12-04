@@ -153,7 +153,7 @@ class User(Base):
     plan_expires_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     studio_id: Mapped[int | None] = mapped_column(ForeignKey("studios.id"), nullable=True)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local, index=True)
     plan: Mapped[Plan | None] = relationship()
 
 
@@ -204,8 +204,8 @@ class Booking(Base):
     # booked | cancelled | studio_cancelled | attended
     status: Mapped[str] = mapped_column(String(20), default="booked")
     refunded: Mapped[bool] = mapped_column(Boolean, default=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
-    checked_in_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local, index=True)
+    checked_in_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
     session: Mapped[ClassSession] = relationship()
     user: Mapped[User] = relationship()
 
@@ -233,9 +233,20 @@ class Payment(Base):
     provider_ref: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
     recorded_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
-    paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    paid_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, index=True)
     user: Mapped[User] = relationship()
     plan: Mapped[Plan] = relationship()
+
+
+class Cancellation(Base):
+    """Trace datée de chaque annulation, pour le fil en direct de l'administration.
+    free : plus de 12 h avant, crédits rendus. late : moins de 12 h avant, dû au studio. studio : séance annulée par le studio."""
+    __tablename__ = "cancellations"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    booking_id: Mapped[int] = mapped_column(ForeignKey("bookings.id"), index=True)
+    session_id: Mapped[int] = mapped_column(ForeignKey("sessions.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))
+    at: Mapped[datetime] = mapped_column(DateTime, default=now_local, index=True)
 
 
 class StudioApplication(Base):
