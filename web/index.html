@@ -359,7 +359,7 @@ html[dir="rtl"] .flip{transform:scaleX(-1)}
 .tabbar{display:none}
 .cover{height:300px;border-radius:0}.cover .ph{position:absolute;inset:0}
 .cover .over{position:static;width:46px;height:46px;border-radius:50%;box-shadow:0 1px 5px rgba(18,38,58,.2)}
-.cover a.over.start{position:absolute;top:16px;inset-inline-start:16px}
+.cover .over.start{position:absolute;top:16px;inset-inline-start:16px;border:0;cursor:pointer}
 .over-end{position:absolute;top:16px;inset-inline-end:16px;display:flex;gap:10px}
 .buybar.row2{flex-direction:row;align-items:center;justify-content:space-between;gap:14px}.buybar.row2 .total{display:flex;flex-direction:column;gap:2px;min-width:0}.buybar.row2 .btn{border-radius:999px;padding-inline:26px;min-height:50px;flex:none}
 body.is-admin header.top,body.is-admin footer,body.is-admin .tabbar{display:none}body.is-admin{padding-bottom:0;background:#F5F7F9}
@@ -390,6 +390,15 @@ body.is-admin header.top,body.is-admin footer,body.is-admin .tabbar{display:none
   .a-main{padding:22px 16px 48px}.a-main h1{font-size:28px}
   .ktiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kt{padding:16px}.kt b{font-size:23px}.acard{padding:18px}
 }
+.subhead{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px}
+.page .subhead h1{grid-column:2;text-align:center;font-size:20px;font-weight:600;letter-spacing:-.01em;overflow-wrap:anywhere}
+.backbtn{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 4px rgba(18,38,58,.08)}
+.favrow{display:grid;grid-template-columns:minmax(0,1fr) 128px;gap:10px 16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.fv-main{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);min-width:0}.fv-main b{font-size:20px;font-weight:700;overflow-wrap:anywhere}
+.fv-img{position:relative;display:block;width:128px;height:88px;border-radius:14px;overflow:hidden;background:var(--mist)}.fv-img img{width:100%;height:100%;object-fit:cover;display:block}
+.fv-img .pc-heart{top:4px;inset-inline-end:4px;width:36px;height:36px;box-shadow:none;background:rgba(255,255,255,.9)}
+.fv-go{grid-column:1/-1;display:inline-flex;align-items:center;gap:6px;font-weight:500;font-size:17px;text-decoration:none;color:var(--ink);min-height:44px}
+[dir="rtl"] .fv-go svg{transform:scaleX(-1)}
 @media (max-width:760px){
   nav.main a.link{display:none}
   header.top .wrap{padding-block:8px}
@@ -702,7 +711,8 @@ rNext: ["Prochains cours", "Upcoming classes", "الحصص القادمة"], rNe
 rPlaces: ["Studios à découvrir", "Studios to discover", "استوديوهات للاكتشاف"], rPlacesP: ["Tous accessibles avec ton pass.", "All included in your pass.", "كلها متاحة باشتراكك."],
 rBest: ["Les mieux notés", "Top rated", "الأعلى تقييمًا"], rFavs: ["Tes favoris", "Your favourites", "مفضلتك"],
 promoT: ["Tu n'as plus de crédits", "You are out of credits", "لم يبقَ لديك رصيد"], promoP: ["Choisis une formule pour réserver tes prochaines séances.", "Choose a plan to book your next classes.", "اختر اشتراكًا لحجز حصصك القادمة."],
-mBookings: ["Réservations", "Bookings", "الحجوزات"], mFavs: ["Studios enregistrés", "Saved studios", "الاستوديوهات المحفوظة"], mSettings: ["Paramètres", "Settings", "الإعدادات"], mHelp: ["Aide et contact", "Help and contact", "المساعدة والتواصل"],
+mBookings: ["Réservations", "Bookings", "الحجوزات"], mFavs: ["Studios enregistrés", "Saved studios", "الاستوديوهات المحفوظة"], mSettings: ["Paramètres", "Settings", "الإعدادات"], seePlanning: ["Voir le planning", "See the schedule", "عرض الحصص"], favEmptyT: ["Aucun studio enregistré", "No saved studio", "لا توجد استوديوهات محفوظة"], favEmptyP: ["Touche le cœur d'un studio pour le retrouver ici.", "Tap the heart on a studio to find it here.", "اضغط على القلب في صفحة الاستوديو لتجده هنا."],
+mHelp: ["Aide et contact", "Help and contact", "المساعدة والتواصل"],
 plEmptyT: ["Il est temps de réserver", "Time to book", "حان وقت الحجز"], plEmptyGo: ["Voir les cours", "Browse classes", "تصفّح الحصص"],
 plLoginT: ["Tes réservations au même endroit", "All your bookings in one place", "كل حجوزاتك في مكان واحد"], plLoginP: ["Connecte-toi pour retrouver tes séances et tes QR codes.", "Log in to find your classes and QR codes.", "سجّل الدخول للعثور على حصصك ورموز QR."],
 fgLink: ["Mot de passe oublié ?", "Forgot your password?", "نسيت كلمة المرور؟"],
@@ -762,7 +772,7 @@ boxe: ["Boxe", "Boxing", "ملاكمة"], danse: ["Danse", "Dance", "رقص"], n
 cross: ["Cross-training", "Cross-training", "كروس ترينينغ"], stretching: ["Stretching", "Stretching", "تمدّد"]
 };
 var LANGS = ["fr", "en", "ar"], LOCALE = ["fr-FR", "en-GB", "ar-DZ"];
-var ROUTES = ["accueil", "cours", "studios", "partenaire", "planning", "formules", "compte", "espace-studio", "admin", "faq", "contact", "confidentialite"];
+var ROUTES = ["accueil", "cours", "studios", "favoris", "partenaire", "planning", "formules", "compte", "espace-studio", "admin", "faq", "contact", "confidentialite"];
 
 /* ================= État (chargé depuis le serveur) ================= */
 var D = { me: null, plans: [], studios: [], sessions: [], cfg: {}, dash: null, statement: null, adm: null, members: null, statements: null, ready: false };
@@ -929,7 +939,7 @@ function rail(title, sub, cards, href, more) {
 function rating(x) { return x && x.reviews ? '<span class="rate">' + STAR + '<span dir="ltr">' + String(x.rating).replace(".", lang === "fr" ? "," : ".") + "</span> " + t("onN") + " " + x.reviews + " " + t("reviewsT").toLowerCase() + "</span>" : ""; }
 function cover(x, backHref, share) {
   return '<div class="cover">' + (x && x.photo ? '<img src="' + esc(x.photo) + '" alt="">' : '<span class="ph ph' + (Number(x && x.id) % 3) + '" aria-hidden="true">' + picto(((x && x.disciplines) || [])[0] || "pilates", 96) + "</span>") +
-    '<a class="over start" href="#' + backHref + '" aria-label="' + t("back") + '"><span class="flip" style="display:flex">' + ico("back", 22) + "</span></a>" +
+    '<button type="button" class="over start" data-act="back" data-id="' + backHref + '" aria-label="' + t("back") + '"><span class="flip" style="display:flex">' + ico("back", 22) + "</span></button>" +
     '<span class="over-end">' + (share && x ? '<button type="button" class="over" data-act="share-studio" data-id="' + x.id + '" aria-label="' + t("share") + '">' + ico("share", 20) + "</button>" : "") + (x && isMember() ? heart(x, "over") : "") + "</span></div>";
 }
 function mapsUrl(x) { return "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(x.lat + "," + x.lng); }
@@ -957,6 +967,10 @@ function refreshPriceInfo() {
   if (box && ref && disc) { box.innerHTML = priceInfo(Number(ref.value), discKey(disc.value)); }
 }
 function hasRef() { try { return Boolean(localStorage.getItem("gopass-ref")); } catch (e) { return false; } }
+/* En-tête d'une page secondaire : bouton de retour à la page précédente, puis le titre. */
+function subHead(title, fallback) {
+  return '<div class="subhead"><button type="button" class="backbtn" data-act="back" data-id="' + fallback + '" aria-label="' + t("back") + '"><span class="flip" style="display:flex">' + ico("back", 22) + "</span></button><h1>" + title + "</h1></div>";
+}
 function missing() { return '<div class="wrap page narrow"><div class="empty"><p>' + t("notFound") + '</p><a class="btn dark" href="#cours">' + t("ctaClasses") + "</a></div></div>"; }
 function cityOptions(cur) {
   var cities = [];
@@ -1078,9 +1092,18 @@ PAGES.studios = function () {
     '<button type="button" class="fab" data-act="studio-view" data-id="' + (view === "map" ? "list" : "map") + '">' + ico(view === "map" ? "search" : "map", 20) + "<span>" + t(view === "map" ? "seeList" : "seeMap") + "</span></button></div>";
 };
 
+PAGES.favoris = function () {
+  if (!isMember()) { return missing(); }
+  var list = (D.me.favorites || []).map(studioById).filter(Boolean);
+  if (D.geo) { list.forEach(function (x) { x.km = x.lat != null ? distKm(D.geo, x) : null; }); }
+  var rows = list.map(function (x) {
+    return '<article class="favrow"><a class="fv-main" href="#studio=' + x.id + '"><b>' + esc(x.name) + '</b><span class="pc-sub">' + esc(x.area ? x.area + " · " + x.city : x.city) + (D.geo && x.km != null ? " · " + kmText(x.km) : "") + "</span>" + rateShort(x) + '</a><span class="fv-img">' + placePhoto(x).replace('width="72" height="72"', 'width="44" height="44"') + heart(x, "heart pc-heart") + '</span><a class="fv-go" href="#studio=' + x.id + '">' + t("seePlanning") + ico("chev", 18) + "</a></article>"; }).join("");
+  return '<div class="wrap page narrow app">' + subHead(t("mFavs"), "compte") + (rows || '<div class="hollow"><b>' + t("favEmptyT") + '</b><p class="small">' + t("favEmptyP") + '</p><a class="btn accent" href="#studios">' + t("nStudios") + "</a></div>") + "</div>";
+};
+
 PAGES.partenaire = function () {
   return '<div class="wrap page narrow">' +
-    '<section style="display:flex;flex-direction:column;gap:16px"><h1>' + t("partnerTitle") + '</h1><p class="lead">' + t("partnerP") + "</p>" +
+    '<section style="display:flex;flex-direction:column;gap:16px">' + subHead(t("partnerTitle"), "accueil") + '<p class="lead">' + t("partnerP") + "</p>" +
     '<form class="stack" data-form="partner" novalidate><input type="hidden" name="lat"><input type="hidden" name="lng">' +
     "<h3>" + t("paPlace") + "</h3>" +
     '<div class="field"><label for="p-kind">' + t("paKind") + '</label><select id="p-kind" name="kind">' + ["studio", "gym", "pool", "other"].map(function (k) { return '<option value="' + k + '">' + t("paKind_" + k) + "</option>"; }).join("") + "</select></div>" +
@@ -1144,7 +1167,7 @@ PAGES.studio = function () {
 };
 
 PAGES.formules = function () {
-  return '<div class="wrap page"><h1>' + t("plansTitle") + '</h1><p class="lead">' + t("plansSub") + "</p>" + planRows(true) + '<p class="notice">' + t(D.cfg.online_payment ? "payInfo" : "ePayOff") + "</p></div>";
+  return '<div class="wrap page">' + subHead(t("plansTitle"), isMember() ? "compte" : "accueil") + '<p class="lead">' + t("plansSub") + "</p>" + planRows(true) + '<p class="notice">' + t(D.cfg.online_payment ? "payInfo" : "ePayOff") + "</p></div>";
 };
 
 var CAL_ART = '<svg class="art" viewBox="0 0 120 108" width="120" height="108" aria-hidden="true"><rect x="6" y="14" width="108" height="88" rx="12" fill="#F3F5F7"/><rect x="6" y="14" width="108" height="26" rx="12" fill="#12263A"/><rect x="6" y="28" width="108" height="12" fill="#12263A"/><rect x="30" y="4" width="8" height="20" rx="4" fill="#FF6B35"/><rect x="82" y="4" width="8" height="20" rx="4" fill="#FF6B35"/><g fill="#fff"><rect x="20" y="52" width="18" height="16" rx="4"/><rect x="51" y="52" width="18" height="16" rx="4"/><rect x="82" y="52" width="18" height="16" rx="4"/><rect x="20" y="76" width="18" height="16" rx="4"/><rect x="82" y="76" width="18" height="16" rx="4"/></g><rect x="51" y="76" width="18" height="16" rx="4" fill="#0B7A6F"/><path d="m56 84 3 3 6-6" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -1193,7 +1216,7 @@ PAGES.compte = function () {
   function mrow(icon, label, count, attrs) { return "<a " + attrs + '><span class="m-ico">' + ico(icon, 24) + '</span><span class="m-label">' + label + "</span>" + (count ? '<span class="m-n num">' + count + "</span>" : "") + '<span class="m-chev">' + ico("chev", 18) + "</span></a>"; }
   var menu = '<nav class="menu" aria-label="' + t("nProfile") + '">' +
     mrow("cal", t("mBookings"), up.length, 'href="#planning"') +
-    mrow("heart", t("mFavs"), favN, 'href="#studios" data-act="fav-list"') +
+    mrow("heart", t("mFavs"), favN, 'href="#favoris"') +
     mrow("coin", t("nPlans"), "", 'href="#formules"') +
     (me.referral ? mrow("gift", t("refTitle"), "", 'href="#compte" data-act="ref-share"') : "") +
     mrow("chat", t("mHelp"), "", 'href="#faq"') + "</nav>";
@@ -1401,23 +1424,24 @@ PAGES.admin = function () {
 
 PAGES.faq = function () {
   var qs = [1, 2, 3, 4, 5, 6].map(function (n) { return "<details><summary>" + t("q" + n) + "</summary><p>" + t("a" + n).replace("12", D.cfg.cancel_hours || 12) + "</p></details>"; }).join("");
-  return '<div class="wrap page" style="max-width:820px"><h1>' + t("faqTitle") + "</h1><div>" + qs + "</div></div>";
+  return '<div class="wrap page" style="max-width:820px">' + subHead(t("faqTitle"), isMember() ? "compte" : "accueil") + "<div>" + qs + '</div><p><a class="btn" href="#contact">' + t("nContact") + "</a></p></div>";
 };
 
 PAGES.contact = function () {
-  return '<div class="wrap page"><h1>' + t("contactTitle") + '</h1><form class="stack" data-form="contact" novalidate>' + field("m-name", t("name"), 'name="name" autocomplete="given-name"') +
+  return '<div class="wrap page">' + subHead(t("contactTitle"), "faq") + '<form class="stack" data-form="contact" novalidate>' + field("m-name", t("name"), 'name="name" autocomplete="given-name"') +
     field("m-email", t("email"), 'name="email" type="email" dir="ltr" autocomplete="email"') +
     '<div class="field"><label for="m-msg">' + t("msg") + '</label><textarea id="m-msg" name="message"></textarea></div><button class="btn dark" type="submit">' + t("send") + "</button>" + note("contact") + "</form></div>";
 };
 
 PAGES.confidentialite = function () {
-  return '<div class="wrap page" style="max-width:820px"><h1>' + t("nPrivacy") + '</h1><ul class="list"><li class="notice">' + t("pv1") + '</li><li class="notice">' + t("pv2") + '</li><li class="notice">' + t("pv3") + '</li><li class="notice">' + t("pv4") + "</li></ul></div>";
+  return '<div class="wrap page" style="max-width:820px">' + subHead(t("nPrivacy"), "accueil") + '<ul class="list"><li class="notice">' + t("pv1") + '</li><li class="notice">' + t("pv2") + '</li><li class="notice">' + t("pv3") + '</li><li class="notice">' + t("pv4") + "</li></ul></div>";
 };
 
 /* ================= Rendu ================= */
 function renderChrome() {
   var r = route();
   if (r === "seance" || r === "studio" || r === "studios") { r = "cours"; }
+  if ((r === "favoris" || r === "formules" || r === "faq" || r === "contact") && isMember()) { r = "compte"; }
   document.body.classList.toggle("is-member", Boolean(isMember()));
   document.body.classList.toggle("is-admin", route() === "admin" && Boolean(D.me && D.me.role === "admin"));
   document.documentElement.lang = lang;
@@ -1579,6 +1603,8 @@ var ACT = {
     if (!isMember()) { toast(t("favLogin")); return; }
     run(async function () { D.me = await api("POST", "/studios/" + id + "/favorite", { on: !isFav(id) }); render(false); });
   },
+  /* Retour : la page d'avant si l'on a déjà navigué dans Gopass, sinon la page parente. */
+  back: function (id) { if (D.hops > 0) { D.hops -= 2; history.back(); } else { go(id || "accueil"); } },
   "disc-go": function (id) { F.disc = id || ""; F.q = ""; F.studio = ""; go("cours"); },
   "map-go": function () { D.studioView = "map"; go("studios"); },
   "plan-tab": function (id) { D.planTab = id; render(false); },
@@ -1959,7 +1985,7 @@ document.addEventListener("change", function (ev) {
 /* Une fenêtre verrouillée (identifiants affichés une seule fois) ne se ferme que par son bouton. */
 dlg.addEventListener("click", function (ev) { if (ev.target === dlg && !dlg.hasAttribute("data-lock")) { closeDlg(); } });
 dlg.addEventListener("cancel", function (ev) { if (dlg.hasAttribute("data-lock")) { ev.preventDefault(); } });
-window.addEventListener("hashchange", function () { formMsg = {}; closeDlg(); show(true); });
+window.addEventListener("hashchange", function () { D.hops = (D.hops || 0) + 1; formMsg = {}; closeDlg(); show(true); });
 
 (async function start() {
   render(false);
