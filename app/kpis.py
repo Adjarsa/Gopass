@@ -120,6 +120,8 @@ def kpis(db, days):
             User.role == "member", User.is_active, User.plan_expires_at > now)),
         "studios": sum(1 for s in studios if s.is_active),
         "credits": int(credits), "credits_value": int(credits) * settings.credit_value,
+        # ce que Gopass reverserait au plus aux studios si tous ces crédits étaient utilisés
+        "credits_payout": round(int(credits) * settings.credit_value * settings.payout_rate),
         "upcoming_sessions": upcoming[0], "upcoming_spots": int(upcoming[1]), "upcoming_booked": booked_ahead,
         "waiting": db.scalar(select(func.count()).select_from(Waitlist).join(ClassSession, ClassSession.id == Waitlist.session_id)
                              .where(ClassSession.starts_at > now)),

@@ -1363,7 +1363,7 @@ function admBoard(a) {
       tile("Remplissage des places Gopass", pct(p.fill_rate), q.fill_rate == null ? "" : "Avant : " + pct(q.fill_rate)) +
       tile("Présence aux séances", pct(p.attendance_rate), nb(p.no_show) + (p.no_show > 1 ? " absences" : " absence") + " sans annulation") +
       tile("Réservations annulées", pct(p.cancel_rate), q.cancel_rate == null ? "" : "Avant : " + pct(q.cancel_rate)) +
-      tile("Crédits non utilisés", nb(n.credits), "Soit " + money(n.credits_value) + " de cours à honorer") +
+      tile("Crédits non utilisés", nb(n.credits), "Jusqu'à " + money(n.credits_payout) + " à reverser aux studios s'ils sont tous utilisés") +
       tile("Note moyenne", n.rating == null ? "—" : String(n.rating).replace(".", ",") + " / 5", nb(n.reviews) + " avis · " + nb(n.waiting) + " en liste d'attente") + "</div>";
 }
 

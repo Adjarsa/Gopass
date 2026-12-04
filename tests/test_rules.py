@@ -591,7 +591,7 @@ def test_admin_kpis():
         assert {"name": "Discipline KPI", "bookings": 3} in k["top_disciplines"]
         assert {"name": "Studio KPI", "bookings": 3} in k["top_studios"]
         assert k["now"]["credits"] - before["now"]["credits"] == 12
-        assert k["now"]["credits_value"] == k["now"]["credits"] * 400 and k["now"]["studios"] - before["now"]["studios"] == 1
+        assert k["now"]["credits_value"] == k["now"]["credits"] * 400 and k["now"]["credits_payout"] == k["now"]["credits"] * 300 and k["now"]["studios"] - before["now"]["studios"] == 1
         wide = admin.get("/api/admin/kpis?days=90").json()
         assert wide["step"] == 7 and len(wide["series"]) == 13 and sum(x["bookings"] for x in wide["series"]) == wide["period"]["bookings"]
         assert wide["period"]["revenue"] - p["revenue"] >= 9500
