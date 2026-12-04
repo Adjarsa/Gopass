@@ -446,6 +446,8 @@ class CheckoutIn(BaseModel):
 
 @router.post("/payments/checkout")
 def checkout(data: CheckoutIn, request: Request, user: User = Depends(current_user), db: Session = Depends(get_db)):
+    if user.role != "member":       # un studio ou l'administration n'achète pas de formule
+        raise HTTPException(403, "forbidden")
     plan = db.get(Plan, data.plan_id)
     if not plan or not plan.is_active:
         raise HTTPException(404, "eGone")

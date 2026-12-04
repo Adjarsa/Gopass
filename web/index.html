@@ -890,6 +890,8 @@ function route() {
   return ROUTES.indexOf(h) !== -1 ? h : "accueil"; }
 function go(r) { if (route() === r) { show(false); } else { location.hash = r; } }
 function isMember() { return D.me && D.me.role === "member"; }
+/* Un compte studio ne s'abonne pas : les formules et leurs boutons ne lui sont pas montrés. */
+function isStudioUser() { return Boolean(D.me && D.me.role === "studio"); }
 
 var toastTimer = null;
 function toast(msg) { var el = document.getElementById("toastMsg"); el.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.textContent = ""; }, 5000); }
@@ -1119,9 +1121,9 @@ PAGES.accueil = function () {
   return '<div class="wrap page"><section class="hero"><div class="hero-copy"><h1>' + t("tagline") + '</h1><p class="lead">' + t("heroSub") + "</p>" +
     '<form class="search" data-form="search" role="search" novalidate><label class="sr" for="s-city">' + t("cityLabel") + '</label><select id="s-city" name="city">' + cityOptions(F.city) + '</select><label class="sr" for="s-q">' + t("searchPh") + '</label><input id="s-q" name="q" type="search" placeholder="' + t("searchPh") + '" value="' + esc(F.q || "") + '"><button type="submit" aria-label="' + t("searchGo") + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="5.2"/><path d="m12 12 4 4"/></svg><span>' + t("searchGo") + "</span></button></form>" +
     '<p class="small">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + "</p></div></section>" + rails + "</div>" +
-    '<section class="band green dark"><div class="wrap sec"><div class="between"><h2>' + t("plansHome") + '</h2><p class="small">' + t("plansSub") + "</p></div>" + planRows(false) + '<div><a class="btn accent" href="#formules">' + t("choosePlan") + "</a></div></div></section>" +
+    (isStudioUser() ? "" : '<section class="band green dark"><div class="wrap sec"><div class="between"><h2>' + t("plansHome") + '</h2><p class="small">' + t("plansSub") + "</p></div>" + planRows(false) + '<div><a class="btn accent" href="#formules">' + t("choosePlan") + "</a></div></div></section>") +
     '<section><div class="wrap sec"><h2>' + t("howTitle") + '</h2><ol class="steps">' + steps + "</ol></div></section>" +
-    '<section class="band"><div class="wrap sec"><h2>' + t("forStudios") + '</h2><p class="lead">' + t("forStudiosP") + '</p><div class="row"><a class="btn dark" href="#partenaire">' + t("becomePartner") + '</a><a class="btn" href="#espace-studio">' + t("nStudioSpace") + "</a></div></div></section>";
+    (isStudioUser() ? "" : '<section class="band"><div class="wrap sec"><h2>' + t("forStudios") + '</h2><p class="lead">' + t("forStudiosP") + '</p><div class="row"><a class="btn dark" href="#partenaire">' + t("becomePartner") + '</a><a class="btn" href="#espace-studio">' + t("nStudioSpace") + "</a></div></div></section>");
 };
 
 PAGES.cours = function () {
@@ -1699,9 +1701,9 @@ function renderChrome() {
     return '<button type="button" data-act="lang" data-id="' + l[0] + '" lang="' + l[0] + '" aria-pressed="' + (lang === l[0]) + '">' + l[1] + "</button>"; }).join("") + "</div>";
   var nav = document.getElementById("nav");
   nav.setAttribute("aria-label", t("navLabel"));
-  nav.innerHTML = link("cours", "nSearch") + (isMember() ? link("planning", "nPlanning") : "") + link("formules", "nPlans") + langs + acc;
+  nav.innerHTML = link("cours", "nSearch") + (isMember() || isStudioUser() ? link("planning", "nPlanning") : "") + (isStudioUser() ? "" : link("formules", "nPlans")) + langs + acc;
   document.getElementById("foot").innerHTML = '<div><span class="brand" dir="ltr" style="color:#fff;min-height:0">gopass</span></div><nav aria-label="' + t("footLabel") + '">' +
-    [["accueil", "nHome"], ["cours", "nClasses"], ["studios", "nStudios"], ["formules", "nPlans"], ["partenaire", "becomePartner"], ["espace-studio", "nStudioSpace"], ["faq", "nFaq"], ["contact", "nContact"], ["confidentialite", "nPrivacy"]].map(function (x) {
+    [["accueil", "nHome"], ["cours", "nClasses"], ["studios", "nStudios"], ["formules", "nPlans"], ["partenaire", "becomePartner"], ["espace-studio", "nStudioSpace"], ["faq", "nFaq"], ["contact", "nContact"], ["confidentialite", "nPrivacy"]].filter(function (x) { return !(isStudioUser() && (x[0] === "formules" || x[0] === "partenaire")); }).map(function (x) {
       return '<a href="#' + x[0] + '">' + t(x[1]) + "</a>"; }).join("") + "</nav><p>" + t("rights") + "</p>";
   var tb = document.getElementById("tabbar");
   tb.setAttribute("aria-label", t("navLabel"));
@@ -1725,6 +1727,7 @@ function render(isNav) {
 /* Charge ce dont la page a besoin, puis l'affiche. */
 async function show(isNav) {
   var r = route();
+  if (r === "formules" && isStudioUser()) { location.replace(location.pathname + location.search + "#espace-studio"); return; }
   try {
     if ((r === "espace-studio" || r === "planning") && D.me && D.me.role === "studio") { await loadDash(); }
     if (r === "admin" && D.me && D.me.role === "admin") { await loadAdmin(); }

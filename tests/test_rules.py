@@ -137,6 +137,11 @@ def test_online_payment_webhook(monkeypatch):
         plan = c.get("/api/plans").json()[0]
         r = c.post("/api/payments/checkout", json={"plan_id": plan["id"]})
         assert r.json()["url"] == "https://pay.example/chk_123"
+        with client() as manager, client() as admin:        # un studio ou l'administration n'achète pas de formule
+            login(manager, "studio@test.dz"); login(admin, "admin@test.dz")
+            for other in (manager, admin):
+                r2 = other.post("/api/payments/checkout", json={"plan_id": plan["id"]})
+                assert r2.status_code == 403 and r2.json()["detail"] == "forbidden"
         assert sent["json"]["amount"] == plan["price"] and sent["json"]["currency"] == "dzd"
         assert sent["headers"]["Authorization"] == "Bearer test_sk"
         assert c.get("/api/me").json()["credits"] == 0                       # rien tant que le paiement n'est pas confirmé
