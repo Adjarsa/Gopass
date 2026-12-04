@@ -164,6 +164,7 @@ class Series(Base):
     studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), index=True)
     discipline: Mapped[str] = mapped_column(String(60))
     title: Mapped[str] = mapped_column(String(120))
+    coach: Mapped[str | None] = mapped_column(String(60), nullable=True)   # facultatif
     days: Mapped[str] = mapped_column(String(20))  # "0,2,4"
     time: Mapped[str] = mapped_column(String(5))  # "18:30"
     duration: Mapped[int] = mapped_column(Integer)
@@ -184,6 +185,7 @@ class ClassSession(Base):
     series_id: Mapped[int | None] = mapped_column(ForeignKey("series.id"), nullable=True)
     discipline: Mapped[str] = mapped_column(String(60))
     title: Mapped[str] = mapped_column(String(120))
+    coach: Mapped[str | None] = mapped_column(String(60), nullable=True)   # facultatif ; peut différer du cours récurrent
     starts_at: Mapped[datetime] = mapped_column(DateTime, index=True)
     duration: Mapped[int] = mapped_column(Integer)
     capacity: Mapped[int] = mapped_column(Integer)

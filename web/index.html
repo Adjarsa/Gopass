@@ -526,6 +526,10 @@ needAccount: ["Créez votre compte pour réserver.", "Create your account to boo
 needCredits: ["Crédits insuffisants. Choisissez ou renouvelez une formule.", "Not enough credits. Choose or renew a plan.", "الأرصدة غير كافية. اختر اشتراكًا أو جدّده."],
 confirmBook: ["Confirmer la réservation", "Confirm booking", "تأكيد الحجز"],
 cost: ["Coût :", "Cost:", "التكلفة:"], after: ["Solde après réservation :", "Balance after booking:", "الرصيد بعد الحجز:"],
+coachOpt: ["Coach (facultatif)", "Coach (optional)", "المدرّب (اختياري)"], coachWith: ["Avec", "With", "مع"], coachBtn: ["Coach", "Coach", "المدرّب"],
+coachTitle: ["Coach du cours", "Class coach", "مدرّب الحصة"], coachSaved: ["Coach mis à jour.", "Coach updated.", "تم تحديث المدرّب."],
+coachSeriesHint: ["Le nom s'affiche aux membres sur toutes les séances à venir de ce cours. Laissez vide pour ne rien afficher.", "The name is shown to members on all upcoming sessions of this class. Leave empty to show nothing.", "يظهر الاسم للأعضاء في جميع الحصص القادمة لهذا الدرس. اتركه فارغًا لعدم إظهار أي اسم."],
+coachSlotHint: ["Pour cette séance uniquement, par exemple en cas de remplacement.", "For this session only, for example for a substitute.", "لهذه الحصة فقط، مثلًا عند الاستبدال."],
 lateWarn: ["Annulation gratuite jusqu'à 12 h avant le cours. Passé ce délai, ou si vous ne venez pas, vos crédits sont perdus.", "Free cancellation up to 12 hours before class. After that, or if you don't show up, your credits are lost.", "الإلغاء مجاني حتى 12 ساعة قبل الحصة. بعد ذلك، أو إذا لم تحضر، تفقد أرصدتك."],
 lateNow: ["Ce cours commence dans moins de 12 h : si vous annulez ou ne venez pas, vos crédits sont perdus.", "This class starts in less than 12 hours: if you cancel or don't show up, your credits are lost.", "تبدأ هذه الحصة خلال أقل من 12 ساعة: إذا ألغيت أو لم تحضر، تفقد أرصدتك."],
 wantNote: ["Après connexion, vous reviendrez sur votre séance pour confirmer la réservation :", "After logging in, you'll return to your class to confirm the booking:", "بعد تسجيل الدخول ستعود إلى حصتك لتأكيد الحجز:"],
@@ -973,6 +977,7 @@ function sessionsCount(n) {
   if (n >= 3 && n <= 10) { return n + " حصص"; } return n + " حصة";
 }
 function shortDay(d) { try { return new Intl.DateTimeFormat(LOCALE[L()], { weekday: "short", day: "numeric" }).format(d); } catch (e) { return ymd(d); } }
+function coachLine(c) { return c && c.coach ? t("coachWith") + " " + c.coach : ""; }
 function placeOf(c) { return c.studio + (c.area ? ", " + c.area : (c.city ? ", " + c.city : "")); }
 /* Une ligne du tableau d'horaires. `sub` : ce qui s'affiche sous l'heure ("day" = le jour, sinon la durée). */
 function ttRow(c, sub) {
@@ -1225,7 +1230,7 @@ PAGES.seance = function () {
   }
   var side = member && !c.mine ? '<span class="small num">' + (enough ? t("after") + " " + credits(D.me.credits - c.credits) : t("youHave") + " " + credits(D.me.credits)) + "</span>" : "";
   var where = st ? [st.address, st.area, st.city].filter(Boolean).join(", ") : (c.area ? c.area + ", " + c.city : c.city);
-  return '<div class="wrap page narrow" style="gap:18px;padding-top:0">' + cover(st || { id: c.studio_id, name: c.studio }, "cours") + '<div style="display:flex;flex-direction:column;gap:6px">' + state + "<h1>" + esc(c.title) + '</h1><p class="num" style="font-size:17px">' + esc(fmtDay(dateOf(c.start))) + ', <span dir="ltr">' + timeOf(c.start) + "</span></p></div>" +
+  return '<div class="wrap page narrow" style="gap:18px;padding-top:0">' + cover(st || { id: c.studio_id, name: c.studio }, "cours") + '<div style="display:flex;flex-direction:column;gap:6px">' + state + "<h1>" + esc(c.title) + '</h1><p class="num" style="font-size:17px">' + esc(fmtDay(dateOf(c.start))) + ', <span dir="ltr">' + timeOf(c.start) + "</span></p>" + (c.coach ? '<p class="muted" style="font-size:16px">' + esc(coachLine(c)) + "</p>" : "") + "</div>" +
     '<div class="between" style="align-items:center;padding:14px 0;border-block:1px solid var(--line)"><a href="#studio=' + c.studio_id + '" style="display:flex;flex-direction:column;gap:3px;text-decoration:none;min-width:0"><b style="font-weight:500;font-size:16px">' + esc(c.studio) + '</b><span class="small">' + esc(where) + "</span>" + rating(st) + "</a>" +
     (st && st.lat != null ? '<a class="btn small" href="' + mapsUrl(st) + '" target="_blank" rel="noopener">' + t("route") + "</a>" : "") + "</div>" +
     '<dl class="facts"><div><dt>' + t("dDuration") + '</dt><dd class="num">' + c.duration + " " + t("min") + "</dd></div><div><dt>" + t("fDisc") + "</dt><dd>" + esc(discName(c.discipline)) + "</dd></div><div><dt>" + t("dPlaces") + '</dt><dd class="num">' + c.left + " / " + c.spots + "</dd></div></dl>" +
@@ -1240,7 +1245,7 @@ PAGES.studio = function () {
   var minC = list.length ? Math.min.apply(null, list.map(function (c) { return c.credits; })) : 0;
   var lastDay = "", next = list.map(function (c) {
     var k = c.start.slice(0, 10), head = k !== lastDay ? '<p class="dayhead">' + esc(fmtDay(dateOf(c.start))) + "</p>" : ""; lastDay = k;
-    var full = c.left <= 0, sub = credits(c.credits) + " · " + (c.mine ? t("booked") : (full ? t("full").toLowerCase() : places(c.left)));
+    var full = c.left <= 0, sub = (c.coach ? esc(coachLine(c)) + " · " : "") + credits(c.credits) + " · " + (c.mine ? t("booked") : (full ? t("full").toLowerCase() : places(c.left)));
     var btn = c.mine ? '<span class="pillbtn ghost">' + t("booked") + "</span>" : (full ? (c.wait_open ? '<span class="pillbtn ghost">' + t("waitTag") + "</span>" : "") : '<span class="pillbtn">' + t("bookShort") + "</span>");
     return head + '<a class="srow2" href="#seance=' + c.id + '"><span class="s-when num"><b dir="ltr">' + timeOf(c.start) + "</b><span>" + c.duration + " " + t("min") + '</span></span><span class="cr-main"><b>' + esc(c.title) + '</b><span class="cr-sub num">' + sub + "</span></span>" + btn + "</a>"; }).join("");
   var revs = x.review_list.map(function (r) {
@@ -1325,7 +1330,7 @@ function studioPlanning() {
   var days = order.map(function (k) {
     return '<section class="railsec"><h2>' + esc(fmtDay(dateOf(k + "T12:00:00"))) + "</h2><div>" + byDay[k].map(function (c) {
       var off = c.status !== "open", n = c.taken + " / " + c.spots;
-      return '<button type="button" class="crow" data-act="' + (off ? "restore" : "slot") + '" data-id="' + c.id + '"><span class="timechip num"><b dir="ltr">' + timeOf(c.start) + "</b><span>" + c.duration + " " + t("min") + '</span></span><span class="cr-main"><b>' + esc(c.title) + '</b><span class="cr-sub">' + (off ? t("cancelledTag") + " · " + t("restore") : esc(discName(c.discipline)) + " · " + credits(c.credits)) + '</span></span><span class="cr-side">' + (off ? '<span class="tt-state off">' + t("cancelledTag") + "</span>" : '<b class="num" dir="ltr">' + n + '</b><span class="tt-state' + (c.taken ? "" : " off") + '">' + t("spBooked") + "</span>" + (c.waiting ? '<span class="tt-state mine">' + c.waiting + " " + t("spWaiting") + "</span>" : "")) + "</span></button>"; }).join("") + "</div></section>"; }).join("");
+      return '<button type="button" class="crow" data-act="' + (off ? "restore" : "slot") + '" data-id="' + c.id + '"><span class="timechip num"><b dir="ltr">' + timeOf(c.start) + "</b><span>" + c.duration + " " + t("min") + '</span></span><span class="cr-main"><b>' + esc(c.title) + '</b><span class="cr-sub">' + (off ? t("cancelledTag") + " · " + t("restore") : esc(discName(c.discipline)) + " · " + credits(c.credits) + (c.coach ? " · " + esc(coachLine(c)) : "")) + '</span></span><span class="cr-side">' + (off ? '<span class="tt-state off">' + t("cancelledTag") + "</span>" : '<b class="num" dir="ltr">' + n + '</b><span class="tt-state' + (c.taken ? "" : " off") + '">' + t("spBooked") + "</span>" + (c.waiting ? '<span class="tt-state mine">' + c.waiting + " " + t("spWaiting") + "</span>" : "")) + "</span></button>"; }).join("") + "</div></section>"; }).join("");
   return '<div class="wrap page narrow app"><h1>' + t("nPlanning") + '</h1><p class="small">' + esc(dash.studio.name) + " · " + t("spHint") + "</p>" +
     '<form class="cols" data-form="checkin" novalidate>' + field("ck-code", t("checkLabel"), 'name="code" dir="ltr" autocomplete="off" placeholder="GP-XXXXXX"', "") + '<button class="btn dark" type="submit">' + t("check") + '</button><button class="btn" type="button" data-act="scan">' + t("scan") + "</button></form>" + note("checkin") +
     (days || '<div class="hollow">' + CAL_ART + "<b>" + t("spEmptyT") + '</b><p class="small">' + t("noSlot") + '</p><a class="btn accent" href="#espace-studio">' + t("addTitle") + "</a></div>") + "</div>";
@@ -1369,12 +1374,12 @@ PAGES["espace-studio"] = function () {
   function slot(c) {
     var off = c.status !== "open";
     return '<button type="button" class="slot ' + discCls(c.discipline) + (off ? " off" : "") + '" data-act="' + (off ? "restore" : "slot") + '" data-id="' + c.id + '"><span class="tm" dir="ltr">' + timeOf(c.start) + "</span><b>" + esc(c.title) + '</b><span class="small">' +
-      (off ? t("cancelledTag") + " · " + t("restore") : "Gopass " + c.taken + " / " + c.spots + " · " + credits(c.credits)) + '</span><span class="small">' + (c.recurring ? t("recurring") : t("once")) + "</span></button>";
+      (off ? t("cancelledTag") + " · " + t("restore") : "Gopass " + c.taken + " / " + c.spots + " · " + credits(c.credits)) + '</span><span class="small">' + (c.recurring ? t("recurring") : t("once")) + (c.coach ? " · " + esc(c.coach) : "") + "</span></button>";
   }
   var week = order.map(function (k) { return '<div class="day"><h3>' + esc(fmtShort(dateOf(k + "T12:00:00"))) + "</h3>" + byDay[k].map(slot).join("") + "</div>"; }).join("");
   var ser = dash.series.map(function (x) {
-    return '<div class="item ' + discCls(x.discipline) + '"><span class="tile">' + picto(x.discipline, 36) + '</span><div class="grow"><h3>' + esc(x.title) + '</h3><p class="meta"><span>' + x.days.map(dayName).join(" · ") + '</span><span dir="ltr">' + esc(x.time) + "</span><span>" + x.duration + " " + t("min") + "</span><span>Gopass " + x.spots + " " + t("ofCap") + " " + x.capacity + "</span><span>" + credits(x.credits) + "</span></p></div>" +
-      '<button class="btn small danger" data-act="series-del" data-id="' + x.id + '">' + t("seriesDel") + "</button></div>";
+    return '<div class="item ' + discCls(x.discipline) + '"><span class="tile">' + picto(x.discipline, 36) + '</span><div class="grow"><h3>' + esc(x.title) + '</h3><p class="meta"><span>' + x.days.map(dayName).join(" · ") + '</span><span dir="ltr">' + esc(x.time) + "</span><span>" + x.duration + " " + t("min") + "</span><span>Gopass " + x.spots + " " + t("ofCap") + " " + x.capacity + "</span><span>" + credits(x.credits) + "</span>" + (x.coach ? "<span>" + esc(coachLine(x)) + "</span>" : "") + "</p></div>" +
+      '<div class="row"><button class="btn small" data-act="series-coach" data-id="' + x.id + '">' + t("coachBtn") + '</button><button class="btn small danger" data-act="series-del" data-id="' + x.id + '">' + t("seriesDel") + "</button></div></div>";
   }).join("");
   var dOpts = (D.cfg.disciplines || Object.keys(DISC)).map(function (d) { return '<option value="' + esc(discName(d)) + '"></option>'; }).join("");
   var checks = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<label for="c-day-' + i + '"><input type="checkbox" id="c-day-' + i + '" name="day" value="' + i + '">' + dayName(i) + "</label>"; }).join("");
@@ -1387,7 +1392,7 @@ PAGES["espace-studio"] = function () {
     '<form class="cols" data-form="checkin" novalidate>' + field("ck-code", t("checkLabel"), 'name="code" dir="ltr" autocomplete="off" placeholder="GP-XXXXXX"', "") + '<button class="btn dark" type="submit">' + t("check") + '</button><button class="btn" type="button" data-act="scan">' + t("scan") + "</button></form>" + note("checkin") +
     "<h2>" + t("planTitle") + '</h2><p class="small">' + t("planHint") + '</p><div class="planner"><div class="week">' + (week || '<p class="notice">' + t("noSlot") + "</p>") + "</div></div>" +
     "<h2>" + t("seriesTitle") + '</h2><div class="list">' + (ser || '<p class="notice">' + t("noSeries") + "</p>") + "</div>" +
-    "<h2>" + t("addTitle") + '</h2><form class="cols" data-form="addclass" novalidate>' + field("c-title", t("cTitle"), 'name="title"') +
+    "<h2>" + t("addTitle") + '</h2><form class="cols" data-form="addclass" novalidate>' + field("c-title", t("cTitle"), 'name="title"') + field("c-coach", t("coachOpt"), 'name="coach" maxlength="60" autocomplete="off"') +
     '<div class="field"><label for="c-disc">' + t("fDisc") + '</label><input id="c-disc" name="discipline" type="text" list="c-disc-list" maxlength="40" autocomplete="off" aria-describedby="c-disc-hint" placeholder="' + t("discPh") + '"><datalist id="c-disc-list">' + dOpts + "</datalist></div>" +
     '<div class="field"><label for="c-mode">' + t("cMode") + '</label><select id="c-mode" name="mode"><option value="weekly">' + t("recurring") + '</option><option value="once">' + t("once") + "</option></select></div>" +
     '<p class="small rowhint" id="c-disc-hint">' + t("discHint") + "</p>" +
@@ -1907,13 +1912,13 @@ var ACT = {
     if (!D.me) { wantSet(c.id); toast(t("needAccount")); go("compte"); return; }
     if (!isMember()) { toast(t("forbidden")); return; }
     if (D.me.credits < c.credits) { wantSet(c.id); toast(t("needCredits")); go("formules"); return; }
-    confirmDlg(t("confirmBook"), "<p><b>" + esc(c.title) + "</b><br>" + esc(c.studio) + "<br>" + esc(fmtDay(dateOf(c.start))) + ' · <span dir="ltr">' + timeOf(c.start) + "</span></p><p>" + t("cost") + " <b>" + credits(c.credits) + "</b><br>" + t("after") + " <b>" + credits(D.me.credits - c.credits) + '</b></p><p class="warnbox" role="note">' + lateText(c) + "</p>", "book-yes", c.id);
+    confirmDlg(t("confirmBook"), "<p><b>" + esc(c.title) + "</b><br>" + esc(c.studio) + (c.coach ? " · " + esc(coachLine(c)) : "") + "<br>" + esc(fmtDay(dateOf(c.start))) + ' · <span dir="ltr">' + timeOf(c.start) + "</span></p><p>" + t("cost") + " <b>" + credits(c.credits) + "</b><br>" + t("after") + " <b>" + credits(D.me.credits - c.credits) + '</b></p><p class="warnbox" role="note">' + lateText(c) + "</p>", "book-yes", c.id);
   },
   "book-yes": function (id) { closeDlg(); wantClear(); run(async function () { try { D.me = await api("POST", "/bookings", { session_id: Number(id) }); } finally { await loadSessions(); render(false); window.scrollTo(0, 0); } }, t("bookedOk")); },
   ticket: function (id) {
     var b = D.me.bookings.filter(function (x) { return String(x.id) === String(id); })[0]; if (!b) { return; }
     var q = qrSvg("GOPASS:" + b.code);
-    openDlg("<h2>" + t("ticketTitle") + "</h2>" + (q ? '<div class="qr" role="img" aria-label="QR code ' + esc(b.code) + '">' + q + "</div>" : '<p class="notice">' + t("qrMissing") + "</p>") + '<p class="code">' + esc(b.code) + "</p><p><b>" + esc(b.title) + "</b><br>" + esc(b.studio) + "<br>" + esc(fmtDay(dateOf(b.start))) + ' · <span dir="ltr">' + timeOf(b.start) + '</span></p><p class="small">' + t("ticketP") + '</p><button class="btn dark block" data-act="dlg-close">' + t("close") + '</button><button class="btn danger block" data-act="cancel" data-id="' + b.id + '">' + t("cancel") + "</button>");
+    openDlg("<h2>" + t("ticketTitle") + "</h2>" + (q ? '<div class="qr" role="img" aria-label="QR code ' + esc(b.code) + '">' + q + "</div>" : '<p class="notice">' + t("qrMissing") + "</p>") + '<p class="code">' + esc(b.code) + "</p><p><b>" + esc(b.title) + "</b><br>" + esc(b.studio) + (b.coach ? " · " + esc(coachLine(b)) : "") + "<br>" + esc(fmtDay(dateOf(b.start))) + ' · <span dir="ltr">' + timeOf(b.start) + '</span></p><p class="small">' + t("ticketP") + '</p><button class="btn dark block" data-act="dlg-close">' + t("close") + '</button><button class="btn danger block" data-act="cancel" data-id="' + b.id + '">' + t("cancel") + "</button>");
   },
   cancel: function (id) {
     var b = D.me.bookings.filter(function (x) { return String(x.id) === String(id); })[0]; if (!b) { return; }
@@ -1930,11 +1935,16 @@ var ACT = {
   "plan-yes": function (id) { closeDlg(); run(async function () { var r = await api("POST", "/payments/checkout", { plan_id: Number(id) }); location.href = r.url; }); },
   "del-account": function () { confirmDlg(t("delAccount"), "<p>" + t("delQ") + "</p>", "del-yes", ""); },
   "del-yes": function () { closeDlg(); run(async function () { await api("DELETE", "/me"); D.me = null; await loadSessions(); go("accueil"); }, t("delOk")); },
+  "series-coach": function (id) {
+    var x = D.dash.series.filter(function (r) { return String(r.id) === String(id); })[0]; if (!x) { return; }
+    openDlg("<h2>" + t("coachTitle") + "</h2><p><b>" + esc(x.title) + '</b></p><form class="dform" data-form="series-coach" data-id="' + x.id + '" novalidate><div class="field"><label for="sc-coach">' + t("coachOpt") + '</label><input id="sc-coach" name="coach" maxlength="60" autocomplete="off" value="' + esc(x.coach || "") + '"><span class="small">' + t("coachSeriesHint") + '</span></div><p class="err" role="status"></p>' +
+      '<div class="row"><button class="btn dark" type="submit">' + t("save") + '</button><button class="btn" type="button" data-act="dlg-close">' + t("back") + "</button></div></form>");
+  },
   slot: function (id) {
     var c = D.dash.sessions.filter(function (x) { return String(x.id) === String(id); })[0]; if (!c) { return; }
     openDlg("<h2>" + t("slotTitle") + "</h2><p><b>" + esc(c.title) + "</b><br>" + esc(fmtDay(dateOf(c.start))) + ' · <span dir="ltr">' + timeOf(c.start) + "</span><br>" + (c.recurring ? t("recurring") : t("once")) + " · " + credits(c.credits) + "</p>" +
       "<div><b>" + t("peopleT") + '</b><p class="people">' + (c.people && c.people.length ? c.people.map(function (x) { return esc(x.name) + (x.here ? " (" + t("arrived") + ")" : ""); }).join(", ") : t("peopleNone")) + (c.waiting ? "<br>" + c.waiting + " " + t("waitingN") : "") + "</p></div>" +
-      '<form class="dform" data-form="slot" data-id="' + c.id + '" novalidate><div class="field"><label for="s-spots">' + t("gSpots") + '</label><input id="s-spots" name="spots" type="number" min="1" max="' + c.capacity + '" value="' + c.spots + '"><span class="small">' + t("capIs") + " " + c.capacity + " · " + t("bookedCount") + " " + c.taken + '</span></div><p class="err" id="slotErr" role="status"></p>' +
+      '<form class="dform" data-form="slot" data-id="' + c.id + '" novalidate><div class="field"><label for="s-spots">' + t("gSpots") + '</label><input id="s-spots" name="spots" type="number" min="1" max="' + c.capacity + '" value="' + c.spots + '"><span class="small">' + t("capIs") + " " + c.capacity + " · " + t("bookedCount") + " " + c.taken + '</span></div><div class="field"><label for="s-coach">' + t("coachOpt") + '</label><input id="s-coach" name="coach" maxlength="60" autocomplete="off" value="' + esc(c.coach || "") + '">' + (c.recurring ? '<span class="small">' + t("coachSlotHint") + "</span>" : "") + '</div><p class="err" id="slotErr" role="status"></p>' +
       '<button class="btn dark" type="submit">' + t("save") + '</button></form><div class="row"><button class="btn small danger" data-act="remove" data-id="' + c.id + '">' + t("cancelSlot") + '</button><button class="btn small" data-act="dlg-close">' + t("back") + "</button></div>");
   },
   remove: function (id) { confirmDlg(t("confirmRemove"), "<p>" + t("removeQ") + "</p>", "remove-yes", id); },
@@ -2129,8 +2139,12 @@ var FORMS = {
     var code = val(f, "code"); if (code.length < 3) { return bad("checkNo"); }
     var r = await api("POST", "/studio/checkin", { code: code }); return { ok: true, text: t("checkOk") + " " + r.name + " — " + r.title };
   } },
+  "series-coach": { key: "series-coach", dlg: true, run: async function (f) {
+    await api("PUT", "/studio/series/" + f.getAttribute("data-id") + "/coach", { coach: val(f, "coach").slice(0, 60) }); await loadSessions();
+    return { ok: true, text: t("coachSaved") };
+  } },
   addclass: { key: "addclass", run: async function (f) {
-    var b = { title: val(f, "title"), discipline: val(f, "discipline"), time: val(f, "time"), duration: num(f, "duration"), capacity: num(f, "capacity"), spots: num(f, "spots"), reference_price: num(f, "reference_price") };
+    var b = { title: val(f, "title"), discipline: val(f, "discipline"), time: val(f, "time"), duration: num(f, "duration"), capacity: num(f, "capacity"), spots: num(f, "spots"), reference_price: num(f, "reference_price"), coach: val(f, "coach").slice(0, 60) };
     if (b.title.length < 2) { return bad("required"); }
     b.discipline = b.discipline.replace(/\s+/g, " ").trim();
     if (b.discipline.length < 2 || b.discipline.length > 40 || /[<>"\\]/.test(b.discipline) || !/[^\d\s\W]|[^\x00-\x7f]/.test(b.discipline)) { return bad("badDisc"); }
@@ -2206,7 +2220,7 @@ document.addEventListener("submit", async function (ev) {
   if (busy) { return; }
   if (name === "slot") {
     busy = true;
-    try { await api("PATCH", "/studio/sessions/" + f.getAttribute("data-id"), { spots: num(f, "spots") }); closeDlg(); toast(t("saved")); await show(false); }
+    try { await api("PATCH", "/studio/sessions/" + f.getAttribute("data-id"), { spots: num(f, "spots"), coach: val(f, "coach").slice(0, 60) }); await loadSessions(); closeDlg(); toast(t("saved")); await show(false); }
     catch (e) { document.getElementById("slotErr").textContent = errText(e); }
     finally { busy = false; }
     return;

@@ -82,7 +82,8 @@ def out_studio(s, disciplines=()):
 
 def out_session(s, taken=0, mine=False, full=False):
     data = {"id": s.id, "studio_id": s.studio_id, "studio": s.studio.name, "city": s.studio.city,
-            "area": s.studio.area, "discipline": s.discipline, "title": s.title, "start": s.starts_at.isoformat(),
+            "area": s.studio.area, "discipline": s.discipline, "title": s.title, "coach": s.coach or "",
+            "start": s.starts_at.isoformat(),
             "duration": s.duration, "credits": s.credits, "spots": s.gopass_spots,
             "left": max(0, s.gopass_spots - taken), "mine": mine,
             # False : la séance commence dans moins de 12 h, une réservation ne serait plus remboursable
@@ -99,7 +100,7 @@ def out_booking(b):
         status = "past"
     return {"id": b.id, "code": b.code, "status": status, "credits": b.credits, "refunded": b.refunded,
             "upcoming": b.status == "booked" and s.starts_at > now, "refundable": logic.refundable(s),
-            "title": s.title, "discipline": s.discipline, "start": s.starts_at.isoformat(),
+            "title": s.title, "coach": s.coach or "", "discipline": s.discipline, "start": s.starts_at.isoformat(),
             "duration": s.duration, "studio": s.studio.name, "studio_id": s.studio_id}
 
 
@@ -550,7 +551,7 @@ def dashboard(user: User = Depends(studio_user), db: Session = Depends(get_db)):
         sessions_out.append(item)
     return {"studio": dict(out_studio(studio, {s.discipline for s in series}), **logic.studio_extras(db, [studio.id])[studio.id]),
             "sessions": sessions_out,
-            "series": [{"id": s.id, "discipline": s.discipline, "title": s.title,
+            "series": [{"id": s.id, "discipline": s.discipline, "title": s.title, "coach": s.coach or "",
                         "days": [int(x) for x in s.days.split(",") if x != ""], "time": s.time, "duration": s.duration,
                         "capacity": s.capacity, "spots": s.gopass_spots, "credits": s.credits,
                         "reference_price": s.reference_price} for s in series],
@@ -569,6 +570,7 @@ class ClassIn(BaseModel):
     reference_price: int = Field(ge=100, le=50000)
     days: list[int] = []
     date: str | None = None
+    coach: str | None = Field(default=None, max_length=60)
 
 
 def check_class(db, data):
@@ -590,12 +592,29 @@ def create_series(data: ClassIn, user: User = Depends(studio_user), db: Session 
     if not days:
         raise HTTPException(422, "badDays")
     db.add(Series(studio_id=user.studio_id, discipline=discipline, title=data.title.strip(),
-                  days=",".join(str(d) for d in days), time=data.time, duration=data.duration,
+                  coach=logic.clean_coach(data.coach), days=",".join(str(d) for d in days), time=data.time, duration=data.duration,
                   capacity=data.capacity, gopass_spots=data.spots, reference_price=data.reference_price,
                   credits=logic.credits_for(data.reference_price)))
     db.commit()
     logic.ensure_sessions(db)
     return {"ok": True}
+
+
+class CoachIn(BaseModel):
+    coach: str = Field(default="", max_length=60)
+
+
+@router.put("/studio/series/{series_id}/coach")
+def set_series_coach(series_id: int, data: CoachIn, user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    """Change le coach d'un cours récurrent et de toutes ses séances à venir. Vide : plus de coach affiché."""
+    series = db.scalar(select(Series).where(Series.id == series_id, Series.studio_id == user.studio_id, Series.is_active))
+    if not series:
+        raise HTTPException(404, "eGone")
+    series.coach = logic.clean_coach(data.coach)
+    for sess in db.scalars(select(ClassSession).where(ClassSession.series_id == series.id, ClassSession.starts_at > now_local())).all():
+        sess.coach = series.coach
+    db.commit()
+    return {"ok": True, "coach": series.coach or ""}
 
 
 @router.delete("/studio/series/{series_id}")
@@ -623,7 +642,8 @@ def create_session(data: ClassIn, user: User = Depends(studio_user), db: Session
         raise HTTPException(422, "badClass")
     if start <= now_local() or start > now_local() + timedelta(days=60):
         raise HTTPException(422, "badClass")
-    db.add(ClassSession(studio_id=user.studio_id, discipline=discipline, title=data.title.strip(), starts_at=start,
+    db.add(ClassSession(studio_id=user.studio_id, discipline=discipline, title=data.title.strip(),
+                        coach=logic.clean_coach(data.coach), starts_at=start,
                         duration=data.duration, capacity=data.capacity, gopass_spots=data.spots,
                         reference_price=data.reference_price, credits=logic.credits_for(data.reference_price)))
     db.commit()
@@ -632,6 +652,7 @@ def create_session(data: ClassIn, user: User = Depends(studio_user), db: Session
 
 class SpotsIn(BaseModel):
     spots: int = Field(ge=1, le=60)
+    coach: str | None = Field(default=None, max_length=60)   # absent : inchangé ; vide : retiré, pour cette séance seulement
 
 
 @router.patch("/studio/sessions/{session_id}")
@@ -642,6 +663,8 @@ def edit_session(session_id: int, data: SpotsIn, tasks: BackgroundTasks, user: U
     if data.spots < taken or data.spots > sess.capacity:
         raise HTTPException(422, "badSlot")
     sess.gopass_spots = data.spots
+    if data.coach is not None:
+        sess.coach = logic.clean_coach(data.coach)
     db.flush()
     promoted = logic.promote_waitlist(db, sess)  # des places en plus : la liste d'attente passe d'abord
     db.commit()

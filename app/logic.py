@@ -44,6 +44,11 @@ def expire_plan(db, user):
 
 
 # ---------------------------------------------------------------- séances
+def clean_coach(text):
+    """Nom du coach, facultatif : espaces resserrés, 60 caractères au plus. Vide = pas de coach affiché."""
+    return " ".join((text or "").split())[:60] or None
+
+
 def js_weekday(d):
     return (d.weekday() + 1) % 7  # 0 = dimanche, comme dans le site
 
@@ -71,7 +76,7 @@ def ensure_sessions(db):
             if start <= now or (s.id, start) in existing:
                 continue
             db.add(ClassSession(studio_id=s.studio_id, series_id=s.id, discipline=s.discipline, title=s.title,
-                                starts_at=start, duration=s.duration, capacity=s.capacity,
+                                coach=s.coach, starts_at=start, duration=s.duration, capacity=s.capacity,
                                 gopass_spots=s.gopass_spots, reference_price=s.reference_price, credits=s.credits))
             created = True
     if created:

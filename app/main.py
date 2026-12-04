@@ -6,7 +6,7 @@ from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
-from sqlalchemy import select, text
+from sqlalchemy import inspect, select, text
 
 from . import logic, push
 from .api import router
@@ -100,6 +100,19 @@ LATE_INDEXES = (("ix_bookings_created_at", "bookings", "created_at"), ("ix_booki
                 ("ix_payments_paid_at", "payments", "paid_at"), ("ix_users_created_at", "users", "created_at"))
 
 
+# Colonnes ajoutées après la mise en ligne. Toutes facultatives (NULL) : l'ajout est immédiat et ne touche à aucune donnée.
+LATE_COLUMNS = (("series", "coach", "VARCHAR(60)"), ("sessions", "coach", "VARCHAR(60)"))
+
+
+def add_columns():
+    """create_all n'ajoute pas de colonne à une table existante : on ajoute celles qui manquent. Rejouable."""
+    have = {table: {c["name"] for c in inspect(engine).get_columns(table)} for table in {t for t, _, _ in LATE_COLUMNS}}
+    with engine.begin() as conn:
+        for table, column, kind in LATE_COLUMNS:
+            if column not in have[table]:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {kind}"))
+
+
 def add_indexes():
     with engine.begin() as conn:
         for name, table, column in LATE_INDEXES:
@@ -110,6 +123,7 @@ def add_indexes():
 async def lifespan(app):
     Base.metadata.create_all(engine)
     widen_disciplines()
+    add_columns()
     add_indexes()
     seed()
     task = asyncio.create_task(reminders()) if push.any_enabled() else None

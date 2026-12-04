@@ -805,3 +805,42 @@ def test_admin_live(monkeypatch):
             assert sum(x["taken"] for x in g["cities"]) == r[scope]["taken"] and sum(x["spots"] for x in g["cities"]) == r[scope]["spots"]
         with core.SessionLocal() as db:
             assert {c.kind for c in db.scalars(select(core.Cancellation).where(core.Cancellation.booking_id.in_(bid[1:3])))} == {"late", "free"}
+
+
+def test_coach_is_optional():
+    """Nom du coach : facultatif à la création, modifiable pour tout le cours ou pour une seule séance."""
+    with client() as admin, client() as studio, client() as visitor:
+        login(admin, "admin@test.dz")
+        admin.post("/api/admin/studios", json={"name": "Studio Coach", "city": "Alger", "area": "Hydra",
+                   "manager_name": "Gérante", "manager_email": "coach@test.dz", "manager_password": "motdepasse1"})
+        login(studio, "coach@test.dz")
+        body = {"title": "Barre au sol", "discipline": "pilates", "time": "23:50", "duration": 45, "capacity": 8,
+                "spots": 3, "reference_price": 1600, "days": [0, 1, 2, 3, 4, 5, 6]}
+        assert studio.post("/api/studio/series", json=body).status_code == 200                       # sans coach
+        assert studio.post("/api/studio/series", json=dict(body, title="Yoga coach", coach="  Sarah   B. ")).status_code == 200
+        assert studio.post("/api/studio/series", json=dict(body, coach="x" * 61)).status_code == 422
+        dash = studio.get("/api/studio/dashboard").json()
+        plain = [s for s in dash["series"] if s["title"] == "Barre au sol"][0]
+        named = [s for s in dash["series"] if s["title"] == "Yoga coach"][0]
+        assert plain["coach"] == "" and named["coach"] == "Sarah B."
+        mine = lambda: [s for s in visitor.get("/api/sessions").json() if s["studio"] == "Studio Coach"]
+        assert {s["coach"] for s in mine() if s["title"] == "Yoga coach"} == {"Sarah B."}
+        assert {s["coach"] for s in mine() if s["title"] == "Barre au sol"} == {""}
+        # --- coach ajouté après coup à tout le cours, puis remplacé pour une seule séance
+        assert studio.put(f"/api/studio/series/{plain['id']}/coach", json={"coach": "Karim"}).json()["coach"] == "Karim"
+        barre = [s for s in mine() if s["title"] == "Barre au sol"]
+        assert {s["coach"] for s in barre} == {"Karim"}
+        one = barre[-1]
+        assert studio.patch(f"/api/studio/sessions/{one['id']}", json={"spots": 3, "coach": "Lila"}).status_code == 200
+        assert studio.patch(f"/api/studio/sessions/{barre[0]['id']}", json={"spots": 3}).status_code == 200   # coach absent : inchangé
+        after = {s["id"]: s["coach"] for s in mine() if s["title"] == "Barre au sol"}
+        assert after[one["id"]] == "Lila" and after[barre[0]["id"]] == "Karim"
+        assert studio.put(f"/api/studio/series/{named['id']}/coach", json={"coach": ""}).json()["coach"] == ""
+        assert {s["coach"] for s in mine() if s["title"] == "Yoga coach"} == {""}
+        # --- un autre studio ne peut pas y toucher ; séance à la date avec coach
+        with client() as other:
+            login(other, "studio@test.dz")
+            assert other.put(f"/api/studio/series/{plain['id']}/coach", json={"coach": "Intrus"}).status_code == 404
+        day = (core.now_local() + timedelta(days=3)).strftime("%Y-%m-%d")
+        assert studio.post("/api/studio/sessions", json=dict(body, days=[], date=day, title="Atelier", coach="Nora")).status_code == 200
+        assert [s["coach"] for s in mine() if s["title"] == "Atelier"] == ["Nora"]
