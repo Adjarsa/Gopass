@@ -11,10 +11,34 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from . import logic
-from .core import (Booking, ClassSession, PushSent, SessionLocal, Settlement, Studio, StudioBank, StudioContact, now_local,
-                   settings)
+from .core import (Booking, ClassSession, PushSent, SessionLocal, Settlement, Studio, StudioBank, StudioContact,
+                   StudioDocument, now_local, settings)
 
 PERIOD_DAYS = 30
+DOC_KINDS = ("rc", "nif", "rib")
+DOC_REQUIRED = "rc"     # aucun virement tant que ce justificatif n'est pas vérifié
+
+
+def docs_of(db, studio_ids=None):
+    """État des justificatifs par studio, sans le contenu des fichiers."""
+    q = select(StudioDocument.studio_id, StudioDocument.kind, StudioDocument.status, StudioDocument.note,
+               StudioDocument.content_type, StudioDocument.size, StudioDocument.uploaded_at, StudioDocument.reviewed_at)
+    if studio_ids is not None:
+        q = q.where(StudioDocument.studio_id.in_(studio_ids))
+    out = {}
+    for sid, kind, status, note, ctype, size, up, rev in db.execute(q).all():
+        out.setdefault(sid, {})[kind] = {"status": status, "note": note, "pdf": ctype == "application/pdf", "size": size,
+                                         "uploaded_at": up.isoformat(timespec="minutes"),
+                                         "reviewed_at": rev.isoformat(timespec="minutes") if rev else None}
+    return out
+
+
+def docs_out(found):
+    return {k: (found or {}).get(k) for k in DOC_KINDS}
+
+
+def verified(found):
+    return bool((found or {}).get(DOC_REQUIRED) and found[DOC_REQUIRED]["status"] == "verified")
 SOON_DAYS = 7
 
 
@@ -60,6 +84,7 @@ def overview(db, now=None):
     studios = db.scalars(select(Studio).order_by(Studio.name)).all()
     banks = {b.studio_id: b for b in db.scalars(select(StudioBank)).all()}
     phones = {c.studio_id: c.phone for c in db.scalars(select(StudioContact)).all()}
+    docs = docs_of(db)
     paid = {}
     for s in db.scalars(select(Settlement)).all():
         paid.setdefault(s.studio_id, {})[s.period] = s
@@ -94,10 +119,11 @@ def overview(db, now=None):
         now_p = _period_out(s, cur, *totals.get((s.id, cur), [0, 0]), now)
         bank = out_bank(banks.get(s.id))
         row = {"studio_id": s.id, "studio": s.name, "city": s.city, "active": s.is_active, "rate": s.payout_rate,
-               "start": start_of(s).strftime("%Y-%m-%d"), "bank": bank, "phone": phones.get(s.id, ""), "due": due, "current": now_p}
+               "start": start_of(s).strftime("%Y-%m-%d"), "bank": bank, "phone": phones.get(s.id, ""), "docs": docs_out(docs.get(s.id)),
+               "verified": verified(docs.get(s.id)), "due": due, "current": now_p}
         out.append(row)
         for d in due:
-            due_all.append(dict(d, studio_id=s.id, studio=s.name, bank=bank, phone=phones.get(s.id, "")))
+            due_all.append(dict(d, studio_id=s.id, studio=s.name, bank=bank, phone=phones.get(s.id, ""), verified=row["verified"]))
         if now_p["amount"] > 0:
             next_all.append(dict(now_p, studio_id=s.id, studio=s.name, has_bank=bool(bank)))
     due_all.sort(key=lambda d: (d["due_date"], d["studio"].casefold()))
@@ -114,7 +140,9 @@ def overview(db, now=None):
                         "soon_count": sum(1 for d in next_all if d["days_left"] <= SOON_DAYS),
                         "soon_total": sum(d["amount"] for d in next_all if d["days_left"] <= SOON_DAYS),
                         "missing_bank": [s["studio"] for s in out if s["active"] and not s["bank"]],
-                        "missing_phone": [s["studio"] for s in out if s["active"] and not s["phone"]]}}
+                        "missing_phone": [s["studio"] for s in out if s["active"] and not s["phone"]],
+                        "to_review": sum(1 for s in out for d in s["docs"].values() if d and d["status"] == "received"),
+                        "blocked": sum(1 for d in due_all if not d["verified"])}}
 
 
 def pay(db, studio, period, admin_id, reference=""):
@@ -128,6 +156,8 @@ def pay(db, studio, period, admin_id, reference=""):
     st = logic.statement_range(db, studio, start, end)
     if st["total"] <= 0:
         raise logic.RuleError("eNothingDue", 422)
+    if not verified(docs_of(db, [studio.id]).get(studio.id)):
+        raise logic.RuleError("eDocMissing", 422)
     row = Settlement(studio_id=studio.id, period=period, period_start=start, period_end=end, amount=st["total"],
                      count=len(st["lines"]), reference=" ".join((reference or "").split())[:80], paid_by=admin_id, paid_at=now)
     db.add(row)

@@ -15,7 +15,8 @@ from . import live as live_rules
 from . import payouts as payout_rules
 from . import logic
 from .api import admin_user, current_user, log, out_me, out_studio, rule, set_phone, studio_user
-from .core import (Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Settlement, Studio, StudioBank, StudioContact, StudioMedia,
+from .core import (Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Settlement, Studio, StudioBank, StudioContact, StudioDocument,
+                   StudioMedia,
                    StudioPlace, User, get_db, now_local, settings)
 
 router = APIRouter(prefix="/api")
@@ -408,3 +409,91 @@ def studio_phone_save(data: PhoneIn, user: User = Depends(studio_user), db: Sess
     phone = set_phone(db, user.studio_id, data.phone)
     db.commit()
     return {"phone": phone}
+
+
+# ---------------------------------------------------------------- justificatifs du studio (registre de commerce, carte fiscale, RIB)
+MAX_DOC = 5_000_000
+DOC_SIGNATURES = dict(SIGNATURES, **{"application/pdf": (b"%PDF-",)})
+
+
+async def save_document(request: Request, db, studio_id, kind):
+    if kind not in payout_rules.DOC_KINDS:
+        raise HTTPException(404, "eGone")
+    ctype = (request.headers.get("content-type") or "").split(";")[0].strip().lower()
+    declared = request.headers.get("content-length", "")
+    if ctype not in DOC_SIGNATURES or (declared.isdigit() and int(declared) > MAX_DOC):
+        raise HTTPException(422, "eDoc")
+    data = b""
+    async for chunk in request.stream():
+        data += chunk
+        if len(data) > MAX_DOC:
+            raise HTTPException(422, "eDoc")
+    if not data.startswith(DOC_SIGNATURES[ctype]) or (ctype == "image/webp" and data[8:12] != b"WEBP"):
+        raise HTTPException(422, "eDoc")
+    row = db.scalar(select(StudioDocument).where(StudioDocument.studio_id == studio_id, StudioDocument.kind == kind))
+    if not row:
+        row = StudioDocument(studio_id=studio_id, kind=kind)
+        db.add(row)
+    # un nouveau dépôt repart toujours en vérification
+    row.content_type, row.data, row.size, row.status, row.note = ctype, data, len(data), "received", ""
+    row.uploaded_at, row.reviewed_at, row.reviewed_by = now_local(), None, None
+    db.commit()
+    return {"documents": payout_rules.docs_out(payout_rules.docs_of(db, [studio_id]).get(studio_id))}
+
+
+def send_document(db, studio_id, kind):
+    row = db.scalar(select(StudioDocument).where(StudioDocument.studio_id == studio_id, StudioDocument.kind == kind))
+    if not row:
+        raise HTTPException(404, "eGone")
+    # Fichier fourni par un tiers : jamais mis en cache, jamais interprété comme une page, aucun script.
+    return RawResponse(row.data, media_type=row.content_type, headers={
+        "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox", "Content-Disposition": f'inline; filename="gopass-{kind}-{studio_id}"'})
+
+
+@router.get("/studio/documents")
+def studio_documents(user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    return {"documents": payout_rules.docs_out(payout_rules.docs_of(db, [user.studio_id]).get(user.studio_id))}
+
+
+@router.put("/studio/documents/{kind}")
+async def studio_document_put(kind: str, request: Request, user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    return await save_document(request, db, user.studio_id, kind)
+
+
+@router.get("/studio/documents/{kind}/file")
+def studio_document_file(kind: str, user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    return send_document(db, user.studio_id, kind)
+
+
+@router.put("/admin/studios/{studio_id}/documents/{kind}")
+async def admin_document_put(studio_id: int, kind: str, request: Request, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    if not db.get(Studio, studio_id):
+        raise HTTPException(404, "eGone")
+    return await save_document(request, db, studio_id, kind)
+
+
+@router.get("/admin/studios/{studio_id}/documents/{kind}/file")
+def admin_document_file(studio_id: int, kind: str, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    return send_document(db, studio_id, kind)
+
+
+class ReviewDocIn(BaseModel):
+    status: str
+    note: str = Field(default="", max_length=200)
+
+
+@router.post("/admin/studios/{studio_id}/documents/{kind}/review")
+def admin_document_review(studio_id: int, kind: str, data: ReviewDocIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    """Vérifie ou refuse un justificatif. Un refus demande un motif, montré au studio."""
+    row = db.scalar(select(StudioDocument).where(StudioDocument.studio_id == studio_id, StudioDocument.kind == kind))
+    studio = db.get(Studio, studio_id)
+    if not row or not studio:
+        raise HTTPException(404, "eGone")
+    note = " ".join(data.note.split())
+    if data.status not in ("verified", "rejected") or (data.status == "rejected" and len(note) < 3):
+        raise HTTPException(422, "eDocReview")
+    row.status, row.note, row.reviewed_at, row.reviewed_by = data.status, note if data.status == "rejected" else "", now_local(), admin.id
+    log(db, admin, "document." + data.status, f"{studio.name} {kind}")
+    db.commit()
+    return {"ok": True}

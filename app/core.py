@@ -448,6 +448,25 @@ class StudioBank(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
 
 
+class StudioDocument(Base):
+    """Justificatif déposé par un studio (photo ou PDF), gardé en base. Lu par l'administration et le gérant seulement.
+    kind : rc (registre de commerce ou carte d'artisan / auto-entrepreneur), nif (carte fiscale), rib (RIB ou chèque barré).
+    status : received (à vérifier), verified, rejected."""
+    __tablename__ = "studio_documents"
+    __table_args__ = (UniqueConstraint("studio_id", "kind", name="uq_studio_document"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), index=True)
+    kind: Mapped[str] = mapped_column(String(10))
+    content_type: Mapped[str] = mapped_column(String(30))
+    data: Mapped[bytes] = mapped_column(LargeBinary)
+    size: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(10), default="received")
+    note: Mapped[str] = mapped_column(String(200), default="")      # motif du refus, montré au studio
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+    reviewed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    reviewed_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
+
+
 class AdminLog(Base):
     __tablename__ = "admin_logs"
     id: Mapped[int] = mapped_column(primary_key=True)

@@ -858,7 +858,7 @@ def test_settlements_every_30_days(monkeypatch):
         member.post("/api/auth/register", json={"name": "Lina", "email": "virmembre@test.dz", "password": "motdepasse1"})
         with core.SessionLocal() as db:
             studio = db.scalar(select(core.Studio).where(core.Studio.name == "Studio Virement"))
-            studio.created_at = now - timedelta(days=70, hours=3)        # périodes 1 et 2 terminées, période 3 en cours
+            studio.created_at = now.replace(hour=12) - timedelta(days=70)   # périodes 1 et 2 terminées, période 3 en cours
             studio.payout_rate = 0.5
             sid = studio.id
             start = payouts.start_of(studio)
@@ -902,6 +902,12 @@ def test_settlements_every_30_days(monkeypatch):
         monkeypatch.setattr(logic, "send_mail", lambda to, kind, lang, **v: sent.append((to, kind, v)) or True)
         assert payouts.notify_due() >= 2 and payouts.notify_due() == 0 and len(sent) == 1
         assert sent[0][0] == "admin@test.dz" and "Studio Virement : 2000 DA" in sent[0][2]["lines"] and "00100612" not in sent[0][2]["lines"]
+        # --- pas de virement sans registre de commerce vérifié
+        assert admin.post("/api/admin/settlements", json={"studio_id": sid, "period": 1}).json()["detail"] == "eDocMissing"
+        pdf = b"%PDF-1.4 registre de test"
+        assert manager.put("/api/studio/documents/rc", content=pdf, headers={"Content-Type": "application/pdf"}).status_code == 200
+        assert admin.post("/api/admin/settlements", json={"studio_id": sid, "period": 1}).json()["detail"] == "eDocMissing"   # reçu, pas vérifié
+        assert admin.post(f"/api/admin/studios/{sid}/documents/rc/review", json={"status": "verified"}).status_code == 200
         # --- validation du virement : période terminée seulement, une seule fois, montant figé
         assert manager.post("/api/admin/settlements", json={"studio_id": sid, "period": 1}).status_code == 403
         assert admin.post("/api/admin/settlements", json={"studio_id": sid, "period": 3}).json()["detail"] == "ePeriodOpen"
@@ -950,3 +956,44 @@ def test_studio_phone():
         assert pay["phone"].replace(" ", "") == "0770998877"
         assert "0770" not in visitor.get(f"/api/studios/{row['id']}").text and visitor.get("/api/studio/phone").status_code == 401
         assert "Studio Tel" not in admin.get("/api/admin/settlements").json()["summary"]["missing_phone"]
+
+
+def test_studio_documents():
+    """Justificatifs : dépôt par le studio (image ou PDF), lecture réservée, vérification ou refus par l'administration."""
+    with client() as admin, client() as manager, client() as other, client() as visitor:
+        login(admin, "admin@test.dz")
+        admin.post("/api/admin/studios", json={"name": "Studio Docs", "city": "Alger", "area": "Hydra", "manager_name": "G",
+                   "manager_email": "docs@test.dz", "manager_password": "motdepasse1", "phone": "0550000001"})
+        login(manager, "docs@test.dz"); login(other, "studio@test.dz")
+        sid = [s for s in admin.get("/api/admin/overview").json()["studios"] if s["name"] == "Studio Docs"][0]["id"]
+        assert manager.get("/api/studio/documents").json()["documents"] == {"rc": None, "nif": None, "rib": None}
+        pdf, jpg = b"%PDF-1.7 contenu", b"\xff\xd8\xff\xe0 image"
+        put = lambda c, kind, data, ctype: c.put(f"/api/studio/documents/{kind}", content=data, headers={"Content-Type": ctype})
+        assert put(manager, "rc", b"<html>pas un pdf", "application/pdf").status_code == 422
+        assert put(manager, "rc", pdf, "text/html").status_code == 422
+        assert put(manager, "rc", b"%PDF-" + b"x" * 5_000_001, "application/pdf").status_code == 422
+        assert put(manager, "passeport", pdf, "application/pdf").status_code == 404
+        assert put(visitor, "rc", pdf, "application/pdf").status_code == 401
+        docs = put(manager, "rc", pdf, "application/pdf").json()["documents"]
+        assert docs["rc"]["status"] == "received" and docs["rc"]["pdf"] is True and docs["nif"] is None
+        assert put(manager, "nif", jpg, "image/jpeg").json()["documents"]["nif"]["pdf"] is False
+        # --- lecture : le gérant du studio et l'administration, personne d'autre
+        r = manager.get("/api/studio/documents/rc/file")
+        assert r.content == pdf and r.headers["content-type"] == "application/pdf" and "no-store" in r.headers["cache-control"]
+        assert "sandbox" in r.headers["content-security-policy"] and r.headers["x-content-type-options"] == "nosniff"
+        assert admin.get(f"/api/admin/studios/{sid}/documents/nif/file").content == jpg
+        assert other.get(f"/api/admin/studios/{sid}/documents/rc/file").status_code == 403
+        assert visitor.get(f"/api/admin/studios/{sid}/documents/rc/file").status_code == 401
+        assert other.get("/api/studio/documents/rc/file").status_code == 404        # un autre studio ne voit que les siens
+        # --- vérification
+        row = lambda: [s for s in admin.get("/api/admin/settlements").json()["studios"] if s["studio_id"] == sid][0]
+        assert row()["verified"] is False and row()["docs"]["rc"]["status"] == "received"
+        review = lambda kind, body: admin.post(f"/api/admin/studios/{sid}/documents/{kind}/review", json=body)
+        assert manager.post(f"/api/admin/studios/{sid}/documents/rc/review", json={"status": "verified"}).status_code == 403
+        assert review("rc", {"status": "rejected"}).status_code == 422                     # un refus demande un motif
+        assert review("rib", {"status": "verified"}).status_code == 404                   # rien de déposé
+        assert review("rc", {"status": "rejected", "note": "Document illisible"}).status_code == 200
+        assert manager.get("/api/studio/documents").json()["documents"]["rc"]["note"] == "Document illisible" and row()["verified"] is False
+        assert put(manager, "rc", pdf, "application/pdf").json()["documents"]["rc"]["status"] == "received"   # nouveau dépôt : à revérifier
+        assert review("rc", {"status": "verified"}).status_code == 200 and row()["verified"] is True
+        assert put(manager, "rc", jpg, "image/jpeg").status_code == 200 and row()["verified"] is False      # remplacé : à revérifier
