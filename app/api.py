@@ -747,7 +747,29 @@ class ApproveIn(BaseModel):
 
 def studio_contact(db, studio_id):
     c = db.get(StudioContact, studio_id)
-    return {"contact_name": c.contact_name if c else "", "phone": c.phone if c else "", "link": c.link if c else ""}
+    managers = db.scalars(select(User.email).where(User.role == "studio", User.studio_id == studio_id).order_by(User.id)).all()
+    return {"contact_name": c.contact_name if c else "", "phone": c.phone if c else "", "link": c.link if c else "",
+            "managers": list(managers)}
+
+
+class ManagerPasswordIn(BaseModel):
+    password: str = Field(min_length=8, max_length=128)
+
+
+@router.put("/admin/studios/{studio_id}/manager-password")
+def set_manager_password(studio_id: int, data: ManagerPasswordIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    """L'administration donne un nouveau mot de passe au gérant d'un studio qui a perdu le sien.
+
+    Les liens de réinitialisation déjà envoyés au gérant cessent de fonctionner, puisqu'ils dépendent de l'ancien."""
+    studio = db.get(Studio, studio_id)
+    managers = db.scalars(select(User).where(User.role == "studio", User.studio_id == studio_id)).all()
+    if not studio or not managers:
+        raise HTTPException(404, "eGone")
+    for user in managers:
+        user.password_hash = hash_password(data.password)
+    log(db, admin, "studio.password", studio.name)     # le mot de passe lui-même n'est jamais consigné
+    db.commit()
+    return {"ok": True, "managers": [u.email for u in managers]}
 
 
 def application_detail(db, application_id):

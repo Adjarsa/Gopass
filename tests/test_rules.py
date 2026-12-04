@@ -690,3 +690,21 @@ def test_whatsapp_notifications(monkeypatch):
             assert db.get(core.MemberPhone, uid) is None
         before = len(sent)
         assert push.notify(uid, "reminder", title="Yoga", time="18:00", studio="Zen") == 0 and len(sent) == before
+
+
+def test_admin_resets_manager_password():
+    with client() as admin, client() as manager, client() as other:
+        login(admin, "admin@test.dz")
+        login(manager, "file@test.dz")
+        studio = [s for s in admin.get("/api/admin/overview").json()["studios"] if "file@test.dz" in s["managers"]][0]
+        url = f"/api/admin/studios/{studio['id']}/manager-password"
+        assert manager.put(url, json={"password": "nouveau-secret-1"}).status_code == 403
+        assert admin.put(url, json={"password": "court"}).status_code == 422
+        assert admin.put("/api/admin/studios/999999/manager-password", json={"password": "nouveau-secret-1"}).status_code == 404
+        r = admin.put(url, json={"password": "nouveau-secret-1"})
+        assert r.status_code == 200 and r.json()["managers"] == ["file@test.dz"]
+        assert other.post("/api/auth/login", json={"email": "file@test.dz", "password": "motdepasse1"}).status_code == 401
+        assert other.post("/api/auth/login", json={"email": "file@test.dz", "password": "nouveau-secret-1"}).status_code == 200
+        last = admin.get("/api/admin/logs").json()[0]
+        assert last["action"] == "studio.password" and "nouveau-secret-1" not in last["detail"]
+        assert admin.put(url, json={"password": "motdepasse1"}).status_code == 200      # remis pour les autres tests

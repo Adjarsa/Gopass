@@ -1385,7 +1385,7 @@ function admBoard(a) {
 
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
 var LOGNAME = { "studio.create": "Studio créé", "studio.update": "Studio modifié", "studio.edit": "Studio suspendu ou réactivé", "application.approve": "Demande validée", "plan.create": "Formule créée", "plan.edit": "Formule modifiée",
-  "series.credits": "Prix en crédits modifié", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
+  "series.credits": "Prix en crédits modifié", "studio.password": "Mot de passe du gérant changé", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
 PAGES.admin = function () {
   if (!D.me || D.me.role !== "admin" || !D.adm) {
     return '<div class="wrap page"><h1>Administration</h1><p class="lead">Accès réservé à l\'équipe Gopass.</p><p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></p></div>";
@@ -1393,7 +1393,7 @@ PAGES.admin = function () {
   var a = D.adm;
   function table(head, rows) { return rows.length ? '<div class="tablebox"><table><thead><tr>' + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>" : '<p class="notice">Rien à afficher.</p>'; }
   var planOpts = a.plans.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name[0]) + " · " + p.credits + " crédits · " + p.price + " DA</option>"; }).join("");
-  var studios = a.studios.map(function (s) { return "<tr><td>" + esc(s.name) + (s.contact_name || s.phone ? '<br><span class="small">' + esc(s.contact_name) + (s.phone ? ' · <a dir="ltr" href="tel:' + esc(s.phone) + '">' + esc(s.phone) + "</a>" : "") + "</span>" : "") + "</td><td>" + esc(s.city) + "</td><td>" + Math.round(s.payout_rate * 100) + ' %</td><td><div class="row"><button class="btn small" data-act="adm-studio-edit" data-id="' + s.id + '">Modifier</button><button class="btn small" data-act="adm-studio" data-id="' + s.id + '" data-on="' + (s.active ? "0" : "1") + '">' + (s.active ? "Suspendre" : "Réactiver") + "</button></div></td></tr>"; });
+  var studios = a.studios.map(function (s) { return "<tr><td>" + esc(s.name) + (s.contact_name || s.phone ? '<br><span class="small">' + esc(s.contact_name) + (s.phone ? ' · <a dir="ltr" href="tel:' + esc(s.phone) + '">' + esc(s.phone) + "</a>" : "") + "</span>" : "") + ((s.managers || []).length ? '<br><span class="small" dir="ltr">' + esc(s.managers.join(", ")) + "</span>" : "") + "</td><td>" + esc(s.city) + "</td><td>" + Math.round(s.payout_rate * 100) + ' %</td><td><div class="row"><button class="btn small" data-act="adm-studio-edit" data-id="' + s.id + '">Modifier</button><button class="btn small" data-act="adm-studio" data-id="' + s.id + '" data-on="' + (s.active ? "0" : "1") + '">' + (s.active ? "Suspendre" : "Réactiver") + "</button></div></td></tr>"; });
   var plans = a.plans.map(function (p) {
     return '<form class="cols" data-form="adm-plan" data-id="' + p.id + '" novalidate>' + field("pl-fr-" + p.id, "Nom (FR)", 'name="name_fr" value="' + esc(p.name[0]) + '"') + field("pl-en-" + p.id, "Nom (EN)", 'name="name_en" value="' + esc(p.name[1]) + '"') + field("pl-ar-" + p.id, "Nom (AR)", 'name="name_ar" value="' + esc(p.name[2]) + '"') +
       field("pl-cr-" + p.id, "Crédits", 'name="credits" type="number" min="1" value="' + p.credits + '"') + field("pl-pr-" + p.id, "Prix (DA)", 'name="price_dzd" type="number" min="100" value="' + p.price + '"') +
@@ -1740,7 +1740,9 @@ var ACT = {
     var x = D.adm.studios.filter(function (a) { return String(a.id) === String(id); })[0]; if (!x) { return; }
     openDlg("<h2>Modifier le studio</h2>" + '<form class="dform" data-form="adm-studio-edit" data-id="' + x.id + '" novalidate>' + field("es-name", "Nom du studio", 'name="name" value="' + esc(x.name) + '"') + field("es-city", "Ville", 'name="city" value="' + esc(x.city) + '"') + field("es-area", "Quartier", 'name="area" value="' + esc(x.area || "") + '"') +
       '<div class="field"><label for="es-desc">Description</label><textarea id="es-desc" name="description" rows="4" maxlength="2000">' + esc(x.desc || "") + "</textarea></div>" + field("es-rate", "Part reversée au studio (%)", 'name="rate" type="number" min="0" max="100" value="' + Math.round(x.payout_rate * 100) + '"') +
-      '<p class="small">Le nouveau taux s\'applique aux relevés non encore réglés.</p><p class="err" role="status"></p><button class="btn dark" type="submit">Enregistrer</button></form><button class="btn small" data-act="dlg-close">' + t("back") + "</button>");
+      '<p class="small">Le nouveau taux s\'applique aux relevés non encore réglés.</p><p class="err" role="status"></p><button class="btn dark" type="submit">Enregistrer</button></form>' +
+      ((x.managers || []).length ? '<h3 style="margin-top:8px">Mot de passe du gérant</h3><p class="small">Compte : <span dir="ltr">' + esc(x.managers.join(", ")) + '</span>. À utiliser quand le gérant a perdu son mot de passe ; transmettez-lui le nouveau, il pourra le changer ensuite.</p><form class="dform" data-form="adm-manager-pw" data-id="' + x.id + '" novalidate>' + field("mp-new", "Nouveau mot de passe (8 caractères minimum)", 'name="password" type="password" dir="ltr" autocomplete="new-password"') + '<p class="err" role="status"></p><button class="btn" type="submit">Changer le mot de passe</button></form>' : "") +
+      '<button class="btn small" data-act="dlg-close">' + t("back") + "</button>");
   },
   "adm-member": function (id) {
     run(async function () {
@@ -1959,6 +1961,12 @@ var FORMS = {
     var b = { name_fr: val(f, "name_fr"), name_en: val(f, "name_en"), name_ar: val(f, "name_ar"), credits: num(f, "credits"), price_dzd: num(f, "price_dzd"), is_active: true, sort: 99 };
     if (!b.name_fr || !b.name_en || !b.name_ar || !(b.credits >= 1) || !(b.price_dzd >= 100)) { return { ok: false, text: "Renseignez les trois noms, le nombre de crédits et le prix." }; }
     await api("POST", "/admin/plans", b); await loadPublic(); D.logs = null; return { ok: true, text: "Formule créée : elle est proposée aux membres." };
+  } },
+  "adm-manager-pw": { key: "adm-manager-pw", dlg: true, run: async function (f) {
+    var pw = f.elements.password.value;
+    if (pw.length < 8) { return { ok: false, text: t("eShortPw") }; }
+    var r = await api("PUT", "/admin/studios/" + f.getAttribute("data-id") + "/manager-password", { password: pw }); D.logs = null;
+    return { ok: true, text: "Mot de passe changé pour " + r.managers.join(", ") + "." };
   } },
   "adm-studio-edit": { key: "adm-studio-edit", dlg: true, run: async function (f) {
     var r = num(f, "rate"), b = { name: val(f, "name"), city: val(f, "city"), area: val(f, "area"), description: val(f, "description"), payout_rate: r / 100 };
