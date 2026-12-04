@@ -387,6 +387,14 @@ body.is-admin header.top,body.is-admin footer,body.is-admin .tabbar{display:none
 .lv-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);flex:none;box-shadow:0 0 0 0 rgba(11,122,111,.45);animation:lvpulse 2s infinite}.lv-status.off .lv-dot{background:var(--red);animation:none}
 @keyframes lvpulse{0%{box-shadow:0 0 0 0 rgba(11,122,111,.45)}70%{box-shadow:0 0 0 8px rgba(11,122,111,0)}100%{box-shadow:0 0 0 0 rgba(11,122,111,0)}}
 @media (prefers-reduced-motion:reduce){.lv-dot{animation:none}}
+.lv-alert{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;width:100%;padding:14px 18px;border:0;border-radius:14px;background:var(--accent-soft);color:var(--ink);font:inherit;font-size:15px;text-align:start;cursor:pointer}
+.lv-alert span:last-child{text-decoration:underline;text-underline-offset:3px;font-weight:500}.lv-alert.late{background:#FFD9CB}.lv-alert.calm{background:var(--teal-soft)}
+.plist{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.prow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.25fr) minmax(150px,auto);gap:10px 20px;align-items:start;padding:16px 18px;border-top:1px solid var(--line)}
+.prow:first-child{border-top:0}.prow.late{background:#FFF6F2}.prow>div{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
+.p-big{font-size:20px;font-weight:600}.p-act{align-items:flex-end}.prow .link{font-size:14px}
+@media (max-width:900px){.prow{grid-template-columns:minmax(0,1fr);padding:16px 14px}.p-act{align-items:stretch}.p-act:empty{display:none}}
+.hrow{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 14px;padding:13px 16px;border-top:1px solid var(--line)}.hrow:first-child{border-top:0}.h-state{flex:1 1 100%}
 .lv-rule{background:var(--teal-soft);border-radius:14px;padding:14px 16px;font-size:14.5px;line-height:1.5;color:var(--ink)}
 .lv-sess{display:flex;flex-direction:column}
 .lv-row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:6px 16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
@@ -637,7 +645,7 @@ eFull: ["Ce cours est complet.", "This class is full.", "هذه الحصة مك�
 eAlready: ["Vous avez déjà réservé ce cours.", "You already booked this class.", "لقد حجزت هذه الحصة من قبل."],
 eGone: ["Cet élément n'est plus disponible.", "This item is no longer available.", "هذا العنصر لم يعد متاحًا."],
 ePaidAlready: ["Ce reversement est déjà marqué comme réglé.", "This payout is already marked as paid.", "هذا التحويل مسجّل كمدفوع مسبقًا."],
-eNothingDue: ["Aucun montant à reverser pour ce mois.", "Nothing to pay out for this month.", "لا يوجد مبلغ للتحويل لهذا الشهر."],
+eNothingDue: ["Aucun montant à reverser pour cette période.", "Nothing to pay out for this period.", "لا يوجد مبلغ للتحويل لهذه الفترة."],
 stPaid: ["Reversement réglé le", "Payout settled on", "تم تسديد التحويل بتاريخ"],
 eNet: ["Connexion impossible. Vérifiez votre réseau et réessayez.", "Connection failed. Check your network and try again.", "تعذّر الاتصال. تحقق من الشبكة وحاول مجددًا."],
 auth: ["Connectez-vous pour continuer.", "Log in to continue.", "سجّل الدخول للمتابعة."],
@@ -669,9 +677,18 @@ seriesQ: ["Supprimer ce cours de toutes les semaines à venir ? Les membres insc
 cRef: ["Tarif habituel (DA)", "Usual price (DZD)", "السعر المعتاد (دج)"],
 refHint: ["Indiquez votre prix de séance en pack. Gopass en déduit le prix en crédits, sans jamais descendre sous votre tarif.", "Enter your per-class price in a pack. Gopass derives the credit price from it and never goes below your rate.", "أدخل سعر الحصة ضمن الباقة. يحسب Gopass السعر بالأرصدة انطلاقًا منه دون النزول تحت سعرك."],
 badClass: ["Vérifiez les champs : date et heure à venir, durée, places et tarif.", "Check the fields: future date and time, length, spots and price.", "تحقق من الحقول: تاريخ وساعة قادمان، المدة، الأماكن والسعر."],
-statement: ["Relevé du mois", "This month's statement", "كشف هذا الشهر"], stTotal: ["Montant dû", "Amount due", "المبلغ المستحق"],
+statement: ["Relevé de la période en cours", "Current period statement", "كشف الفترة الحالية"],
+stCycle: ["Gopass vous paie par périodes de 30 jours, comptées depuis votre date de début.", "Gopass pays you in 30-day periods, counted from your start date.", "تدفع لك Gopass على فترات من 30 يومًا، تُحسب من تاريخ بدايتك."],
+stFrom: ["Du", "From", "من"], stTo: ["au", "to", "إلى"], stDue: ["Virement prévu le", "Transfer planned on", "التحويل مقرّر في"],
+stHist: ["Périodes précédentes", "Previous periods", "الفترات السابقة"], stWait: ["En attente de virement", "Awaiting transfer", "في انتظار التحويل"], stPeriod: ["Période", "Period", "الفترة"],
+bankTitle: ["Coordonnées bancaires", "Bank details", "البيانات البنكية"],
+bankP: ["Pour recevoir vos virements. Visibles uniquement par vous et par l'équipe Gopass.", "To receive your transfers. Visible only to you and the Gopass team.", "لاستلام تحويلاتك. لا يراها سواك وفريق Gopass."],
+bankHolder: ["Titulaire du compte", "Account holder", "صاحب الحساب"], bankName: ["Banque et agence", "Bank and branch", "البنك والوكالة"], bankRib: ["RIB (20 chiffres)", "RIB (20 digits)", "RIB (20 رقمًا)"],
+bankSaved: ["Coordonnées bancaires enregistrées.", "Bank details saved.", "تم حفظ البيانات البنكية."], bankMissing: ["Ajoutez votre RIB pour recevoir vos virements.", "Add your RIB to receive your transfers.", "أضف RIB لاستلام تحويلاتك."],
+badRib: ["Indiquez le titulaire, la banque et un RIB de 20 chiffres.", "Enter the holder, the bank and a 20-digit RIB.", "أدخل صاحب الحساب والبنك و RIB من 20 رقمًا."],
+ePeriodOpen: ["Cette période n'est pas encore terminée.", "This period is not over yet.", "لم تنتهِ هذه الفترة بعد."], stTotal: ["Montant dû", "Amount due", "المبلغ المستحق"],
 kAttended: ["Présence validée", "Checked in", "حضور مسجّل"], kNoShow: ["Absence", "No-show", "غياب"], kLate: ["Annulation tardive", "Late cancellation", "إلغاء متأخر"],
-noLines: ["Aucune réservation due ce mois-ci.", "Nothing due this month.", "لا شيء مستحق هذا الشهر."],
+noLines: ["Aucune réservation due sur cette période.", "Nothing due for this period.", "لا شيء مستحق في هذه الفترة."],
 nPrivacy: ["Confidentialité", "Privacy", "الخصوصية"],
 pv1: ["Nous conservons votre prénom, votre e-mail, votre langue, votre formule, votre solde de crédits et vos réservations.", "We keep your first name, email, language, plan, credit balance and bookings.", "نحتفظ باسمك وبريدك الإلكتروني ولغتك واشتراكك ورصيدك وحجوزاتك."],
 pv2: ["Un studio ne voit que le prénom des membres inscrits à ses propres séances.", "A studio only sees the first name of members booked into its own classes.", "لا يرى الاستوديو سوى أسماء الأعضاء المسجّلين في حصصه."],
@@ -958,8 +975,13 @@ function lateText(c) { return t(c && c.refundable === false ? "lateNow" : "lateW
 async function loadSessions() { D.sessions = await api("GET", "/sessions"); }
 async function loadMe() { try { D.me = await api("GET", "/me"); } catch (e) { D.me = null; } }
 function thisMonth() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
-async function loadDash() { var r = await Promise.all([api("GET", "/studio/dashboard"), api("GET", "/studio/statement?month=" + thisMonth())]); D.dash = r[0]; D.statement = r[1]; }
-async function loadAdmin() { liveStart(); D.live = await api("GET", "/admin/live"); D.adm = await api("GET", "/admin/overview"); D.adm.disciplines = await api("GET", "/admin/disciplines"); D.kpi = await api("GET", "/admin/kpis?days=" + (D.kpiDays || 30)); if (!D.members) { D.members = await api("GET", "/admin/members"); } }
+async function loadDash() { var r = await Promise.all([api("GET", "/studio/dashboard"), api("GET", "/studio/statement"), api("GET", "/studio/bank")]); D.dash = r[0]; D.statement = r[1]; D.bank = r[2].bank; }
+function ribFmt(r) { r = String(r || ""); return r.length === 20 ? r.slice(0, 3) + " " + r.slice(3, 8) + " " + r.slice(8, 18) + " " + r.slice(18) : r; }
+async function loadAdmin() {
+  liveStart();
+  var r = await Promise.all([api("GET", "/admin/live"), api("GET", "/admin/overview"), api("GET", "/admin/disciplines"), api("GET", "/admin/kpis?days=" + (D.kpiDays || 30)), api("GET", "/admin/settlements"), D.members ? null : api("GET", "/admin/members")]);
+  D.live = r[0]; D.adm = r[1]; D.adm.disciplines = r[2]; D.kpi = r[3]; D.pay = r[4]; if (r[5]) { D.members = r[5]; }
+}
 
 /* ================= Fragments ================= */
 function empty(d, text) { return '<div class="empty ' + discCls(d) + '"><div class="tile">' + picto(d, 52) + "</div><p>" + text + "</p></div>"; }
@@ -1402,7 +1424,13 @@ PAGES["espace-studio"] = function () {
     field("c-cap", t("cap"), 'name="capacity" type="number" min="1" max="60" value="12"') + field("c-spots", t("cSpots"), 'name="spots" type="number" min="1" max="60" value="4"') +
     field("c-ref", t("cRef"), 'name="reference_price" type="number" min="100" max="50000" step="50" value="800"') +
     '<p class="notice" id="c-live" role="status" style="flex:1 1 100%"></p><p class="small" style="flex:1 1 100%">' + t("refHint") + '</p><button class="btn dark" type="submit">' + t("add") + "</button></form>" + note("addclass") +
-    "<h2>" + t("statement") + "</h2>" + (lines ? '<div class="tablebox"><table><thead><tr><th>' + t("cDate") + "</th><th>" + t("cTitle") + "</th><th></th><th>" + t("stTotal") + "</th></tr></thead><tbody>" + lines + '</tbody><tfoot><tr><td colspan="3">' + t("stTotal") + '</td><td class="num">' + money(D.statement.total) + "</td></tr></tfoot></table></div>" + (D.statement.paid_at ? '<p class="ok">' + t("stPaid") + " " + esc(fmtDate(new Date(D.statement.paid_at))) + "</p>" : "") : '<p class="notice">' + t("noLines") + "</p>") +
+    "<h2>" + t("statement") + '</h2><p class="small">' + t("stCycle") + (D.statement && D.statement.from ? " " + t("stFrom") + " " + esc(fmtDate(dateOf(D.statement.from + "T12:00:00"))) + " " + t("stTo") + " " + esc(fmtDate(dateOf(D.statement.to + "T12:00:00"))) + ". " + t("stDue") + " " + esc(fmtDate(dateOf(D.statement.due_date + "T12:00:00"))) + "." : "") + "</p>" +
+    (lines ? '<div class="tablebox"><table><thead><tr><th>' + t("cDate") + "</th><th>" + t("cTitle") + "</th><th></th><th>" + t("stTotal") + "</th></tr></thead><tbody>" + lines + '</tbody><tfoot><tr><td colspan="3">' + t("stTotal") + '</td><td class="num">' + money(D.statement.total) + "</td></tr></tfoot></table></div>" : '<p class="notice">' + t("noLines") + "</p>") +
+    (D.statement && D.statement.history && D.statement.history.length ? "<h3>" + t("stHist") + '</h3><div class="plist">' + D.statement.history.map(function (h) {
+      return '<div class="hrow"><span class="num">' + esc(fmtShort(dateOf(h.from + "T12:00:00"))) + " – " + esc(fmtShort(dateOf(h.to + "T12:00:00"))) + '</span><b class="num">' + money(h.amount) + '</b><span class="h-state ' + (h.paid_at ? "ok" : "small") + '">' + (h.paid_at ? t("stPaid") + " " + esc(fmtDate(dateOf(h.paid_at))) : t("stWait")) + "</span></div>"; }).join("") + "</div>" : "") +
+    "<h2>" + t("bankTitle") + '</h2><p class="small">' + t("bankP") + "</p>" + (D.bank ? "" : '<p class="warnbox">' + t("bankMissing") + "</p>") +
+    '<form class="cols" data-form="bank" novalidate>' + field("bk-holder", t("bankHolder"), 'name="holder" maxlength="120" autocomplete="off" value="' + esc(D.bank ? D.bank.holder : "") + '"') + field("bk-bank", t("bankName"), 'name="bank" maxlength="80" autocomplete="off" value="' + esc(D.bank ? D.bank.bank : "") + '"') +
+    field("bk-rib", t("bankRib"), 'name="rib" dir="ltr" inputmode="numeric" maxlength="32" autocomplete="off" value="' + esc(D.bank ? ribFmt(D.bank.rib) : "") + '"') + '<button class="btn dark" type="submit">' + t("save") + "</button></form>" + note("bank") +
     "<h2>" + t("myCard") + '</h2><p class="small">' + t("cardP") + "</p>" +
     '<div class="row" style="align-items:flex-start">' + (st.photo ? '<img class="thumb" style="width:120px;height:90px" src="' + esc(st.photo) + '" alt="">' : '<span class="thumb" style="width:120px;height:90px" aria-hidden="true">' + esc(st.name.charAt(0).toUpperCase()) + "</span>") +
     '<div style="display:flex;flex-direction:column;gap:8px"><label class="btn small" for="ph-file" style="cursor:pointer">' + t("photoBtn") + '</label><input class="sr" id="ph-file" type="file" accept="image/jpeg,image/png,image/webp" data-photo="1">' + note("photo") + "</div></div>" +
@@ -1562,7 +1590,14 @@ function admLive() {
     (cityRows ? '<p class="small">Touchez une ville pour n\'afficher que ses studios.</p><div class="tablebox"><table class="atable lv-money">' + geoHead("Ville", false) + "<tbody>" + cityRows + "</tbody></table></div>" +
       '<div class="between" style="align-items:baseline;margin-top:8px"><h3 style="font-size:16.5px;font-weight:600">' + (pick ? "Studios · " + esc(pick.name) : "Tous les studios") + "</h3>" + (pick ? '<button type="button" class="link" data-act="lv-city" data-id="">Toutes les villes</button>' : "") + "</div>" +
       '<div class="tablebox"><table class="atable lv-money">' + geoHead("Studio", true) + "<tbody>" + studioRows + "</tbody></table></div>" : none) + idle + "</section>";
-  return '<div class="a-head"><div><h1>En direct</h1>' + status + "</div></div>" + today + '<div class="a-two">' + sessCard + feedCard + "</div>" + geoCard + moneyCard + rates + cash;
+  var PS = (D.pay || {}).summary, payAlert = "";
+  if (PS && PS.due_count) {
+    payAlert = '<button type="button" class="lv-alert' + (PS.late_count ? " late" : "") + '" data-act="adm-tab" data-id="versements"><span><b>' + lvPlural(PS.due_count, "virement à faire", "virements à faire") + " aux studios · " + lvDA(PS.due_total) + "</b>" + (PS.late_count ? " · " + PS.late_count + " en retard" : "") + (PS.no_bank ? " · " + lvPlural(PS.no_bank, "RIB manquant", "RIB manquants") : "") + "</span><span>Ouvrir Versements</span></button>";
+  } else if (PS && D.pay.next.length) {
+    var nx = D.pay.next[0];
+    payAlert = '<button type="button" class="lv-alert calm" data-act="adm-tab" data-id="versements"><span>Prochain virement : <b>' + esc(nx.studio) + "</b> le " + dateOf(nx.due_date + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) + " · " + lvDA(nx.amount) + " à ce jour</span><span>Ouvrir Versements</span></button>";
+  }
+  return '<div class="a-head"><div><h1>En direct</h1>' + status + "</div></div>" + payAlert + today + '<div class="a-two">' + sessCard + feedCard + "</div>" + geoCard + moneyCard + rates + cash;
 }
 function liveTab() { return D.me && D.me.role === "admin" && route() === "admin" ? (D.admTab || "direct") : ""; }
 function liveBusy() { var a = document.activeElement; return a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName); }
@@ -1572,7 +1607,7 @@ async function liveTick(force) {
   LIVE.ticks += 1;
   if (tab === "board" && !force && LIVE.ticks % 4) { return; }   // indicateurs de période : chaque minute suffit
   try {
-    if (tab === "direct") { D.live = await api("GET", "/admin/live"); } else { D.kpi = await api("GET", "/admin/kpis?days=" + (D.kpiDays || 30)); }
+    if (tab === "direct") { D.live = await api("GET", "/admin/live"); if (force || LIVE.ticks % 4 === 0) { D.pay = await api("GET", "/admin/settlements"); } } else { D.kpi = await api("GET", "/admin/kpis?days=" + (D.kpiDays || 30)); }
     LIVE.failed = false;
   } catch (e) { LIVE.failed = true; }
   if (liveTab() !== tab || liveBusy()) { return; }
@@ -1598,7 +1633,7 @@ function liveStart() {
 
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
 var LOGNAME = { "studio.create": "Studio créé", "studio.update": "Studio modifié", "studio.edit": "Studio suspendu ou réactivé", "application.approve": "Demande validée", "plan.create": "Formule créée", "plan.edit": "Formule modifiée",
-  "series.credits": "Prix en crédits modifié", "studio.password": "Mot de passe du gérant changé", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
+  "series.credits": "Prix en crédits modifié", "studio.password": "Mot de passe du gérant changé", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "settlement.paid": "Virement validé", "settlement.undo": "Validation de virement annulée", "studio.bank": "RIB d'un studio enregistré", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
 PAGES.admin = function () {
   if (!D.me || D.me.role !== "admin" || !D.adm) {
     return '<div class="wrap page"><h1>Administration</h1><p class="lead">Accès réservé à l\'équipe Gopass.</p><p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></p></div>";
@@ -1623,12 +1658,6 @@ PAGES.admin = function () {
     return "<tr><td><b>" + esc(x.name) + '</b><br><span class="small">' + (KIND[x.kind] || "Studio") + " · reçu le " + esc(x.at.slice(0, 10)) + "</span></td><td>" + where + "</td><td>" + who + "</td><td>" + esc(x.disciplines) + (x.message ? '<br><span class="small">« ' + esc(x.message) + " »</span>" : "") + "</td><td>" + (x.handled ? "Traité" : '<div class="row"><button class="btn dark small" data-act="adm-approve" data-id="' + x.id + '">Valider</button><button class="btn small" data-act="adm-handled" data-id="application:' + x.id + '">Classer sans suite</button></div>') + "</td></tr>"; });
   var msgs = a.messages.map(function (x) { return "<tr><td>" + esc(x.name) + '</td><td dir="ltr">' + esc(x.email) + "</td><td>" + esc(x.message) + "</td><td>" + (x.handled ? "Traité" : '<button class="btn small" data-act="adm-handled" data-id="message:' + x.id + '">Marquer traité</button>') + "</td></tr>"; });
   var pays = a.payments.map(function (p) { return "<tr><td>" + esc(p.at.slice(0, 16).replace("T", " ")) + '</td><td dir="ltr">' + esc(p.email) + "</td><td>" + esc(p.plan) + "</td><td>" + p.amount + " DA</td><td>" + (p.method === "cash" ? "Espèces" : "En ligne") + "</td><td>" + ({ paid: "Payé", pending: "En attente", failed: "Échoué" }[p.status] || p.status) + "</td></tr>"; });
-  var stm = D.stMonth || thisMonth();
-  var sts = (D.statements || []).map(function (s) {
-    var act = s.paid_at ? '<span class="ok">Réglé le ' + esc(s.paid_at.slice(0, 10)) + " · " + s.paid_amount + ' DA</span> <button class="btn small" data-act="adm-unpay" data-id="' + s.studio_id + '">Annuler</button>'
-      : (s.total > 0 ? '<button class="btn dark small" data-act="adm-pay" data-id="' + s.studio_id + '">Marquer réglé</button>' : "—");
-    return "<tr><td>" + esc(s.studio) + "</td><td>" + s.count + '</td><td class="num">' + s.total + " DA</td><td>" + act + "</td></tr>";
-  });
   var logs = (D.logs || []).map(function (l) { return '<tr><td dir="ltr">' + esc(l.at.slice(0, 16).replace("T", " ")) + "</td><td>" + esc(LOGNAME[l.action] || l.action) + "</td><td>" + esc(l.detail) + "</td></tr>"; });
   var newPlan = '<h3>Ajouter une formule</h3><form class="cols" data-form="adm-plan-new" novalidate>' + field("np-fr", "Nom (FR)", 'name="name_fr"') + field("np-en", "Nom (EN)", 'name="name_en"') + field("np-ar", "Nom (AR)", 'name="name_ar" dir="rtl"') +
     field("np-cr", "Crédits", 'name="credits" type="number" min="1"') + field("np-pr", "Prix (DA)", 'name="price_dzd" type="number" min="100"') + '<button class="btn dark" type="submit">Créer la formule</button></form>' + note("adm-plan-new");
@@ -1659,12 +1688,42 @@ PAGES.admin = function () {
     "<h2>Journal des actions</h2>" + (D.logs ? table(["Date", "Action", "Détail"], logs) : '<p><button class="btn small" data-act="adm-logs">Afficher le journal</button></p>') + "</section>";
   SEC.membres = '<section class="acard">' +
     "<h2>Membres</h2>" + '<form class="cols" data-form="adm-search" novalidate>' + field("ms-q", "Rechercher par nom ou e-mail", 'name="q"') + '<button class="btn" type="submit">Rechercher</button></form><p class="small">Touchez un nom pour ouvrir la fiche du membre.</p>' + table(["Nom", "E-mail", "Crédits", "Formule", "Ajuster les crédits"], members) + note("adm-adjust") + '<p><a class="btn small" href="/api/admin/export/members.csv" download>Exporter les membres (CSV)</a></p>' + "</section>";
+  var PAY = D.pay || { due: [], next: [], paid: [], studios: [], summary: { due_count: 0, due_total: 0, late_count: 0, missing_bank: [] } };
+  function pd(iso) { return dateOf(String(iso).slice(0, 10) + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric" }); }
+  function da(n) { return Number(n).toLocaleString("fr-FR") + " DA"; }
+  function ribCell(b) { return b ? "<span>" + esc(b.holder) + '</span><span class="small">' + esc(b.bank) + '</span><span class="num" dir="ltr">' + esc(ribFmt(b.rib)) + '</span><button type="button" class="link" style="align-self:flex-start" data-act="rib-copy" data-id="' + esc(b.rib) + '">Copier le RIB</button>' : '<span class="err">RIB manquant</span>'; }
+  /* Lignes en grille plutôt qu'en tableau : tout reste lisible sur téléphone, sans défilement horizontal. */
+  function per(d) { return "Période " + d.period + " · du " + pd(d.from) + " au " + pd(d.to); }
+  function prow(who, money, bank, act, cls) { return '<div class="prow' + (cls ? " " + cls : "") + '"><div class="p-who">' + who + '</div><div class="p-amt">' + money + '</div><div class="p-bank">' + bank + '</div><div class="p-act">' + act + "</div></div>"; }
+  function plist(rows, empty) { return rows.length ? '<div class="plist">' + rows.join("") + "</div>" : empty; }
+  var dueRows = PAY.due.map(function (d) {
+    return prow("<b>" + esc(d.studio) + '</b><span class="small">' + per(d) + '</span><span class="small">' + d.count + (d.count > 1 ? " réservations dues" : " réservation due") + "</span>",
+      '<b class="num p-big">' + da(d.amount) + '</b><span class="small">Échéance : ' + pd(d.due_date) + "</span>" + (d.late_days ? '<span class="err">En retard de ' + d.late_days + (d.late_days > 1 ? " jours" : " jour") + "</span>" : '<span class="ok">À faire aujourd\'hui</span>'),
+      ribCell(d.bank), '<button class="btn dark small" data-act="adm-settle" data-id="' + d.studio_id + ":" + d.period + '">Valider le virement</button>', d.late_days ? "late" : ""); });
+  var nextRows = PAY.next.map(function (d) {
+    return prow("<b>" + esc(d.studio) + '</b><span class="small">' + per(d) + '</span><span class="small">' + d.count + (d.count > 1 ? " réservations dues" : " réservation due") + " à ce jour</span>",
+      '<b class="num">' + da(d.amount) + ' à ce jour</b><span class="small">Échéance : ' + pd(d.due_date) + " · " + (d.days_left > 1 ? "dans " + d.days_left + " jours" : d.days_left === 1 ? "demain" : "aujourd'hui") + "</span>",
+      d.has_bank ? '<span class="small">RIB enregistré</span>' : '<span class="err">RIB manquant</span>', ""); });
+  var bankRows = PAY.studios.map(function (x) {
+    return prow("<b>" + esc(x.studio) + (x.active ? "" : ' <span class="badge">suspendu</span>') + '</b><span class="small">' + esc(x.city) + " · début le " + pd(x.start) + '</span><span class="small">Reversement ' + Math.round(x.rate * 100) + " %</span>",
+      '<span class="small">Prochaine échéance</span><span class="num">' + pd(x.current.due_date) + '</span><span class="small num">' + da(x.current.amount) + " à ce jour</span>",
+      ribCell(x.bank), '<button class="btn small" data-act="adm-bank" data-id="' + x.studio_id + '">' + (x.bank ? "Modifier le RIB" : "Ajouter le RIB") + "</button>"); });
+  var paidRows = PAY.paid.map(function (h) {
+    return prow("<b>" + esc(h.studio) + '</b><span class="small">' + per(h) + "</span>",
+      '<b class="num">' + da(h.amount) + '</b><span class="ok">Validé le ' + pd(h.paid_at) + "</span>",
+      h.reference ? '<span class="small">Référence</span><span dir="ltr">' + esc(h.reference) + "</span>" : '<span class="small">Sans référence</span>',
+      '<button class="btn small" data-act="adm-unsettle" data-id="' + h.studio_id + ":" + h.period + '">Annuler la validation</button>'); });
   SEC.versements = '<section class="acard">' +
-    "<h2>Relevés mensuels des studios</h2>" + '<form class="cols" data-form="adm-statements" novalidate>' + field("st-month", "Mois", 'name="month" type="month" value="' + thisMonth() + '"') + '<button class="btn" type="submit">Afficher</button></form>' + (D.statements ? "<p class=\"small\">Mois affiché : <b dir=\"ltr\">" + esc(stm) + "</b>. « Marquer réglé » fige le montant une fois le virement fait au studio.</p>" + table(["Studio", "Réservations dues", "Montant à reverser", "Reversement"], sts) + '<p><a class="btn small" href="/api/admin/export/statements.csv?month=' + encodeURIComponent(stm) + '" download>Exporter les relevés (CSV)</a></p>' : "") + note("adm-statements") + "</section>";
+    '<h2>Virements à faire</h2><p class="lv-rule">Chaque studio est payé par périodes de ' + (PAY.period_days || 30) + " jours, comptées depuis sa date de début. Quand une période se termine avec des réservations dues (membres venus, absents, annulations tardives), le virement apparaît ici" + (PAY.delay_days ? ", à faire sous " + PAY.delay_days + " jours" : "") + ". Une période sans réservation due ne demande rien.</p>" +
+    (dueRows.length ? '<p><b>' + PAY.summary.due_count + (PAY.summary.due_count > 1 ? " virements" : " virement") + " à faire · " + da(PAY.summary.due_total) + "</b>" + (PAY.summary.late_count ? ' · <span class="err">' + PAY.summary.late_count + " en retard</span>" : "") + "</p>" + plist(dueRows, "")
+      : '<p class="ok" style="padding:6px 0">Aucun virement en attente : tous les studios sont à jour.</p>') +
+    "<h2>Prochains virements</h2><p class=\"small\">Période en cours des studios qui ont déjà des réservations dues. Le montant peut encore augmenter jusqu'à la fin de la période.</p>" + plist(nextRows, '<p class="notice">Aucune réservation due sur les périodes en cours.</p>') +
+    "<h2>Coordonnées bancaires des studios</h2><p class=\"small\">Le studio peut saisir son RIB depuis son espace ; vous pouvez aussi l'ajouter ou le corriger ici. Ces informations ne sont visibles que par vous et par le gérant du studio.</p>" + plist(bankRows, '<p class="notice">Aucun studio.</p>') +
+    "<h2>Virements validés</h2>" + plist(paidRows, '<p class="notice">Aucun virement validé pour l\'instant.</p>') + "</section>";
   SEC.messages = '<section class="acard">' +
     "<h2>Messages reçus</h2>" + table(["Nom", "E-mail", "Message", ""], msgs) +
     "<h2>Avis des membres</h2>" + (D.reviews ? table(["Date", "Studio", "Membre", "Note", "Commentaire", ""], D.reviews.map(function (r) { return '<tr><td dir="ltr">' + esc(r.at.slice(0, 10)) + "</td><td>" + esc(r.studio) + '</td><td dir="ltr">' + esc(r.email) + "</td><td>" + r.rating + " / 5</td><td>" + esc(r.comment) + '</td><td><button class="btn small danger" data-act="adm-review-del" data-id="' + r.id + '">Supprimer</button></td></tr>'; })) : '<p><button class="btn small" data-act="adm-reviews">Afficher les avis</button></p>') + "</section>";
-  var TABS = [["direct", "En direct", 0], ["board", "Tableau de bord", 0], ["demandes", "Demandes d'inscription", a.applications.filter(function (x) { return !x.handled; }).length], ["etabs", "Établissements", 0], ["membres", "Membres", 0], ["paiements", "Paiements", 0], ["versements", "Versements", 0], ["messages", "Messages et avis", a.messages.filter(function (x) { return !x.handled; }).length], ["reglages", "Paramètres", 0]];
+  var TABS = [["direct", "En direct", 0], ["board", "Tableau de bord", 0], ["demandes", "Demandes d'inscription", a.applications.filter(function (x) { return !x.handled; }).length], ["etabs", "Établissements", 0], ["membres", "Membres", 0], ["paiements", "Paiements", 0], ["versements", "Versements", PAY.summary.due_count], ["messages", "Messages et avis", a.messages.filter(function (x) { return !x.handled; }).length], ["reglages", "Paramètres", 0]];
   var tab = SEC[D.admTab] || D.admTab === "board" ? D.admTab : "direct";
   var side = '<aside class="aside dark"><div class="a-brand"><span class="brand" dir="ltr" style="color:#fff;min-height:0"><svg width="28" height="28" viewBox="0 0 26 26" aria-hidden="true"><rect width="26" height="26" rx="7" fill="#FF6B35"/><rect x="7.5" y="7.5" width="11" height="11" rx="3" fill="none" stroke="#12263A" stroke-width="2.6"/></svg>gopass</span><span class="a-tag">Admin</span></div><nav aria-label="Administration">' + TABS.map(function (x) {
     return '<button type="button" data-act="adm-tab" data-id="' + x[0] + '"' + (tab === x[0] ? ' aria-current="page"' : "") + "><span>" + x[1] + "</span>" + (x[2] ? '<span class="a-n num">' + x[2] + "</span>" : "") + "</button>"; }).join("") +
@@ -1981,12 +2040,23 @@ var ACT = {
         '<p><button class="btn dark" data-act="dlg-close">Fermer</button></p>');
     });
   },
-  "adm-pay": function (id) {
-    var x = (D.statements || []).filter(function (a) { return String(a.studio_id) === String(id); })[0]; if (!x) { return; }
-    confirmDlg("Marquer ce reversement comme réglé ?", "<p><b>" + esc(x.studio) + '</b><br><span dir="ltr">' + esc(D.stMonth) + "</span> · " + x.total + " DA</p><p class=\"small\">À faire une fois le virement envoyé au studio.</p>", "adm-pay-yes", id);
+  "rib-copy": function (id) { if (navigator.clipboard) { navigator.clipboard.writeText(id).then(function () { toast("RIB copié."); }, function () {}); } },
+  "adm-settle": function (id) {
+    var k = String(id).split(":"), d = (D.pay.due || []).filter(function (x) { return String(x.studio_id) === k[0] && String(x.period) === k[1]; })[0]; if (!d) { return; }
+    var n = Number(d.amount).toLocaleString("fr-FR") + "\u00a0DA";
+    openDlg("<h2>Valider le virement</h2><p><b>" + esc(d.studio) + "</b><br>Période " + d.period + " · du " + esc(d.from) + " au " + esc(d.to) + "<br>" + d.count + (d.count > 1 ? " réservations dues" : " réservation due") + '</p><p style="font-size:24px;font-weight:600" class="num">' + n + "</p>" +
+      (d.bank ? "<p>" + esc(d.bank.holder) + "<br>" + esc(d.bank.bank) + '<br><span class="num" dir="ltr">' + esc(ribFmt(d.bank.rib)) + "</span></p>" : '<p class="warnbox">Aucun RIB enregistré pour ce studio.</p>') +
+      '<form class="dform" data-form="adm-settle" data-id="' + esc(id) + '" novalidate><div class="field"><label for="se-ref">Référence du virement (facultatif)</label><input id="se-ref" name="reference" maxlength="80" autocomplete="off" dir="ltr"></div><p class="small">À valider une fois le virement réellement fait : le montant est figé et le studio voit « réglé » dans son espace.</p><p class="err" role="status"></p>' +
+      '<div class="row"><button class="btn dark" type="submit">Le virement est fait</button><button class="btn" type="button" data-act="dlg-close">Retour</button></div></form>');
   },
-  "adm-pay-yes": function (id) { closeDlg(); run(async function () { await api("POST", "/admin/payouts", { studio_id: Number(id), month: D.stMonth }); D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(D.stMonth)); D.logs = null; await show(false); }, "Reversement marqué comme réglé."); },
-  "adm-unpay": function (id) { run(async function () { await api("POST", "/admin/payouts/undo", { studio_id: Number(id), month: D.stMonth }); D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(D.stMonth)); D.logs = null; await show(false); }, "Reversement annulé."); },
+  "adm-unsettle": function (id) { confirmDlg("Annuler la validation", "<p>Le virement repassera dans la liste « à faire ». À utiliser seulement en cas d'erreur.</p>", "adm-unsettle-yes", id); },
+  "adm-unsettle-yes": function (id) { closeDlg(); var k = String(id).split(":"); run(async function () { await api("POST", "/admin/settlements/undo", { studio_id: Number(k[0]), period: Number(k[1]) }); D.logs = null; await show(false); }, "Validation annulée."); },
+  "adm-bank": function (id) {
+    var x = (D.pay.studios || []).filter(function (r) { return String(r.studio_id) === String(id); })[0]; if (!x) { return; }
+    var b = x.bank || { holder: "", bank: "", rib: "" };
+    openDlg("<h2>Coordonnées bancaires</h2><p><b>" + esc(x.studio) + '</b></p><form class="dform" data-form="adm-bank" data-id="' + x.studio_id + '" novalidate>' + field("ab-holder", "Titulaire du compte", 'name="holder" maxlength="120" autocomplete="off" value="' + esc(b.holder) + '"') + field("ab-bank", "Banque et agence", 'name="bank" maxlength="80" autocomplete="off" value="' + esc(b.bank) + '"') +
+      field("ab-rib", "RIB (20 chiffres)", 'name="rib" dir="ltr" inputmode="numeric" maxlength="32" autocomplete="off" value="' + esc(ribFmt(b.rib)) + '"') + '<p class="err" role="status"></p><div class="row"><button class="btn dark" type="submit">Enregistrer</button><button class="btn" type="button" data-act="dlg-close">Retour</button></div></form>');
+  },
   "adm-reviews": function () { run(async function () { D.reviews = await api("GET", "/admin/reviews"); await show(false); }); },
   "adm-review-del": function (id) { confirmDlg("Supprimer cet avis ?", "<p>L'avis disparaît de la page du studio et de sa note. Cette action est définitive.</p>", "adm-review-del-yes", id); },
   "adm-review-del-yes": function (id) { closeDlg(); run(async function () { await api("DELETE", "/admin/reviews/" + id); D.reviews = await api("GET", "/admin/reviews"); D.logs = null; await loadPublic(); await show(false); }, "Avis supprimé."); },
@@ -2143,6 +2213,11 @@ var FORMS = {
     await api("PUT", "/studio/series/" + f.getAttribute("data-id") + "/coach", { coach: val(f, "coach").slice(0, 60) }); await loadSessions();
     return { ok: true, text: t("coachSaved") };
   } },
+  bank: { key: "bank", run: async function (f) {
+    var b = { holder: val(f, "holder"), bank: val(f, "bank"), rib: val(f, "rib") };
+    if (b.holder.length < 2 || b.bank.length < 2 || b.rib.replace(/[\s.\-]/g, "").length !== 20 || /[^\d\s.\-]/.test(b.rib)) { return bad("badRib"); }
+    D.bank = (await api("PUT", "/studio/bank", b)).bank; return { ok: true, text: t("bankSaved") };
+  } },
   addclass: { key: "addclass", run: async function (f) {
     var b = { title: val(f, "title"), discipline: val(f, "discipline"), time: val(f, "time"), duration: num(f, "duration"), capacity: num(f, "capacity"), spots: num(f, "spots"), reference_price: num(f, "reference_price"), coach: val(f, "coach").slice(0, 60) };
     if (b.title.length < 2) { return bad("required"); }
@@ -2187,11 +2262,21 @@ var FORMS = {
   "adm-credits": { key: "adm-credits", run: async function (f) { var c = num(f, "credits"); if (!(c >= 1)) { return { ok: false, text: "Nombre de crédits invalide." }; } await api("PATCH", "/admin/series/" + f.getAttribute("data-id"), { credits: c }); await loadSessions(); return { ok: true, text: "Prix en crédits mis à jour pour les séances à venir." }; } },
   "adm-adjust": { key: "adm-adjust", run: async function (f) { var d = num(f, "delta"), r = val(f, "reason"); if (!d || r.length < 3) { return { ok: false, text: "Indiquez un nombre de crédits et un motif." }; } await api("POST", "/admin/members/" + f.getAttribute("data-id") + "/credits", { delta: d, reason: r }); D.members = await api("GET", "/admin/members"); return { ok: true, text: "Crédits ajustés." }; } },
   "adm-search": { key: "adm-adjust", run: async function (f) { D.members = await api("GET", "/admin/members?q=" + encodeURIComponent(val(f, "q"))); } },
-  "adm-statements": { key: "adm-statements", run: async function (f) { var m = val(f, "month"); if (!/^\d{4}-\d{2}$/.test(m)) { return { ok: false, text: "Choisissez un mois." }; } D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(m)); D.stMonth = m; } },
   "adm-plan-new": { key: "adm-plan-new", run: async function (f) {
     var b = { name_fr: val(f, "name_fr"), name_en: val(f, "name_en"), name_ar: val(f, "name_ar"), credits: num(f, "credits"), price_dzd: num(f, "price_dzd"), is_active: true, sort: 99 };
     if (!b.name_fr || !b.name_en || !b.name_ar || !(b.credits >= 1) || !(b.price_dzd >= 100)) { return { ok: false, text: "Renseignez les trois noms, le nombre de crédits et le prix." }; }
     await api("POST", "/admin/plans", b); await loadPublic(); D.logs = null; return { ok: true, text: "Formule créée : elle est proposée aux membres." };
+  } },
+  "adm-settle": { key: "adm-settle", dlg: true, run: async function (f) {
+    var k = f.getAttribute("data-id").split(":");
+    var r = await api("POST", "/admin/settlements", { studio_id: Number(k[0]), period: Number(k[1]), reference: val(f, "reference") }); D.logs = null;
+    return { ok: true, text: "Virement validé : " + Number(r.amount).toLocaleString("fr-FR") + " DA." };
+  } },
+  "adm-bank": { key: "adm-bank", dlg: true, run: async function (f) {
+    var b = { holder: val(f, "holder"), bank: val(f, "bank"), rib: val(f, "rib") };
+    if (b.holder.length < 2 || b.bank.length < 2 || b.rib.replace(/[\s.\-]/g, "").length !== 20 || /[^\d\s.\-]/.test(b.rib)) { return { ok: false, text: t("badRib") }; }
+    await api("PUT", "/admin/studios/" + f.getAttribute("data-id") + "/bank", b); D.logs = null;
+    return { ok: true, text: "Coordonnées bancaires enregistrées." };
   } },
   "adm-manager-pw": { key: "adm-manager-pw", dlg: true, run: async function (f) {
     var pw = f.elements.password.value;
@@ -2202,7 +2287,7 @@ var FORMS = {
   "adm-studio-edit": { key: "adm-studio-edit", dlg: true, run: async function (f) {
     var r = num(f, "rate"), b = { name: val(f, "name"), city: val(f, "city"), area: val(f, "area"), description: val(f, "description"), payout_rate: r / 100 };
     if (b.name.length < 2 || b.city.length < 2 || !(r >= 0 && r <= 100)) { return { ok: false, text: "Indiquez un nom, une ville et un taux entre 0 et 100." }; }
-    await api("PUT", "/admin/studios/" + f.getAttribute("data-id"), b); await loadPublic(); D.logs = null; if (D.stMonth) { D.statements = await api("GET", "/admin/statements?month=" + encodeURIComponent(D.stMonth)); }
+    await api("PUT", "/admin/studios/" + f.getAttribute("data-id"), b); await loadPublic(); D.logs = null;
     return { ok: true, text: "Studio modifié." };
   } }
 };

@@ -8,7 +8,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import inspect, select, text
 
-from . import logic, push
+from . import logic, payouts, push
 from .api import router
 from .extras import router as extras_router
 from .core import IS_SQLITE, Base, Plan, Series, SessionLocal, Studio, User, engine, hash_password, settings
@@ -79,6 +79,10 @@ async def reminders():
             await asyncio.to_thread(push.send_due)
         except Exception as exc:
             print("reminder error:", type(exc).__name__)
+        try:        # e-mail à l'administration quand un virement à un studio devient à faire
+            await asyncio.to_thread(payouts.notify_due)
+        except Exception as exc:
+            print("payout notice error:", type(exc).__name__)
 
 
 def widen_disciplines():
@@ -126,7 +130,7 @@ async def lifespan(app):
     add_columns()
     add_indexes()
     seed()
-    task = asyncio.create_task(reminders()) if push.any_enabled() else None
+    task = asyncio.create_task(reminders()) if push.any_enabled() or settings.mail_enabled else None
     yield
     if task:
         task.cancel()

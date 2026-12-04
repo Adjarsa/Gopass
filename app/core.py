@@ -27,6 +27,8 @@ class Settings:
     credit_value = int(_env("CREDIT_VALUE_DZD", "400"))
     cancel_hours = int(_env("CANCEL_HOURS", "12"))
     payout_rate = float(_env("PAYOUT_RATE", "0.75"))
+    # jours laissés pour faire le virement après la fin d'une période de 30 jours
+    payout_delay_days = int(_env("PAYOUT_DELAY_DAYS", "0"))
     window_days = int(_env("BOOKING_WINDOW_DAYS", "7"))
     plan_days = int(_env("PLAN_DURATION_DAYS", "30"))
     seed_demo = _env("SEED_DEMO") == "1"
@@ -417,6 +419,33 @@ class Payout(Base):
     amount: Mapped[int] = mapped_column(Integer)
     paid_by: Mapped[int] = mapped_column(Integer)
     paid_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+
+
+class Settlement(Base):
+    """Virement fait à un studio pour une période de 30 jours comptée depuis sa date de début.
+    period : 0 pour les 30 premiers jours, 1 pour les 30 suivants, etc. Le montant est figé au moment du règlement."""
+    __tablename__ = "settlements"
+    __table_args__ = (UniqueConstraint("studio_id", "period", name="uq_settlement_period"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), index=True)
+    period: Mapped[int] = mapped_column(Integer)
+    period_start: Mapped[datetime] = mapped_column(DateTime)
+    period_end: Mapped[datetime] = mapped_column(DateTime)
+    amount: Mapped[int] = mapped_column(Integer)
+    count: Mapped[int] = mapped_column(Integer, default=0)
+    reference: Mapped[str] = mapped_column(String(80), default="")     # référence du virement, facultative
+    paid_by: Mapped[int] = mapped_column(Integer)
+    paid_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+
+
+class StudioBank(Base):
+    """Coordonnées bancaires d'un studio pour ses virements. Lues par l'administration et par le gérant du studio, jamais publiques."""
+    __tablename__ = "studio_banks"
+    studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), primary_key=True)
+    holder: Mapped[str] = mapped_column(String(120))
+    bank: Mapped[str] = mapped_column(String(80))
+    rib: Mapped[str] = mapped_column(String(20))      # 20 chiffres, sans espaces
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
 
 
 class AdminLog(Base):

@@ -7,14 +7,16 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import Response as RawResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import kpis as kpi_rules
 from . import live as live_rules
+from . import payouts as payout_rules
 from . import logic
 from .api import admin_user, current_user, log, out_me, out_studio, rule, studio_user
-from .core import (Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Studio, StudioMedia, StudioPlace, User, get_db,
-                   now_local, settings)
+from .core import (Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Settlement, Studio, StudioBank, StudioMedia,
+                   StudioPlace, User, get_db, now_local, settings)
 
 router = APIRouter(prefix="/api")
 
@@ -310,3 +312,81 @@ def calendar(booking_id: int, user: User = Depends(current_user), db: Session = 
              f"DESCRIPTION:{ics_text('Gopass ' + booking.code)}", "END:VEVENT", "END:VCALENDAR"]
     return RawResponse("\r\n".join(lines) + "\r\n", media_type="text/calendar; charset=utf-8",
                        headers={"Content-Disposition": f'attachment; filename="gopass-{booking.code}.ics"'})
+
+
+# ---------------------------------------------------------------- virements aux studios, par périodes de 30 jours
+@router.get("/admin/settlements")
+def admin_settlements(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    """Virements à faire, prochains virements, virements faits et RIB de chaque studio."""
+    return payout_rules.overview(db)
+
+
+class SettleIn(BaseModel):
+    studio_id: int
+    period: int = Field(ge=1)                       # 1 = les 30 premiers jours du studio
+    reference: str = Field(default="", max_length=80)
+
+
+@router.post("/admin/settlements")
+def settle(data: SettleIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    """Valide qu'un studio a été payé pour une période terminée. Le montant est figé à ce moment-là."""
+    studio = db.get(Studio, data.studio_id)
+    if not studio:
+        raise HTTPException(404, "eGone")
+    row = rule(payout_rules.pay, db, studio, data.period - 1, admin.id, data.reference)
+    log(db, admin, "settlement.paid", f"{studio.name} période {data.period} {row.amount} DA")
+    try:
+        db.commit()
+    except IntegrityError:                          # deux validations en même temps
+        db.rollback()
+        raise HTTPException(409, "ePaidAlready")
+    return {"ok": True, "amount": row.amount}
+
+
+class SettleUndoIn(BaseModel):
+    studio_id: int
+    period: int = Field(ge=1)
+
+
+@router.post("/admin/settlements/undo")
+def unsettle(data: SettleUndoIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    row = db.scalar(select(Settlement).where(Settlement.studio_id == data.studio_id, Settlement.period == data.period - 1))
+    if not row:
+        raise HTTPException(404, "eGone")
+    log(db, admin, "settlement.undo", f"studio {data.studio_id} période {data.period} {row.amount} DA")
+    db.delete(row)
+    db.commit()
+    return {"ok": True}
+
+
+class BankIn(BaseModel):
+    holder: str = Field(min_length=2, max_length=120)
+    bank: str = Field(min_length=2, max_length=80)
+    rib: str = Field(min_length=20, max_length=40)
+
+
+@router.put("/admin/studios/{studio_id}/bank")
+def admin_bank(studio_id: int, data: BankIn, admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    studio = db.get(Studio, studio_id)
+    if not studio:
+        raise HTTPException(404, "eGone")
+    row = payout_rules.save_bank(db, studio.id, data.holder, data.bank, data.rib)
+    if not row:
+        raise HTTPException(422, "badRib")
+    log(db, admin, "studio.bank", studio.name)       # jamais le numéro dans le journal
+    db.commit()
+    return payout_rules.out_bank(row)
+
+
+@router.get("/studio/bank")
+def studio_bank(user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    return {"bank": payout_rules.out_bank(db.get(StudioBank, user.studio_id))}
+
+
+@router.put("/studio/bank")
+def studio_bank_save(data: BankIn, user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    row = payout_rules.save_bank(db, user.studio_id, data.holder, data.bank, data.rib)
+    if not row:
+        raise HTTPException(422, "badRib")
+    db.commit()
+    return {"bank": payout_rules.out_bank(row)}

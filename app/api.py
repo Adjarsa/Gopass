@@ -705,7 +705,10 @@ def checkin(data: CodeIn, user: User = Depends(studio_user), db: Session = Depen
 
 
 @router.get("/studio/statement")
-def studio_statement(month: str, user: User = Depends(studio_user), db: Session = Depends(get_db)):
+def studio_statement(month: str | None = None, user: User = Depends(studio_user), db: Session = Depends(get_db)):
+    if month is None:       # relevé de la période de 30 jours en cours, et règlement des périodes terminées
+        from . import payouts
+        return payouts.studio_view(db, db.get(Studio, user.studio_id))
     if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", month):
         raise HTTPException(422, "month")
     st = logic.statement(db, db.get(Studio, user.studio_id), month)

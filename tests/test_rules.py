@@ -844,3 +844,85 @@ def test_coach_is_optional():
         day = (core.now_local() + timedelta(days=3)).strftime("%Y-%m-%d")
         assert studio.post("/api/studio/sessions", json=dict(body, days=[], date=day, title="Atelier", coach="Nora")).status_code == 200
         assert [s["coach"] for s in mine() if s["title"] == "Atelier"] == ["Nora"]
+
+
+def test_settlements_every_30_days(monkeypatch):
+    """Virements par périodes de 30 jours depuis la date de début du studio : échéance, RIB, validation, e-mail."""
+    from app import payouts
+    now = core.now_local()
+    with client() as admin, client() as manager, client() as member:
+        login(admin, "admin@test.dz")
+        admin.post("/api/admin/studios", json={"name": "Studio Virement", "city": "Alger", "area": "Hydra",
+                   "manager_name": "Gérante", "manager_email": "virement@test.dz", "manager_password": "motdepasse1"})
+        login(manager, "virement@test.dz")
+        member.post("/api/auth/register", json={"name": "Lina", "email": "virmembre@test.dz", "password": "motdepasse1"})
+        with core.SessionLocal() as db:
+            studio = db.scalar(select(core.Studio).where(core.Studio.name == "Studio Virement"))
+            studio.created_at = now - timedelta(days=70, hours=3)        # périodes 1 et 2 terminées, période 3 en cours
+            studio.payout_rate = 0.5
+            sid = studio.id
+            start = payouts.start_of(studio)
+            users = [core.User(name=f"v{i}", email=f"vir{i}@test.dz", password_hash="x") for i in range(5)]
+            db.add_all(users); db.flush()
+            def sess(day, title):
+                s = core.ClassSession(studio_id=sid, discipline="Yoga", title=title, starts_at=start + timedelta(days=day, hours=10),
+                                      duration=60, capacity=10, gopass_spots=5, reference_price=2000, credits=5)
+                db.add(s); db.flush(); return s
+            p1, p2, p3 = sess(5, "V période 1"), sess(45, "V période 2"), sess(62, "V période 3")
+            for i, (s, st, ref) in enumerate([(p1, "attended", False), (p1, "booked", False), (p1, "cancelled", True),
+                                               (p2, "cancelled", False), (p3, "attended", False)]):
+                db.add(core.Booking(user_id=users[i].id, session_id=s.id, credits=5, code=f"GP-VIR{i:03d}", status=st, refunded=ref))
+            db.commit()
+            day = lambda n: (start + timedelta(days=n)).strftime("%Y-%m-%d")
+        assert manager.get("/api/admin/settlements").status_code == 403
+        mine = lambda: [s for s in admin.get("/api/admin/settlements").json()["studios"] if s["studio_id"] == sid][0]
+        row = mine()
+        assert row["start"] == day(0) and row["bank"] is None
+        assert [(d["period"], d["from"], d["to"], d["due_date"], d["count"], d["amount"]) for d in row["due"]] == [
+            (1, day(0), day(29), day(30), 2, 2000), (2, day(30), day(59), day(60), 1, 1000)]
+        assert row["due"][0]["late_days"] == 40 and row["due"][1]["late_days"] == 10
+        assert row["current"]["period"] == 3 and row["current"]["amount"] == 1000 and row["current"]["due_date"] == day(90) and row["current"]["days_left"] == 20
+        data = admin.get("/api/admin/settlements").json()
+        assert "Studio Virement" in data["summary"]["missing_bank"] and data["summary"]["due_count"] >= 2
+        assert any(d["studio_id"] == sid and d["bank"] is None for d in data["due"])
+        # --- coordonnées bancaires : saisies par le studio, corrigées par l'administration, jamais publiques
+        assert manager.get("/api/studio/bank").json() == {"bank": None}
+        bank = {"holder": "SARL Studio Virement", "bank": "BNA Hydra", "rib": "001 00612 0300000123 45"}
+        assert manager.put("/api/studio/bank", json=dict(bank, rib="1234")).status_code == 422
+        assert manager.put("/api/studio/bank", json=dict(bank, rib="0010061203000001234X")).status_code == 422
+        assert manager.put("/api/studio/bank", json=bank).json()["bank"]["rib"] == "00100612030000012345"
+        assert mine()["bank"]["holder"] == "SARL Studio Virement"
+        assert admin.put(f"/api/admin/studios/{sid}/bank", json=dict(bank, bank="CPA Alger")).json()["bank"] == "CPA Alger"
+        assert member.get("/api/studio/bank").status_code == 403 and member.put(f"/api/admin/studios/{sid}/bank", json=bank).status_code == 403
+        assert "00100612030000012345" not in member.get(f"/api/studios/{sid}").text
+        assert "00100612030000012345" not in admin.get("/api/admin/logs").text
+        # --- e-mail à l'administration : une fois par virement à faire
+        sent = []
+        monkeypatch.setattr(core.settings.__class__, "mail_enabled", property(lambda self: True))
+        monkeypatch.setattr(logic, "send_mail", lambda to, kind, lang, **v: sent.append((to, kind, v)) or True)
+        assert payouts.notify_due() >= 2 and payouts.notify_due() == 0 and len(sent) == 1
+        assert sent[0][0] == "admin@test.dz" and "Studio Virement : 2000 DA" in sent[0][2]["lines"] and "00100612" not in sent[0][2]["lines"]
+        # --- validation du virement : période terminée seulement, une seule fois, montant figé
+        assert manager.post("/api/admin/settlements", json={"studio_id": sid, "period": 1}).status_code == 403
+        assert admin.post("/api/admin/settlements", json={"studio_id": sid, "period": 3}).json()["detail"] == "ePeriodOpen"
+        r = admin.post("/api/admin/settlements", json={"studio_id": sid, "period": 1, "reference": " VIR-2026-001 "})
+        assert r.status_code == 200 and r.json()["amount"] == 2000
+        assert admin.post("/api/admin/settlements", json={"studio_id": sid, "period": 1}).status_code == 409
+        row, data = mine(), admin.get("/api/admin/settlements").json()
+        assert [d["period"] for d in row["due"]] == [2]
+        done = [p for p in data["paid"] if p["studio_id"] == sid]
+        assert done[0]["amount"] == 2000 and done[0]["reference"] == "VIR-2026-001" and done[0]["from"] == day(0) and done[0]["to"] == day(29)
+        # --- côté studio : période en cours et historique
+        st = manager.get("/api/studio/statement").json()
+        assert st["period"] == 3 and st["total"] == 1000 and len(st["lines"]) == 1 and st["due_date"] == day(90)
+        assert [(h["period"], h["amount"], bool(h["paid_at"])) for h in st["history"]] == [(2, 1000, False), (1, 2000, True)]
+        # --- annulation de la validation, puis période sans rien de dû
+        assert admin.post("/api/admin/settlements/undo", json={"studio_id": sid, "period": 1}).status_code == 200
+        assert [d["period"] for d in mine()["due"]] == [1, 2]
+        assert admin.post("/api/admin/settlements", json={"studio_id": sid, "period": 2}).status_code == 200
+        assert [d["period"] for d in mine()["due"]] == [1]                      # la période 1 reste due même si la 2 est réglée
+        with core.SessionLocal() as db:
+            empty = core.Studio(name="Studio Sans Dû", city="Alger", created_at=now - timedelta(days=40))
+            db.add(empty); db.commit(); eid = empty.id
+        assert admin.post("/api/admin/settlements", json={"studio_id": eid, "period": 1}).json()["detail"] == "eNothingDue"
+        assert [s for s in admin.get("/api/admin/settlements").json()["studios"] if s["studio_id"] == eid][0]["due"] == []
