@@ -84,7 +84,9 @@ def out_session(s, taken=0, mine=False, full=False):
     data = {"id": s.id, "studio_id": s.studio_id, "studio": s.studio.name, "city": s.studio.city,
             "area": s.studio.area, "discipline": s.discipline, "title": s.title, "start": s.starts_at.isoformat(),
             "duration": s.duration, "credits": s.credits, "spots": s.gopass_spots,
-            "left": max(0, s.gopass_spots - taken), "mine": mine}
+            "left": max(0, s.gopass_spots - taken), "mine": mine,
+            # False : la séance commence dans moins de 12 h, une réservation ne serait plus remboursable
+            "refundable": logic.refundable(s)}
     if full:
         data.update({"taken": taken, "capacity": s.capacity, "status": s.status, "recurring": s.series_id is not None})
     return data

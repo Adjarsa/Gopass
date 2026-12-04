@@ -146,6 +146,7 @@ form.cols{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;background:#
 .empty .tile{display:none}
 .ok{color:#075E55;font-weight:500}
 .err{color:var(--red);font-weight:500}
+.warnbox{padding:12px 14px;border-radius:8px;background:var(--accent-soft);color:var(--ink);font-size:14.5px;font-weight:500;line-height:1.45}
 p.ok[role="status"]{background:var(--teal-soft);padding:12px 14px;border-radius:8px}
 .stat{display:flex;flex-wrap:wrap;gap:12px}
 .stat>div{flex:1 1 150px;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px}
@@ -525,6 +526,9 @@ needAccount: ["Créez votre compte pour réserver.", "Create your account to boo
 needCredits: ["Crédits insuffisants. Choisissez ou renouvelez une formule.", "Not enough credits. Choose or renew a plan.", "الأرصدة غير كافية. اختر اشتراكًا أو جدّده."],
 confirmBook: ["Confirmer la réservation", "Confirm booking", "تأكيد الحجز"],
 cost: ["Coût :", "Cost:", "التكلفة:"], after: ["Solde après réservation :", "Balance after booking:", "الرصيد بعد الحجز:"],
+lateWarn: ["Annulation gratuite jusqu'à 12 h avant le cours. Passé ce délai, ou si vous ne venez pas, vos crédits sont perdus.", "Free cancellation up to 12 hours before class. After that, or if you don't show up, your credits are lost.", "الإلغاء مجاني حتى 12 ساعة قبل الحصة. بعد ذلك، أو إذا لم تحضر، تفقد أرصدتك."],
+lateNow: ["Ce cours commence dans moins de 12 h : si vous annulez ou ne venez pas, vos crédits sont perdus.", "This class starts in less than 12 hours: if you cancel or don't show up, your credits are lost.", "تبدأ هذه الحصة خلال أقل من 12 ساعة: إذا ألغيت أو لم تحضر، تفقد أرصدتك."],
+wantNote: ["Après connexion, vous reviendrez sur votre séance pour confirmer la réservation :", "After logging in, you'll return to your class to confirm the booking:", "بعد تسجيل الدخول ستعود إلى حصتك لتأكيد الحجز:"],
 cancelRule: ["Annulation gratuite jusqu'à 12 h avant le cours.", "Free cancellation up to 12 hours before class.", "إلغاء مجاني حتى 12 ساعة قبل الحصة."],
 confirm: ["Confirmer", "Confirm", "تأكيد"], back: ["Retour", "Back", "رجوع"], close: ["Fermer", "Close", "إغلاق"],
 bookedOk: ["Réservation confirmée. Votre QR code est dans Mon compte.", "Booking confirmed. Your QR code is in My account.", "تم تأكيد الحجز. رمز QR موجود في حسابي."],
@@ -924,6 +928,27 @@ async function loadPublic() {
   var r = await Promise.all([api("GET", "/config"), api("GET", "/plans"), api("GET", "/studios"), api("GET", "/sessions")]);
   D.cfg = r[0]; D.plans = r[1]; D.studios = r[2]; D.sessions = r[3];
 }
+/* Séance choisie avant d'être connecté : on la retient pour y revenir après la connexion ou l'inscription.
+   sessionStorage : le choix survit au passage par la page de paiement, mais pas à la fermeture de l'onglet. */
+function wantSet(id) { D.want = String(id || ""); try { sessionStorage.setItem("gopass-want", D.want); } catch (e) {} }
+function wantGet() { if (D.want) { return D.want; } try { return sessionStorage.getItem("gopass-want") || ""; } catch (e) { return ""; } }
+function wantClear() { D.want = ""; try { sessionStorage.removeItem("gopass-want"); } catch (e) {} }
+function wantSession() { var id = wantGet(); return id ? D.sessions.filter(function (x) { return String(x.id) === id; })[0] || null : null; }
+function canBook(c) { return Boolean(c && isMember() && !c.mine && c.left > 0 && D.me.credits >= c.credits); }
+/* Renvoie true si le membre est ramené sur sa séance. La confirmation s'ouvre à l'arrivée s'il peut réserver. */
+function wantResume() {
+  var c = wantSession();
+  if (!c || !isMember()) { if (!c) { wantClear(); } return false; }
+  D.askBook = String(c.id);
+  if (route() === "seance" && String(D.pageId) === D.askBook) { askBookNow(); } else { location.hash = "seance=" + c.id; }
+  return true;
+}
+function askBookNow() {
+  var id = D.askBook; D.askBook = "";
+  var c = D.sessions.filter(function (x) { return String(x.id) === id; })[0];
+  if (canBook(c)) { wantClear(); ACT.book(id); }
+}
+function lateText(c) { return t(c && c.refundable === false ? "lateNow" : "lateWarn").replace("12", D.cfg.cancel_hours || 12); }
 async function loadSessions() { D.sessions = await api("GET", "/sessions"); }
 async function loadMe() { try { D.me = await api("GET", "/me"); } catch (e) { D.me = null; } }
 function thisMonth() { var d = new Date(); return d.getFullYear() + "-" + pad(d.getMonth() + 1); }
@@ -1190,11 +1215,11 @@ PAGES.seance = function () {
   else if (full && !c.wait_open) { state = '<p class="tt-state off">' + t("full") + "</p>"; cta = '<p class="notice">' + t("waitClosedP") + "</p>"; }
   else {
     state = full ? '<p class="tt-state off">' + t("full") + "</p>" : '<p class="tt-state' + (c.left <= 2 ? " few" : "") + '">' + places(c.left) + "</p>";
-    if (!D.me) { cta = '<button class="btn accent block" data-act="need-login">' + t("loginToBook") + "</button>"; }
+    if (!D.me) { cta = '<button class="btn accent block" data-act="need-login" data-id="' + c.id + '">' + t("loginToBook") + "</button>"; }
     else if (!member) { cta = '<p class="notice">' + t("forbidden") + "</p>"; }
     else if (!enough) { cta = '<p class="err">' + t("needCredits") + '</p><a class="btn accent block" href="#formules">' + t("topUpToBook") + "</a>"; }
     else if (full) { cta = '<p class="small">' + t("waitInfo") + '</p><button class="btn dark block" style="min-height:54px;font-size:16px" data-act="wait-join" data-id="' + c.id + '">' + t("waitJoin") + "</button>"; }
-    else { cta = '<button class="btn accent block" style="min-height:54px;font-size:17px" data-act="book-yes" data-id="' + c.id + '">' + t("bookThis") + "</button>"; }
+    else { cta = '<button class="btn accent block" style="min-height:54px;font-size:17px" data-act="book" data-id="' + c.id + '">' + t("bookThis") + "</button>"; }
   }
   var side = member && !c.mine ? '<span class="small num">' + (enough ? t("after") + " " + credits(D.me.credits - c.credits) : t("youHave") + " " + credits(D.me.credits)) + "</span>" : "";
   var where = st ? [st.address, st.area, st.city].filter(Boolean).join(", ") : (c.area ? c.area + ", " + c.city : c.city);
@@ -1203,7 +1228,7 @@ PAGES.seance = function () {
     (st && st.lat != null ? '<a class="btn small" href="' + mapsUrl(st) + '" target="_blank" rel="noopener">' + t("route") + "</a>" : "") + "</div>" +
     '<dl class="facts"><div><dt>' + t("dDuration") + '</dt><dd class="num">' + c.duration + " " + t("min") + "</dd></div><div><dt>" + t("fDisc") + "</dt><dd>" + esc(discName(c.discipline)) + "</dd></div><div><dt>" + t("dPlaces") + '</dt><dd class="num">' + c.left + " / " + c.spots + "</dd></div></dl>" +
     (st && st.desc ? '<div style="display:flex;flex-direction:column;gap:6px"><h2 style="font-size:17px">' + t("aboutStudio") + '</h2><p class="muted" style="font-weight:300">' + esc(st.desc) + "</p></div>" : "") +
-    '<p class="notice">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + "</p>" +
+    '<p class="notice">' + lateText(c) + "</p>" +
     '<div class="buybar"><div class="total"><b>' + credits(c.credits) + "</b>" + side + "</div>" + cta + "</div></div>";
 };
 
@@ -1251,8 +1276,9 @@ PAGES.compte = function () {
       '<button class="btn dark" type="submit">' + t("rsSave") + "</button>" + note("reset") + '<p><button type="button" class="btn small" data-act="reset-cancel">' + t("back") + "</button></p></form></div>";
   }
   if (!D.me) {
-    var reg = AUTH === "register";
+    var reg = AUTH === "register", w = wantSession();
     return '<div class="wrap page"><h1>' + t(reg ? "signupTitle" : "loginTitle") + '</h1><p class="lead">' + t("signupP") + "</p>" +
+      (w ? '<p class="notice">' + t("wantNote") + " <b>" + esc(w.title) + "</b>, " + esc(w.studio) + ' · <span class="num">' + esc(fmtShort(dateOf(w.start))) + ', <span dir="ltr">' + timeOf(w.start) + "</span></span></p>" : "") +
       '<form class="stack" data-form="' + (reg ? "signup" : "login") + '" novalidate>' + (reg ? field("u-name", t("name"), 'name="name" autocomplete="given-name"') : "") +
       field("u-email", t("email"), 'name="email" type="email" dir="ltr" autocomplete="email"') +
       field("u-pw", t("password"), 'name="password" type="password" dir="ltr" autocomplete="' + (reg ? "new-password" : "current-password") + '"') +
@@ -1693,6 +1719,7 @@ function render(isNav) {
   app.innerHTML = D.ready ? PAGES[route()]() : '<div class="wrap page"><p class="notice">' + t("loading") + "</p></div>";
   if (isNav) { window.scrollTo(0, 0); try { app.focus({ preventScroll: true }); } catch (e) {} }
   addEyes(app);
+  if (isNav && D.askBook && D.ready) { if (route() === "seance" && String(D.pageId) === D.askBook) { askBookNow(); } else { D.askBook = ""; } }
   if (D.ready) { drawStudioMap(); drawPickMap(); drawMiniMap(); refreshPriceInfo(); }
 }
 /* Charge ce dont la page a besoin, puis l'affiche. */
@@ -1819,7 +1846,7 @@ var ACT = {
   "studio-classes": function (id) { F = { city: "", disc: "", day: "", studio: id, q: "" }; go("cours"); },
   "clear-studio": function () { F.studio = ""; F.q = ""; render(false); },
   "clear-all": function () { F = { city: "", disc: "", day: F.day, studio: "", q: "" }; render(false); },
-  "need-login": function () { AUTH = "login"; toast(t("needAccount")); go("compte"); },
+  "need-login": function (id) { if (id) { wantSet(id); } AUTH = "login"; toast(t("needAccount")); go("compte"); },
   "wait-join": function (id) { run(async function () { try { D.me = await api("POST", "/sessions/" + id + "/waitlist"); } finally { await loadSessions(); render(false); } }, t("waitOk")); },
   "wait-leave": function (id) { run(async function () { try { D.me = await api("DELETE", "/sessions/" + id + "/waitlist"); } finally { await loadSessions(); render(false); } }, t("waitGone")); },
   fav: function (id) {
@@ -1871,15 +1898,15 @@ var ACT = {
   "reset-cancel": function () { D.resetToken = null; formMsg = {}; render(false); },
   "auth-mode": function () { AUTH = AUTH === "register" ? "login" : "register"; formMsg = {}; render(false); },
   "push-on": function () { run(async function () { await syncPush(true); render(false); toast(t(PUSH.state === "granted" ? "pushOk" : "pushDenied")); }); },
-  logout: function () { run(async function () { await dropPush(); await api("POST", "/auth/logout"); D.me = null; D.dash = null; D.adm = null; D.members = null; await loadSessions(); go("accueil"); }); },
+  logout: function () { run(async function () { await dropPush(); await api("POST", "/auth/logout"); wantClear(); D.me = null; D.dash = null; D.adm = null; D.members = null; await loadSessions(); go("accueil"); }); },
   book: function (id) {
     var c = D.sessions.filter(function (x) { return String(x.id) === String(id); })[0]; if (!c) { return; }
-    if (!D.me) { toast(t("needAccount")); go("compte"); return; }
+    if (!D.me) { wantSet(c.id); toast(t("needAccount")); go("compte"); return; }
     if (!isMember()) { toast(t("forbidden")); return; }
-    if (D.me.credits < c.credits) { toast(t("needCredits")); go("formules"); return; }
-    confirmDlg(t("confirmBook"), "<p><b>" + esc(c.title) + "</b><br>" + esc(c.studio) + "<br>" + esc(fmtDay(dateOf(c.start))) + ' · <span dir="ltr">' + timeOf(c.start) + "</span></p><p>" + t("cost") + " <b>" + credits(c.credits) + "</b><br>" + t("after") + " <b>" + credits(D.me.credits - c.credits) + '</b></p><p class="small">' + t("cancelRule").replace("12", D.cfg.cancel_hours || 12) + "</p>", "book-yes", c.id);
+    if (D.me.credits < c.credits) { wantSet(c.id); toast(t("needCredits")); go("formules"); return; }
+    confirmDlg(t("confirmBook"), "<p><b>" + esc(c.title) + "</b><br>" + esc(c.studio) + "<br>" + esc(fmtDay(dateOf(c.start))) + ' · <span dir="ltr">' + timeOf(c.start) + "</span></p><p>" + t("cost") + " <b>" + credits(c.credits) + "</b><br>" + t("after") + " <b>" + credits(D.me.credits - c.credits) + '</b></p><p class="warnbox" role="note">' + lateText(c) + "</p>", "book-yes", c.id);
   },
-  "book-yes": function (id) { closeDlg(); run(async function () { try { D.me = await api("POST", "/bookings", { session_id: Number(id) }); } finally { await loadSessions(); render(false); window.scrollTo(0, 0); } }, t("bookedOk")); },
+  "book-yes": function (id) { closeDlg(); wantClear(); run(async function () { try { D.me = await api("POST", "/bookings", { session_id: Number(id) }); } finally { await loadSessions(); render(false); window.scrollTo(0, 0); } }, t("bookedOk")); },
   ticket: function (id) {
     var b = D.me.bookings.filter(function (x) { return String(x.id) === String(id); })[0]; if (!b) { return; }
     var q = qrSvg("GOPASS:" + b.code);
@@ -2035,6 +2062,7 @@ var FORMS = {
     D.me = await api("POST", "/auth/register", { name: name, email: email, password: pw, lang: lang, ref: ref }); await loadSessions();
     try { localStorage.removeItem("gopass-ref"); } catch (e) {}
     await syncPush(false);
+    wantResume();
   } },
   login: { key: "auth", run: async function (f) {
     var email = val(f, "email").toLowerCase(), pw = f.elements.password.value;
@@ -2042,7 +2070,7 @@ var FORMS = {
     try { D.me = await api("POST", "/auth/login", { email: email, password: pw }); }
     catch (e) { if (e.status === 422) { return bad("eLogin"); } throw e; }
     await loadSessions(); await syncPush(false);
-    if (D.me.role === "studio") { location.hash = "espace-studio"; } else if (D.me.role === "admin") { location.hash = "admin"; }
+    if (D.me.role === "studio") { location.hash = "espace-studio"; } else if (D.me.role === "admin") { location.hash = "admin"; } else { wantResume(); }
   } },
   forgot: { key: "forgot", dlg: true, stay: function () { return t("fgTitle"); }, run: async function (f) {
     var email = val(f, "email").toLowerCase(); if (!EMAIL_RE.test(email)) { return bad("badEmail"); }
@@ -2232,7 +2260,7 @@ window.addEventListener("hashchange", function () { D.hops = (D.hops || 0) + 1; 
   D.ready = true;
   syncPush(false).then(function () { if (PUSH.state && route() === "compte") { render(false); } });
   await show(false);
-  if (paid === "ok") { toast(t("payOk")); } else if (paid === "echec") { toast(t("payKo")); }
+  if (paid === "ok") { toast(t("payOk")); if (canBook(wantSession())) { wantResume(); } } else if (paid === "echec") { toast(t("payKo")); }
 })();
 })();
 </script>

@@ -40,7 +40,7 @@ def test_full_flow():
         assert dash["series"][0]["credits"] == 8 and len(dash["sessions"]) >= 6
         sessions = member.get("/api/sessions").json()
         far, near = sessions[-1], sessions[0]                   # la plus lointaine et la plus proche
-        assert far["credits"] == 8 and far["left"] == 2
+        assert far["credits"] == 8 and far["left"] == 2 and far["refundable"] is True
         # --- compte membre
         assert member.post("/api/bookings", json={"session_id": far["id"]}).status_code == 401
         assert member.post("/api/auth/register", json={"name": "Lina", "email": "bad", "password": "motdepasse1"}).status_code == 422
