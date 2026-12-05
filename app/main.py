@@ -106,7 +106,7 @@ LATE_INDEXES = (("ix_bookings_created_at", "bookings", "created_at"), ("ix_booki
 
 
 # Colonnes ajoutées après la mise en ligne. Toutes facultatives (NULL) : l'ajout est immédiat et ne touche à aucune donnée.
-LATE_COLUMNS = (("series", "coach", "VARCHAR(60)"), ("sessions", "coach", "VARCHAR(60)"))
+LATE_COLUMNS = (("series", "coach", "VARCHAR(60)"), ("sessions", "coach", "VARCHAR(60)"), ("launch_signups", "phone", "VARCHAR(24)"))
 
 
 def add_columns():

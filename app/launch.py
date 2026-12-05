@@ -15,7 +15,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import logic
-from .api import LANGS, _allowed, admin_user, log
+from .api import LANGS, _allowed, admin_user, clean_phone, log
 from .core import AppSetting, LaunchSignup, SessionLocal, User, get_db, now_local, settings
 
 router = APIRouter(prefix="/api")
@@ -31,6 +31,7 @@ class SignupIn(BaseModel):
     email: EmailStr
     city: str = Field(min_length=2, max_length=60)
     kind: str = "member"
+    phone: str = Field(default="", max_length=24)       # WhatsApp, facultatif
     lang: str = "fr"
     consent: bool
 
@@ -44,11 +45,18 @@ def signup(data: SignupIn, request: Request, db: Session = Depends(get_db)):
     if not _allowed("launch-ip:" + ip, 30):
         raise HTTPException(429, "eTooMany")
     email, city = data.email.lower(), " ".join(data.city.split())[:60]
+    phone = None
+    if data.phone.strip():
+        phone = clean_phone(data.phone)
+        if not phone:
+            raise HTTPException(422, "badPhone")
     row = db.scalar(select(LaunchSignup).where(LaunchSignup.email == email))
     if row:
         row.city, row.kind, row.lang = city, data.kind, data.lang if data.lang in LANGS else "fr"
+        if phone:
+            row.phone = phone
     else:
-        db.add(LaunchSignup(email=email, city=city, kind=data.kind, lang=data.lang if data.lang in LANGS else "fr"))
+        db.add(LaunchSignup(email=email, city=city, kind=data.kind, phone=phone, lang=data.lang if data.lang in LANGS else "fr"))
     try:
         db.commit()
     except IntegrityError:          # deux envois simultanés de la même adresse
@@ -64,7 +72,8 @@ def _summary(db):
         c = cities.setdefault(key, {"city": city, "member": 0, "studio": 0})
         c[kind] = c.get(kind, 0) + n
     out = sorted(cities.values(), key=lambda c: -(c["member"] + c["studio"]))
-    return {"total": sum(c["member"] + c["studio"] for c in out), "members": sum(c["member"] for c in out),
+    with_phone = db.scalar(select(func.count()).select_from(LaunchSignup).where(LaunchSignup.phone.is_not(None)))
+    return {"total": sum(c["member"] + c["studio"] for c in out), "members": sum(c["member"] for c in out), "with_phone": with_phone,
             "studios": sum(c["studio"] for c in out), "cities": out,
             "to_notify": db.scalar(select(func.count()).select_from(LaunchSignup).where(LaunchSignup.notified_at.is_(None)))}
 
@@ -73,7 +82,7 @@ def _summary(db):
 def admin_launch(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
     recent = db.scalars(select(LaunchSignup).order_by(LaunchSignup.created_at.desc()).limit(300)).all()
     return {"prelaunch": prelaunch_on(db), "mail": settings.mail_enabled, **_summary(db),
-            "list": [{"id": r.id, "email": r.email, "city": r.city, "kind": r.kind, "lang": r.lang,
+            "list": [{"id": r.id, "email": r.email, "phone": r.phone or "", "city": r.city, "kind": r.kind, "lang": r.lang,
                       "created_at": r.created_at.isoformat(timespec="minutes"),
                       "notified_at": r.notified_at.isoformat(timespec="minutes") if r.notified_at else None} for r in recent]}
 
@@ -96,9 +105,9 @@ def toggle(data: ToggleIn, admin: User = Depends(admin_user), db: Session = Depe
 def export(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
     buf = io.StringIO()
     w = csv.writer(buf, delimiter=";")
-    w.writerow(["email", "ville", "profil", "langue", "inscrit le", "prevenu le"])
+    w.writerow(["email", "whatsapp", "ville", "profil", "langue", "inscrit le", "prevenu le"])
     for r in db.scalars(select(LaunchSignup).order_by(LaunchSignup.created_at)).all():
-        w.writerow([r.email, r.city, "studio" if r.kind == "studio" else "membre", r.lang, r.created_at.strftime("%Y-%m-%d %H:%M"),
+        w.writerow([r.email, r.phone or "", r.city, "studio" if r.kind == "studio" else "membre", r.lang, r.created_at.strftime("%Y-%m-%d %H:%M"),
                     r.notified_at.strftime("%Y-%m-%d %H:%M") if r.notified_at else ""])
     return RawResponse("﻿" + buf.getvalue(), media_type="text/csv; charset=utf-8",
                        headers={"Content-Disposition": 'attachment; filename="gopass-liste-attente.csv"', "Cache-Control": "no-store"})

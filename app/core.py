@@ -481,6 +481,7 @@ class LaunchSignup(Base):
     email: Mapped[str] = mapped_column(String(200), unique=True, index=True)
     city: Mapped[str] = mapped_column(String(60))
     kind: Mapped[str] = mapped_column(String(10), default="member")
+    phone: Mapped[str | None] = mapped_column(String(24), nullable=True)      # WhatsApp, facultatif
     lang: Mapped[str] = mapped_column(String(2), default="fr")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local, index=True)
     notified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
