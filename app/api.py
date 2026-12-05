@@ -17,7 +17,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import logic, push, whatsapp
-from .core import (COOKIE, IS_SQLITE, PLACE_KINDS, MemberPhone, TOKEN_DAYS, AdminLog, ApplicationDetail, Booking, ClassSession, ContactMessage, StudioClosure, StudioContact, StudioPlace,
+from .core import (COOKIE, IS_SQLITE, PLACE_KINDS, AppSetting, MemberPhone, TOKEN_DAYS, AdminLog, ApplicationDetail, Booking, ClassSession, ContactMessage, StudioClosure, StudioContact, StudioPlace,
                    CreditEntry, Favorite, Payment, Payout, Plan, PriceGuide, Review, Series, Waitlist, Studio, StudioApplication, User, check_password, get_db,
                    hash_password, make_reset_token, make_token, now_local, read_reset_token, read_token, settings, RESET_MINUTES)
 
@@ -144,7 +144,8 @@ def config(db: Session = Depends(get_db)):
     guides = {g.discipline: {"min": g.min_price, "max": g.max_price} for g in db.scalars(select(PriceGuide)).all()}
     return {"credit_value": settings.credit_value, "price_guides": guides, "cancel_hours": settings.cancel_hours, "online_payment": bool(settings.chargily_secret_key),
             "window_days": settings.window_days, "disciplines": logic.all_disciplines(db), "mail": settings.mail_enabled,
-            "referral_credits": settings.referral_credits, "push": push.enabled(), "whatsapp": whatsapp.enabled()}
+            "referral_credits": settings.referral_credits, "push": push.enabled(), "whatsapp": whatsapp.enabled(),
+            "prelaunch": bool((p := db.get(AppSetting, "prelaunch")) and p.value == "1")}
 
 
 @router.get("/plans")
@@ -258,6 +259,9 @@ class LoginIn(BaseModel):
 
 @router.post("/auth/register")
 def register(data: RegisterIn, response: Response, db: Session = Depends(get_db)):
+    p = db.get(AppSetting, "prelaunch")
+    if p and p.value == "1":        # avant l'ouverture : liste d'attente seulement
+        raise HTTPException(403, "ePrelaunch")
     email = data.email.lower()
     if db.scalar(select(User.id).where(User.email == email)):
         raise HTTPException(409, "eEmailUsed")

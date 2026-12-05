@@ -1044,6 +1044,7 @@ def test_studio_closes_account():
             u = db.scalar(select(core.User).where(core.User.email == "membref@test.dz"))
             logic.move_credits(db, u, 20, "test"); db.commit(); uid = u.id
             sid = db.scalar(select(core.User).where(core.User.email == "ferme@test.dz")).studio_id
+            db.get(core.Studio, sid).created_at = core.now_local() - timedelta(days=2)    # la séance passée tombe dans la période en cours, à toute heure
             past = core.ClassSession(studio_id=sid, discipline="yoga", title="Passée", starts_at=core.now_local() - timedelta(hours=3),
                                      duration=45, capacity=8, gopass_spots=3, reference_price=1600, credits=4)
             db.add(past); db.flush()
@@ -1069,3 +1070,45 @@ def test_studio_closes_account():
         with client() as other:
             login(other, "admin@test.dz")
             assert other.post("/api/studio/close", json={"password": "motdepasse1"}).status_code == 403   # réservé aux studios
+
+
+def test_prelaunch_waitlist(monkeypatch):
+    """Pré-lancement : inscriptions à la liste d'attente, création de compte fermée, connexion possible, annonce par e-mail."""
+    from app import launch
+    with client() as admin, client() as visitor, client() as manager:
+        login(admin, "admin@test.dz")
+        assert visitor.get("/api/config").json()["prelaunch"] is False
+        assert visitor.put("/api/admin/launch/prelaunch", json={"on": True}).status_code == 401
+        assert admin.put("/api/admin/launch/prelaunch", json={"on": True}).json()["prelaunch"] is True
+        assert visitor.get("/api/config").json()["prelaunch"] is True
+        r = visitor.post("/api/auth/register", json={"name": "X", "email": "pre@test.dz", "password": "motdepasse1"})
+        assert r.status_code == 403 and r.json()["detail"] == "ePrelaunch"
+        login(manager, "studio@test.dz")                                     # les comptes existants se connectent
+        sign = lambda **k: visitor.post("/api/launch/signup", json=dict({"email": "attente1@test.dz", "city": "Alger", "kind": "member", "lang": "fr", "consent": True}, **k))
+        assert sign(consent=False).status_code == 422 and sign(kind="autre").status_code == 422 and sign(email="pas-un-mail").status_code == 422
+        assert sign().status_code == 200 and sign(city="  alger ").status_code == 200          # même adresse : mise à jour
+        assert sign(email="Studio.Oran@test.dz", city="Oran", kind="studio", lang="ar").status_code == 200
+        data = admin.get("/api/admin/launch").json()
+        assert data["prelaunch"] is True and data["total"] == 2 and data["members"] == 1 and data["studios"] == 1 and data["to_notify"] == 2
+        assert {(c["city"], c["member"], c["studio"]) for c in data["cities"]} == {("alger", 1, 0), ("Oran", 0, 1)}
+        assert {x["email"] for x in data["list"]} == {"attente1@test.dz", "studio.oran@test.dz"}
+        csv_ = admin.get("/api/admin/launch.csv")
+        assert csv_.status_code == 200 and "studio.oran@test.dz;Oran;studio;ar" in csv_.text
+        assert visitor.get("/api/admin/launch.csv").status_code == 401 and manager.get("/api/admin/launch").status_code == 403
+        # --- annonce : refusée sans e-mail configuré ; sinon une seule fois par adresse, et seulement si l'envoi a réussi
+        assert admin.post("/api/admin/launch/announce").json()["detail"] == "eMailOff"
+        sent, fail = [], {"studio.oran@test.dz"}
+        monkeypatch.setattr(core.settings.__class__, "mail_enabled", property(lambda self: True))
+        monkeypatch.setattr(logic, "send_mail", lambda to, kind, lang, **v: (sent.append((to, kind, lang, v["link"])), to not in fail)[1])
+        assert admin.post("/api/admin/launch/announce").json()["queued"] == 2
+        assert sorted(s[0] for s in sent) == ["attente1@test.dz", "studio.oran@test.dz"] and all(s[1] == "launch" and s[3].endswith("/#compte") for s in sent)
+        assert admin.get("/api/admin/launch").json()["to_notify"] == 1                 # l'envoi en échec reste à faire
+        fail.clear(); sent.clear()
+        admin.post("/api/admin/launch/announce")
+        assert [s[0] for s in sent] == ["studio.oran@test.dz"] and admin.get("/api/admin/launch").json()["to_notify"] == 0
+        assert "attente1@test.dz" not in admin.get("/api/admin/logs").text
+        rid = [x for x in admin.get("/api/admin/launch").json()["list"] if x["email"] == "attente1@test.dz"][0]["id"]
+        assert admin.delete(f"/api/admin/launch/{rid}").status_code == 200 and admin.get("/api/admin/launch").json()["total"] == 1
+        # --- ouverture
+        assert admin.put("/api/admin/launch/prelaunch", json={"on": False}).json()["prelaunch"] is False
+        assert visitor.post("/api/auth/register", json={"name": "X", "email": "pre@test.dz", "password": "motdepasse1"}).status_code == 200

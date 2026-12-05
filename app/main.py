@@ -11,6 +11,7 @@ from sqlalchemy import inspect, select, text
 from . import logic, payouts, push
 from .api import router
 from .extras import router as extras_router
+from .launch import router as launch_router
 from .core import IS_SQLITE, Base, Plan, Series, SessionLocal, Studio, User, engine, hash_password, settings
 
 WEB = Path(__file__).resolve().parent.parent / "web"
@@ -139,6 +140,7 @@ async def lifespan(app):
 app = FastAPI(title="Gopass", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(router)
 app.include_router(extras_router)
+app.include_router(launch_router)
 
 
 @app.get("/health")

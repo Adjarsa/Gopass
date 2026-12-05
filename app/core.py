@@ -467,6 +467,25 @@ class StudioDocument(Base):
     reviewed_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
+class AppSetting(Base):
+    """Réglages modifiables depuis l'administration, sans redéployer (ex. prelaunch = "1")."""
+    __tablename__ = "app_settings"
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[str] = mapped_column(String(200), default="")
+
+
+class LaunchSignup(Base):
+    """Inscription à la liste d'attente avant l'ouverture. kind : member (veut s'entraîner) ou studio."""
+    __tablename__ = "launch_signups"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    email: Mapped[str] = mapped_column(String(200), unique=True, index=True)
+    city: Mapped[str] = mapped_column(String(60))
+    kind: Mapped[str] = mapped_column(String(10), default="member")
+    lang: Mapped[str] = mapped_column(String(2), default="fr")
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local, index=True)
+    notified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
 class StudioClosure(Base):
     """Fermeture d'un studio demandée par son gérant. Le studio reste en base pour les virements et la comptabilité."""
     __tablename__ = "studio_closures"
