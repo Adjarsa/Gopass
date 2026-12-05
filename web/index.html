@@ -723,6 +723,7 @@ plFormT: ["Être prévenu de l'ouverture", "Get told when we open", "أعلمن�
 plCity: ["Ville", "City", "المدينة"], plCityOther: ["Autre ville", "Another city", "مدينة أخرى"], plCityName: ["Votre ville", "Your city", "مدينتك"],
 plKind: ["Vous êtes", "You are", "أنت"], plMember: ["Je veux m'entraîner", "I want to train", "أريد التمرّن"], plStudio: ["J'ai un studio ou une salle", "I run a studio or gym", "لدي استوديو أو قاعة"],
 plConsent: ["J'accepte que Gopass me prévienne de l'ouverture par e-mail, et par WhatsApp si je donne mon numéro. Mes coordonnées ne servent qu'à ça.", "I agree that Gopass tells me when it opens by email, and by WhatsApp if I give my number. My details are used for nothing else.", "أوافق على أن تُعلمني Gopass بالافتتاح عبر البريد الإلكتروني، وعبر واتساب إن أعطيت رقمي. لا تُستخدم بياناتي لغير ذلك."],
+emailPh: ["nom@exemple.com", "name@example.com", "name@example.com"],
 plPhone: ["WhatsApp (facultatif)", "WhatsApp (optional)", "واتساب (اختياري)"], plCode: ["Indicatif du pays", "Country code", "رمز البلد"],
 plCodeHint: ["Choisissez l'indicatif, ou écrivez le numéro complet avec + (ex. +33 6…).", "Pick the country code, or type the full number with + (e.g. +33 6…).", "اختر رمز البلد، أو اكتب الرقم كاملًا مع + (مثل ‎+33 6…)."],
 plGo: ["M'inscrire", "Sign me up", "سجّلني"], plOkT: ["C'est noté !", "You're on the list!", "تم التسجيل!"],
@@ -1236,7 +1237,7 @@ PAGES.lancement = function () {
   var cities = ["Alger", "Oran", "Constantine", "Annaba", "Blida", "Sétif", "Tizi Ouzou", "Béjaïa"];
   var form = D.launchDone
     ? '<div class="pl-card" role="status"><h2>' + t("plOkT") + "</h2><p>" + t("plOkP") + '</p><button type="button" class="btn small" data-act="pl-again">' + t("plAgain") + "</button></div>"
-    : '<form class="pl-card" data-form="launch" novalidate><h2>' + t("plFormT") + "</h2>" + field("pl-email", t("email"), 'name="email" type="email" dir="ltr" autocomplete="email" required') +       '<div class="field"><label for="pl-phone">' + t("plPhone") + '</label><div class="pl-tel" dir="ltr"><select name="code" aria-label="' + t("plCode") + '">' +
+    : '<form class="pl-card" data-form="launch" novalidate><h2>' + t("plFormT") + "</h2>" + field("pl-email", t("email"), 'name="email" type="email" dir="ltr" placeholder="' + t("emailPh") + '" autocomplete="email" required') +       '<div class="field"><label for="pl-phone">' + t("plPhone") + '</label><div class="pl-tel" dir="ltr"><select name="code" aria-label="' + t("plCode") + '">' +
       [["+213", "DZ"], ["+33", "FR"], ["+216", "TN"], ["+212", "MA"], ["+32", "BE"], ["+41", "CH"], ["+1", "CA"], ["+44", "GB"], ["+49", "DE"], ["+34", "ES"], ["+39", "IT"], ["+971", "AE"], ["+974", "QA"], ["+966", "SA"]].map(function (c) { return '<option value="' + c[0] + '">' + c[1] + " " + c[0] + "</option>"; }).join("") +
       '</select><input id="pl-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="550 12 34 56" maxlength="30"></div><span class="small">' + t("plCodeHint") + "</span></div>" +
       '<div class="field"><label for="pl-city">' + t("plCity") + '</label><select id="pl-city" name="city">' + cities.map(function (c) { return "<option>" + c + "</option>"; }).join("") + '<option value="">' + t("plCityOther") + "</option></select></div>" +
@@ -1364,7 +1365,7 @@ PAGES.partenaire = function () {
     '<div class="field"><span style="font-size:14px;font-weight:500">' + t("pPos") + " " + t("optional") + '</span><p class="small">' + t("paPosHint") + ' <span id="posState" role="status">' + t("pPosNone") + '</span></p><div id="pickmap"></div></div>' +
     "<h3>" + t("paWho") + "</h3>" +
     field("p-contact", t("paContact"), 'name="contact_name" autocomplete="name" maxlength="80"') + field("p-phone", t("paPhone"), 'name="phone" type="tel" dir="ltr" inputmode="tel" autocomplete="tel" maxlength="24" placeholder="0550 12 34 56"') +
-    field("p-email", t("pEmail"), 'name="email" type="email" dir="ltr" autocomplete="email"') + field("p-link", t("paLink") + " " + t("optional"), 'name="link" dir="ltr" maxlength="200" placeholder="instagram.com/…"') +
+    field("p-email", t("pEmail"), 'name="email" type="email" dir="ltr" placeholder="' + t("emailPh") + '" autocomplete="email"') + field("p-link", t("paLink") + " " + t("optional"), 'name="link" dir="ltr" maxlength="200" placeholder="instagram.com/…"') +
     '<div class="field"><label for="p-msg">' + t("paMsg") + " " + t("optional") + '</label><textarea id="p-msg" name="message" maxlength="1000"></textarea></div>' +
     '<button class="btn dark" type="submit">' + t("paSend") + "</button>" + note("partner") + "</form></section></div>";
 };
@@ -1443,7 +1444,7 @@ PAGES.compte = function () {
     return '<div class="wrap page"><h1>' + t(reg ? "signupTitle" : "loginTitle") + '</h1><p class="lead">' + t("signupP") + "</p>" +
       (w ? '<p class="notice">' + t("wantNote") + " <b>" + esc(w.title) + "</b>, " + esc(w.studio) + ' · <span class="num">' + esc(fmtShort(dateOf(w.start))) + ', <span dir="ltr">' + timeOf(w.start) + "</span></span></p>" : "") +
       '<form class="stack" data-form="' + (reg ? "signup" : "login") + '" novalidate>' + (reg ? field("u-name", t("name"), 'name="name" autocomplete="given-name"') : "") +
-      field("u-email", t("email"), 'name="email" type="email" dir="ltr" autocomplete="email"') +
+      field("u-email", t("email"), 'name="email" type="email" dir="ltr" placeholder="' + t("emailPh") + '" autocomplete="email"') +
       field("u-pw", t("password"), 'name="password" type="password" dir="ltr" autocomplete="' + (reg ? "new-password" : "current-password") + '"') +
       (reg ? '<p class="small">' + t("pwHint") + "</p>" + (hasRef() && D.cfg.referral_credits ? '<p class="notice">' + t("refHello") + "</p>" : "") : "") +
       '<button class="btn dark" type="submit">' + t(reg ? "create" : "loginBtn") + "</button>" + note("auth") +
@@ -1828,13 +1829,13 @@ PAGES.admin = function () {
     field("np-cr", "Crédits", 'name="credits" type="number" min="1"') + field("np-pr", "Prix (DA)", 'name="price_dzd" type="number" min="100"') + '<button class="btn dark" type="submit">Créer la formule</button></form>' + note("adm-plan-new");
   var SEC = {};
   SEC.paiements = '<section class="acard">' +
-    "<h2>Enregistrer un paiement en espèces</h2>" + '<form class="cols" data-form="adm-cash" novalidate>' + field("cash-email", "E-mail du membre", 'name="email" type="email" dir="ltr"') + '<div class="field"><label for="cash-plan">Formule</label><select id="cash-plan" name="plan_id">' + planOpts + '</select></div><button class="btn dark" type="submit">Activer la formule</button></form>' + note("adm-cash") +
+    "<h2>Enregistrer un paiement en espèces</h2>" + '<form class="cols" data-form="adm-cash" novalidate>' + field("cash-email", "E-mail du membre", 'name="email" type="email" dir="ltr" placeholder="' + t("emailPh") + '"') + '<div class="field"><label for="cash-plan">Formule</label><select id="cash-plan" name="plan_id">' + planOpts + '</select></div><button class="btn dark" type="submit">Activer la formule</button></form>' + note("adm-cash") +
     "<h2>Paiements</h2>" + table(["Date", "Membre", "Formule", "Montant", "Moyen", "État"], pays) + '<p><a class="btn small" href="/api/admin/export/payments.csv" download>Exporter tous les paiements (CSV)</a></p>' + "</section>";
   SEC.etabs = '<section class="acard">' +
     "<h2>Studios</h2>" + table(["Studio", "Ville", "Reversement", ""], studios) +
     '<div class="lv-rule" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px"><span><b>Comptes de démonstration</b><br><span class="small">Deux studios avec leurs cours et un client avec 25 crédits, pour faire une démo. Relancer donne de nouveaux mots de passe, sans rien créer en double.</span></span><button class="btn dark small" data-act="adm-demo">Créer les comptes de démo</button></div>' +
     '<h3>Ajouter un studio et son gérant</h3><form class="cols" data-form="adm-studio" novalidate>' + field("ns-name", "Nom du studio", 'name="name"') + field("ns-city", "Ville", 'name="city"') + field("ns-area", "Quartier", 'name="area"') + field("ns-desc", "Description", 'name="description"', "wide") +
-    field("ns-mn", "Nom du gérant", 'name="manager_name"') + field("ns-tel", "Téléphone du studio", 'name="phone" type="tel" dir="ltr" maxlength="24" autocomplete="off"') + field("ns-me", "E-mail du gérant", 'name="manager_email" type="email" dir="ltr"') + field("ns-mp", "Mot de passe provisoire (8 caractères min.)", 'name="manager_password" type="text" dir="ltr" autocomplete="off"') + '<button class="btn dark" type="submit">Créer le studio</button></form>' + note("adm-studio") +
+    field("ns-mn", "Nom du gérant", 'name="manager_name"') + field("ns-tel", "Téléphone du studio", 'name="phone" type="tel" dir="ltr" maxlength="24" autocomplete="off"') + field("ns-me", "E-mail du gérant", 'name="manager_email" type="email" dir="ltr" placeholder="' + t("emailPh") + '"') + field("ns-mp", "Mot de passe provisoire (8 caractères min.)", 'name="manager_password" type="text" dir="ltr" autocomplete="off"') + '<button class="btn dark" type="submit">Créer le studio</button></form>' + note("adm-studio") +
     "<h2>Disciplines écrites par les studios</h2><p class=\"small\">Corrigez une faute en renommant la discipline. Pour fusionner deux disciplines, donnez à l'une le nom de l'autre : tous ses cours la rejoignent et les membres ne voient plus qu'un seul filtre. Les noms proposés par Gopass ne se modifient pas ici.</p>" +
     (a.disciplines && a.disciplines.length ? '<datalist id="adm-disc-list">' + D.cfg.disciplines.map(function (d) { return '<option value="' + esc(discName(d)) + '"></option>'; }).join("") + "</datalist>" +
       table(["Discipline", "Utilisée par", "Nouveau nom"], a.disciplines.map(function (d, i) {
@@ -1919,7 +1920,7 @@ PAGES.faq = function () {
 
 PAGES.contact = function () {
   return '<div class="wrap page">' + subHead(t("contactTitle"), "faq") + '<form class="stack" data-form="contact" novalidate>' + field("m-name", t("name"), 'name="name" autocomplete="given-name"') +
-    field("m-email", t("email"), 'name="email" type="email" dir="ltr" autocomplete="email"') +
+    field("m-email", t("email"), 'name="email" type="email" dir="ltr" placeholder="' + t("emailPh") + '" autocomplete="email"') +
     '<div class="field"><label for="m-msg">' + t("msg") + '</label><textarea id="m-msg" name="message"></textarea></div><button class="btn dark" type="submit">' + t("send") + "</button>" + note("contact") + "</form></div>";
 };
 
@@ -2145,7 +2146,7 @@ var ACT = {
   forgot: function () {
     if (!D.cfg.mail) { openDlg("<h2>" + t("fgTitle") + "</h2><p>" + t("fgOff") + '</p><div class="row"><a class="btn dark" href="#contact">' + t("nContact") + '</a><button class="btn" data-act="dlg-close">' + t("back") + "</button></div>"); return; }
     var cur = document.getElementById("u-email");
-    openDlg("<h2>" + t("fgTitle") + "</h2><p>" + t("fgP") + '</p><form class="dform" data-form="forgot" novalidate>' + field("fg-email", t("email"), 'name="email" type="email" dir="ltr" autocomplete="email" value="' + esc(cur ? cur.value : "") + '"') +
+    openDlg("<h2>" + t("fgTitle") + "</h2><p>" + t("fgP") + '</p><form class="dform" data-form="forgot" novalidate>' + field("fg-email", t("email"), 'name="email" type="email" dir="ltr" placeholder="' + t("emailPh") + '" autocomplete="email" value="' + esc(cur ? cur.value : "") + '"') +
       '<p class="err" role="status"></p><button class="btn dark" type="submit">' + t("fgSend") + '</button></form><button class="btn small" data-act="dlg-close">' + t("back") + "</button>");
   },
   "reset-cancel": function () { D.resetToken = null; formMsg = {}; render(false); },
