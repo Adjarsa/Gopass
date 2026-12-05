@@ -16,13 +16,13 @@ DOMAIN = "demo.gopass-dz.com"
 MEMBER = {"name": "Client Démo", "email": f"client@{DOMAIN}", "credits": 25}
 STUDIOS = [
     {"name": "Démo · Atelier Reformer", "city": "Alger", "area": "Hydra", "email": f"studio1@{DOMAIN}", "manager": "Gérante Démo",
-     "phone": "0550 00 00 01", "address": "Rue des Frères Bouadou, Hydra", "lat": 36.7432, "lng": 3.0333,
+     "phone": "0550 00 00 01", "address": "Rue des Frères Bouadou", "lat": 36.7432, "lng": 3.0333,
      "description": "Studio de démonstration. Pilates sur reformer en petits groupes, tous niveaux.",
      "classes": [("Pilates Reformer", "Reformer débutant", "Sarah", [0, 2, 4], "18:30", 50, 2400),
                  ("Pilates Reformer", "Reformer intermédiaire", "Lina", [1, 3], "19:30", 50, 2800),
                  ("Pilates", "Pilates mat", "Sarah", [5], "10:00", 60, 1600)]},
     {"name": "Démo · Zen Yoga", "city": "Oran", "area": "Akid Lotfi", "email": f"studio2@{DOMAIN}", "manager": "Gérant Démo",
-     "phone": "0550 00 00 02", "address": "Boulevard de l'ALN, Akid Lotfi", "lat": 35.7097, "lng": -0.5684,
+     "phone": "0550 00 00 02", "address": "Boulevard de l'ALN", "lat": 35.7097, "lng": -0.5684,
      "description": "Studio de démonstration. Yoga doux et dynamique, en français et en arabe.",
      "classes": [("Yoga", "Hatha yoga", "Karim", [1, 3, 5], "09:00", 60, 1200),
                  ("Yoga", "Vinyasa", "Nora", [0, 2], "19:00", 60, 1400),
