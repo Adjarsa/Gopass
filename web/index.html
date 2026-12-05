@@ -1724,7 +1724,7 @@ function liveStart() {
 
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
 var LOGNAME = { "studio.create": "Studio créé", "studio.update": "Studio modifié", "studio.edit": "Studio suspendu ou réactivé", "application.approve": "Demande validée", "plan.create": "Formule créée", "plan.edit": "Formule modifiée",
-  "series.credits": "Prix en crédits modifié", "studio.password": "Mot de passe du gérant changé", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "settlement.paid": "Virement validé", "settlement.undo": "Validation de virement annulée", "studio.bank": "RIB d'un studio enregistré", "document.verified": "Justificatif vérifié", "document.rejected": "Justificatif refusé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
+  "series.credits": "Prix en crédits modifié", "studio.password": "Mot de passe du gérant changé", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "settlement.paid": "Virement validé", "settlement.undo": "Validation de virement annulée", "studio.bank": "RIB d'un studio enregistré", "demo.accounts": "Comptes de démonstration créés", "document.verified": "Justificatif vérifié", "document.rejected": "Justificatif refusé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
 PAGES.admin = function () {
   if (!D.me || D.me.role !== "admin" || !D.adm) {
     return '<div class="wrap page"><h1>Administration</h1><p class="lead">Accès réservé à l\'équipe Gopass.</p><p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></p></div>";
@@ -1758,6 +1758,7 @@ PAGES.admin = function () {
     "<h2>Paiements</h2>" + table(["Date", "Membre", "Formule", "Montant", "Moyen", "État"], pays) + '<p><a class="btn small" href="/api/admin/export/payments.csv" download>Exporter tous les paiements (CSV)</a></p>' + "</section>";
   SEC.etabs = '<section class="acard">' +
     "<h2>Studios</h2>" + table(["Studio", "Ville", "Reversement", ""], studios) +
+    '<div class="lv-rule" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px 16px"><span><b>Comptes de démonstration</b><br><span class="small">Deux studios avec leurs cours et un client avec 25 crédits, pour faire une démo. Relancer donne de nouveaux mots de passe, sans rien créer en double.</span></span><button class="btn dark small" data-act="adm-demo">Créer les comptes de démo</button></div>' +
     '<h3>Ajouter un studio et son gérant</h3><form class="cols" data-form="adm-studio" novalidate>' + field("ns-name", "Nom du studio", 'name="name"') + field("ns-city", "Ville", 'name="city"') + field("ns-area", "Quartier", 'name="area"') + field("ns-desc", "Description", 'name="description"', "wide") +
     field("ns-mn", "Nom du gérant", 'name="manager_name"') + field("ns-tel", "Téléphone du studio", 'name="phone" type="tel" dir="ltr" maxlength="24" autocomplete="off"') + field("ns-me", "E-mail du gérant", 'name="manager_email" type="email" dir="ltr"') + field("ns-mp", "Mot de passe provisoire (8 caractères min.)", 'name="manager_password" type="text" dir="ltr" autocomplete="off"') + '<button class="btn dark" type="submit">Créer le studio</button></form>' + note("adm-studio") +
     "<h2>Disciplines écrites par les studios</h2><p class=\"small\">Corrigez une faute en renommant la discipline. Pour fusionner deux disciplines, donnez à l'une le nom de l'autre : tous ses cours la rejoignent et les membres ne voient plus qu'un seul filtre. Les noms proposés par Gopass ne se modifient pas ici.</p>" +
@@ -2137,7 +2138,7 @@ var ACT = {
         '<p><button class="btn dark" data-act="dlg-close">Fermer</button></p>');
     });
   },
-  "rib-copy": function (id) { if (navigator.clipboard) { navigator.clipboard.writeText(id).then(function () { toast("RIB copié."); }, function () {}); } },
+  "rib-copy": function (id) { if (navigator.clipboard) { navigator.clipboard.writeText(id).then(function () { toast("Copié."); }, function () {}); } },
   "adm-settle": function (id) {
     var k = String(id).split(":"), d = (D.pay.due || []).filter(function (x) { return String(x.studio_id) === k[0] && String(x.period) === k[1]; })[0]; if (!d) { return; }
     var n = Number(d.amount).toLocaleString("fr-FR") + "\u00a0DA";
@@ -2145,6 +2146,18 @@ var ACT = {
       (d.bank ? "<p>" + esc(d.bank.holder) + "<br>" + esc(d.bank.bank) + '<br><span class="num" dir="ltr">' + esc(ribFmt(d.bank.rib)) + "</span></p>" : '<p class="warnbox">Aucun RIB enregistré pour ce studio.</p>') +
       '<form class="dform" data-form="adm-settle" data-id="' + esc(id) + '" novalidate><div class="field"><label for="se-ref">Référence du virement (facultatif)</label><input id="se-ref" name="reference" maxlength="80" autocomplete="off" dir="ltr"></div><p class="small">À valider une fois le virement réellement fait : le montant est figé et le studio voit « réglé » dans son espace.</p><p class="err" role="status"></p>' +
       '<div class="row"><button class="btn dark" type="submit">Le virement est fait</button><button class="btn" type="button" data-act="dlg-close">Retour</button></div></form>');
+  },
+  "adm-demo": function () {
+    run(async function () {
+      var r = await api("POST", "/admin/demo"); D.logs = null;
+      var rows = r.accounts.map(function (a) {
+        var line = a.email + " / " + a.password;
+        return '<div class="docrow"><div><b style="font-weight:500">' + (a.kind === "studio" ? "Studio : " : "Client : ") + esc(a.label) + "</b>" + (a.credits ? '<span class="small">' + a.credits + " crédits</span>" : "") +
+          '<span dir="ltr" class="num">' + esc(a.email) + '</span><span dir="ltr" class="num"><b>' + esc(a.password) + '</b></span></div><div class="row"><button type="button" class="btn small" data-act="rib-copy" data-id="' + esc(line) + '">Copier</button></div></div>'; }).join("");
+      openDlg("<h2>Comptes de démonstration</h2><p class=\"warnbox\">Notez ces mots de passe maintenant : ils ne seront plus affichés. En cas d'oubli, relancez la création pour en obtenir de nouveaux.</p><div class=\"plist\">" + rows +
+        '</div><div class="row"><button class="btn dark" type="button" data-act="dlg-close">J\'ai noté</button></div>');
+      await show(false);
+    });
   },
   "adm-doc-ok": function (id) { var k = String(id).split(":"); run(async function () { await api("POST", "/admin/studios/" + k[0] + "/documents/" + k[1] + "/review", { status: "verified" }); D.logs = null; await show(false); }, "Justificatif vérifié."); },
   "adm-doc-no": function (id) {

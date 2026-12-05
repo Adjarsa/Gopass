@@ -997,3 +997,32 @@ def test_studio_documents():
         assert put(manager, "rc", pdf, "application/pdf").json()["documents"]["rc"]["status"] == "received"   # nouveau dépôt : à revérifier
         assert review("rc", {"status": "verified"}).status_code == 200 and row()["verified"] is True
         assert put(manager, "rc", jpg, "image/jpeg").status_code == 200 and row()["verified"] is False      # remplacé : à revérifier
+
+
+def test_demo_accounts():
+    """Comptes de démonstration : deux studios avec leurs cours, un membre avec des crédits ; relancer ne duplique rien."""
+    with client() as admin, client() as manager, client() as member:
+        login(admin, "admin@test.dz"); login(manager, "studio@test.dz")
+        assert manager.post("/api/admin/demo").status_code == 403
+        first = admin.post("/api/admin/demo").json()["accounts"]
+        assert [a["kind"] for a in first] == ["studio", "studio", "member"]
+        assert all(a["password"].startswith("gp-") and len(a["password"]) == 17 for a in first)
+        for a in first:
+            r = member.post("/api/auth/login", json={"email": a["email"], "password": a["password"]})
+            assert r.status_code == 200, a["email"]
+            me = member.get("/api/me").json()
+            assert me["role"] == a["kind"]
+            if a["kind"] == "studio":
+                dash = member.get("/api/studio/dashboard").json()
+                assert len(dash["series"]) == 3 and len(dash["sessions"]) >= 4
+            else:
+                assert me["credits"] == 25
+            member.post("/api/auth/logout")
+        sessions = [s for s in member.get("/api/sessions").json() if s["studio"].startswith("Démo")]
+        assert {s["studio"] for s in sessions} == {"Démo · Atelier Reformer", "Démo · Zen Yoga"} and any(s["coach"] for s in sessions)
+        n_studios = len(admin.get("/api/admin/overview").json()["studios"])
+        second = admin.post("/api/admin/demo").json()["accounts"]
+        assert len(admin.get("/api/admin/overview").json()["studios"]) == n_studios
+        assert [a["password"] for a in second] != [a["password"] for a in first]
+        assert member.post("/api/auth/login", json={"email": first[0]["email"], "password": first[0]["password"]}).status_code != 200
+        assert "gp-" not in admin.get("/api/admin/logs").text

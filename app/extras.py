@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session
 from . import kpis as kpi_rules
 from . import live as live_rules
 from . import payouts as payout_rules
+from . import demo as demo_rules
 from . import logic
 from .api import admin_user, current_user, log, out_me, out_studio, rule, set_phone, studio_user
 from .core import (Booking, DeviceToken, Favorite, PriceGuide, Review, Series, Settlement, Studio, StudioBank, StudioContact, StudioDocument,
@@ -497,3 +498,13 @@ def admin_document_review(studio_id: int, kind: str, data: ReviewDocIn, admin: U
     log(db, admin, "document." + data.status, f"{studio.name} {kind}")
     db.commit()
     return {"ok": True}
+
+
+# ---------------------------------------------------------------- comptes de démonstration
+@router.post("/admin/demo")
+def admin_demo(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
+    """Crée ou remet à neuf les comptes de démonstration. Les mots de passe ne sont montrés qu'une fois."""
+    accounts = demo_rules.create(db)
+    log(db, admin, "demo.accounts", ", ".join(a["email"] for a in accounts))     # jamais les mots de passe
+    db.commit()
+    return {"accounts": accounts}
