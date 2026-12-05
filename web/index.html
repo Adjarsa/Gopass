@@ -700,7 +700,18 @@ esTodayP: ["Validez les arrivées et suivez vos séances de la semaine.", "Check
 esClassesP: ["Vos cours réguliers, et le formulaire pour en créer un nouveau.", "Your regular classes, and the form to create a new one.", "حصصك المنتظمة، ونموذج إنشاء حصة جديدة."],
 esPayP: ["Ce que Gopass vous doit, quand vous serez payé, et sur quel compte.", "What Gopass owes you, when you'll be paid, and to which account.", "ما تدين لك به Gopass، ومتى تُدفع لك، وعلى أي حساب."],
 esStudioP: ["Votre fiche vue par les membres, vos coordonnées et vos justificatifs.", "Your page as members see it, your contact details and your documents.", "صفحتك كما يراها الأعضاء، وبيانات الاتصال والوثائق."],
-esAccount: ["Compte", "Account", "الحساب"], esPayNow: ["Période en cours :", "Current period:", "الفترة الحالية:"],
+esAccount: ["Compte", "Account", "الحساب"],
+closeBtn: ["Fermer le compte du studio", "Close the studio account", "إغلاق حساب الاستوديو"],
+closeTitle: ["Fermer le compte du studio ?", "Close the studio account?", "إغلاق حساب الاستوديو؟"],
+closeWhat: ["Voici ce qui se passe :", "Here is what happens:", "إليك ما سيحدث:"],
+close1: ["Votre studio n'apparaît plus sur Gopass.", "Your studio no longer appears on Gopass.", "لن يظهر الاستوديو على Gopass بعد الآن."],
+close2: ["Vos séances à venir sont annulées : les membres inscrits sont prévenus et remboursés.", "Your upcoming sessions are cancelled: booked members are told and refunded.", "تُلغى حصصك القادمة: يُبلَّغ الأعضاء المسجّلون وتُعاد لهم أرصدتهم."],
+close3: ["Ce que Gopass vous doit déjà vous sera versé à la date prévue, sur votre RIB.", "What Gopass already owes you will be paid on the planned date, to your RIB.", "ما تدين لك به Gopass سيُدفع في الموعد المحدّد على RIB الخاص بك."],
+close4: ["Votre accès est supprimé. Le nom du studio, son RIB et ses justificatifs sont conservés pour ce paiement et la comptabilité.", "Your access is deleted. The studio name, RIB and documents are kept for that payment and for accounting.", "يُحذف دخولك. يُحتفظ باسم الاستوديو و RIB والوثائق لأجل هذا الدفع والمحاسبة."],
+closeIrrev: ["Cette action est définitive.", "This cannot be undone.", "هذا الإجراء نهائي."],
+closePw: ["Votre mot de passe, pour confirmer", "Your password, to confirm", "كلمة المرور للتأكيد"],
+closeGo: ["Fermer définitivement", "Close permanently", "إغلاق نهائي"],
+closeOk: ["Le compte du studio est fermé. Merci d'avoir travaillé avec Gopass.", "The studio account is closed. Thank you for working with Gopass.", "تم إغلاق حساب الاستوديو. شكرًا لعملك مع Gopass."], esPayNow: ["Période en cours :", "Current period:", "الفترة الحالية:"],
 stepsTitle: ["Pour bien démarrer", "Getting started", "للبدء"], stepLeft1: ["étape restante", "step left", "خطوة متبقية"], stepLeftN: ["étapes restantes", "steps left", "خطوات متبقية"], stepDo: ["Faire", "Do it", "ابدأ"], stepDone: ["(fait)", "(done)", "(تم)"],
 stepPhone: ["Ajoutez votre numéro de téléphone", "Add your phone number", "أضف رقم هاتفك"], stepDoc: ["Déposez votre registre de commerce", "Upload your trade register", "أودِع سجلك التجاري"],
 stepDocAgain: ["Votre registre a été refusé : déposez-le à nouveau", "Your trade register was rejected: upload it again", "رُفض سجلك التجاري: أودِعه من جديد"],
@@ -1540,7 +1551,8 @@ PAGES["espace-studio"] = function () {
     '<form class="cols" data-form="phone" novalidate>' + field("tl-phone", t("telLabel"), 'name="phone" type="tel" dir="ltr" maxlength="24" autocomplete="tel" value="' + esc(D.phone || "") + '"') + '<button class="btn dark" type="submit">' + t("save") + "</button></form>" + note("phone") + 
       '<h2 id="es-docs">' + t("docsTitle") + '</h2><p class="small">' + t("docsP") + "</p>" + (D.docs && D.docs.rc ? "" : '<p class="warnbox">' + t("docNeed") + "</p>") +
     '<div class="plist">' + docRows(D.docs, "/api/studio/documents", function (k) { return k; }) + "</div>" + note("docs") + "<h2>" + t("esAccount") + "</h2>" + 
-      '<div class="row"><a class="btn small" href="#studio=' + st.id + '">' + t("seeClasses") + '</a><a class="btn small" href="#compte">' + t("pwTitle") + '</a><button class="btn small" data-act="logout">' + t("logout") + "</button></div>"; }
+      '<div class="row"><a class="btn small" href="#studio=' + st.id + '">' + t("seeClasses") + '</a><a class="btn small" href="#compte">' + t("pwTitle") + '</a><button class="btn small" data-act="logout">' + t("logout") + "</button></div>" +
+      '<div style="margin-top:28px;padding-top:18px;border-top:1px solid var(--line)"><button class="btn small danger" data-act="studio-close">' + t("closeBtn") + "</button></div>"; }
   };
   return '<div class="wrap page"><h1>' + esc(st.name) + "</h1>" + todo + nav + '<div class="es-body">' + BODY[tab]() + "</div></div>";
 };
@@ -1738,7 +1750,7 @@ function liveStart() {
 
 /* L'administration est en français : elle n'est utilisée que par l'équipe Gopass. */
 var LOGNAME = { "studio.create": "Studio créé", "studio.update": "Studio modifié", "studio.edit": "Studio suspendu ou réactivé", "application.approve": "Demande validée", "plan.create": "Formule créée", "plan.edit": "Formule modifiée",
-  "series.credits": "Prix en crédits modifié", "studio.password": "Mot de passe du gérant changé", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "settlement.paid": "Virement validé", "settlement.undo": "Validation de virement annulée", "studio.bank": "RIB d'un studio enregistré", "demo.accounts": "Comptes de démonstration créés", "document.verified": "Justificatif vérifié", "document.rejected": "Justificatif refusé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
+  "series.credits": "Prix en crédits modifié", "studio.password": "Mot de passe du gérant changé", "discipline.rename": "Discipline renommée", "discipline.merge": "Disciplines fusionnées", "guide.set": "Fourchette de prix enregistrée", "guide.remove": "Fourchette de prix retirée", "credits.adjust": "Crédits ajustés", "payment.cash": "Paiement en espèces", "payout.paid": "Reversement réglé", "payout.undo": "Reversement annulé", "settlement.paid": "Virement validé", "settlement.undo": "Validation de virement annulée", "studio.bank": "RIB d'un studio enregistré", "studio.closed": "Studio fermé par son gérant", "demo.accounts": "Comptes de démonstration créés", "document.verified": "Justificatif vérifié", "document.rejected": "Justificatif refusé", "guide.set": "Fourchette de prix réglée", "guide.remove": "Fourchette de prix retirée", "review.delete": "Avis supprimé", "studio.profile": "Fiche studio modifiée" };
 PAGES.admin = function () {
   if (!D.me || D.me.role !== "admin" || !D.adm) {
     return '<div class="wrap page"><h1>Administration</h1><p class="lead">Accès réservé à l\'équipe Gopass.</p><p><a class="btn dark" href="#compte">' + t("loginBtn") + "</a></p></div>";
@@ -1746,7 +1758,7 @@ PAGES.admin = function () {
   var a = D.adm;
   function table(head, rows) { return rows.length ? '<div class="tablebox"><table><thead><tr>' + head.map(function (h) { return "<th>" + h + "</th>"; }).join("") + "</tr></thead><tbody>" + rows.join("") + "</tbody></table></div>" : '<p class="notice">Rien à afficher.</p>'; }
   var planOpts = a.plans.map(function (p) { return '<option value="' + p.id + '">' + esc(p.name[0]) + " · " + p.credits + " crédits · " + p.price + " DA</option>"; }).join("");
-  var studios = a.studios.map(function (s) { return "<tr><td>" + esc(s.name) + (s.contact_name || s.phone ? '<br><span class="small">' + esc(s.contact_name) + (s.phone ? ' · <a dir="ltr" href="tel:' + esc(s.phone) + '">' + esc(s.phone) + "</a>" : "") + "</span>" : "") + (s.phone ? "" : '<br><span class="err">Téléphone manquant</span>') + ((s.managers || []).length ? '<br><span class="small" dir="ltr">' + esc(s.managers.join(", ")) + "</span>" : "") + "</td><td>" + esc(s.city) + "</td><td>" + Math.round(s.payout_rate * 100) + ' %</td><td><div class="row"><button class="btn small" data-act="adm-studio-edit" data-id="' + s.id + '">Modifier</button><button class="btn small" data-act="adm-studio" data-id="' + s.id + '" data-on="' + (s.active ? "0" : "1") + '">' + (s.active ? "Suspendre" : "Réactiver") + "</button></div></td></tr>"; });
+  var studios = a.studios.map(function (s) { return "<tr><td>" + esc(s.name) + (s.contact_name || s.phone ? '<br><span class="small">' + esc(s.contact_name) + (s.phone ? ' · <a dir="ltr" href="tel:' + esc(s.phone) + '">' + esc(s.phone) + "</a>" : "") + "</span>" : "") + (s.phone ? "" : '<br><span class="err">Téléphone manquant</span>') + ((s.managers || []).length ? '<br><span class="small" dir="ltr">' + esc(s.managers.join(", ")) + "</span>" : "") + "</td><td>" + esc(s.city) + "</td><td>" + Math.round(s.payout_rate * 100) + ' %</td><td>' + (s.closed_at ? '<span class="err">Fermé par le studio le ' + esc(fmtDate(dateOf(s.closed_at))) + "</span>" : '<div class="row"><button class="btn small" data-act="adm-studio-edit" data-id="' + s.id + '">Modifier</button><button class="btn small" data-act="adm-studio" data-id="' + s.id + '" data-on="' + (s.active ? "0" : "1") + '">' + (s.active ? "Suspendre" : "Réactiver") + "</button></div>") + "</td></tr>"; });
   var plans = a.plans.map(function (p) {
     return '<form class="cols" data-form="adm-plan" data-id="' + p.id + '" novalidate>' + field("pl-fr-" + p.id, "Nom (FR)", 'name="name_fr" value="' + esc(p.name[0]) + '"') + field("pl-en-" + p.id, "Nom (EN)", 'name="name_en" value="' + esc(p.name[1]) + '"') + field("pl-ar-" + p.id, "Nom (AR)", 'name="name_ar" value="' + esc(p.name[2]) + '"') +
       field("pl-cr-" + p.id, "Crédits", 'name="credits" type="number" min="1" value="' + p.credits + '"') + field("pl-pr-" + p.id, "Prix (DA)", 'name="price_dzd" type="number" min="100" value="' + p.price + '"') +
@@ -2102,6 +2114,12 @@ var ACT = {
     confirmDlg(esc(tr(p.name)), "<p><b>" + credits(p.credits) + "</b> · " + money(p.price) + "</p><p>" + t("confirmPay") + "</p>", "plan-yes", p.id);
   },
   "plan-yes": function (id) { closeDlg(); run(async function () { var r = await api("POST", "/payments/checkout", { plan_id: Number(id) }); location.href = r.url; }); },
+  "studio-close": function () {
+    openDlg("<h2>" + t("closeTitle") + "</h2><p>" + t("closeWhat") + '</p><ul style="list-style:disc;padding-inline-start:22px;display:flex;flex-direction:column;gap:8px">' + ["close1", "close2", "close3", "close4"].map(function (k) { return "<li>" + t(k) + "</li>"; }).join("") + "</ul>" +
+      '<p class="warnbox">' + t("closeIrrev") + '</p><form class="dform" data-form="studio-close" novalidate>' + field("cl-pw", t("closePw"), 'name="password" type="password" dir="ltr" autocomplete="current-password"') +
+      '<p class="err" role="status"></p><div class="row"><button class="btn danger" type="submit">' + t("closeGo") + '</button><button class="btn" type="button" data-act="dlg-close">' + t("back") + "</button></div></form>");
+    addEyes(document.querySelector("dialog"));
+  },
   "del-account": function () { confirmDlg(t("delAccount"), "<p>" + t("delQ") + "</p>", "del-yes", ""); },
   "del-yes": function () { closeDlg(); run(async function () { await api("DELETE", "/me"); D.me = null; await loadSessions(); go("accueil"); }, t("delOk")); },
   "es-tab": function (id) { D.esTab = id; formMsg = {}; render(false); var nav = document.querySelector(".es-tabs"); if (nav) { window.scrollTo(0, Math.max(0, nav.getBoundingClientRect().top + window.scrollY - 12)); var b = nav.querySelector('[aria-pressed="true"]'); if (b) { b.focus({ preventScroll: true }); } } },
@@ -2340,6 +2358,12 @@ var FORMS = {
   "series-coach": { key: "series-coach", dlg: true, run: async function (f) {
     await api("PUT", "/studio/series/" + f.getAttribute("data-id") + "/coach", { coach: val(f, "coach").slice(0, 60) }); await loadSessions();
     return { ok: true, text: t("coachSaved") };
+  } },
+  "studio-close": { key: "studio-close", dlg: true, run: async function (f) {
+    var pw = val(f, "password"); if (!pw) { return bad("required"); }
+    await api("POST", "/studio/close", { password: pw });
+    closeDlg(); D.me = null; D.dash = null; D.esTab = ""; await loadSessions(); toast(t("closeOk")); go("accueil");
+    return null;
   } },
   phone: { key: "phone", run: async function (f) {
     var p = val(f, "phone"); if (!phoneOk(p)) { return bad("badPhone"); }

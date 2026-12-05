@@ -17,7 +17,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from . import logic, push, whatsapp
-from .core import (COOKIE, IS_SQLITE, PLACE_KINDS, MemberPhone, TOKEN_DAYS, AdminLog, ApplicationDetail, Booking, ClassSession, ContactMessage, StudioContact, StudioPlace,
+from .core import (COOKIE, IS_SQLITE, PLACE_KINDS, MemberPhone, TOKEN_DAYS, AdminLog, ApplicationDetail, Booking, ClassSession, ContactMessage, StudioClosure, StudioContact, StudioPlace,
                    CreditEntry, Favorite, Payment, Payout, Plan, PriceGuide, Review, Series, Waitlist, Studio, StudioApplication, User, check_password, get_db,
                    hash_password, make_reset_token, make_token, now_local, read_reset_token, read_token, settings, RESET_MINUTES)
 
@@ -521,6 +521,47 @@ def notify_cancelled(tasks, affected):
                        studio=s.studio.name)
 
 
+class CloseIn(BaseModel):
+    password: str = Field(min_length=1, max_length=128)
+
+
+@router.post("/studio/close")
+def close_studio(data: CloseIn, response: Response, tasks: BackgroundTasks, user: User = Depends(studio_user),
+                 db: Session = Depends(get_db)):
+    """Fermeture du compte par le gérant du studio.
+
+    Le studio disparaît pour les membres. Ses séances à venir sont annulées : les membres inscrits sont remboursés et
+    prévenus. Ses cours récurrents s'arrêtent. Les comptes des gérants sont effacés (nom, e-mail, mot de passe).
+    Ce qui est déjà dû au studio reste dû : la période en cours est payée à son échéance, sur le RIB enregistré.
+    Le nom du studio, son RIB et ses justificatifs sont gardés pour ce paiement et pour la comptabilité."""
+    if not check_password(data.password, user.password_hash):
+        raise HTTPException(403, "ePwWrong")
+    studio = db.scalar(select(Studio).where(Studio.id == user.studio_id).with_for_update())
+    now = now_local()
+    affected, n_sessions = [], 0
+    for sess in db.scalars(select(ClassSession).where(ClassSession.studio_id == studio.id, ClassSession.status == "open",
+                                                     ClassSession.starts_at > now).with_for_update()).all():
+        affected += logic.cancel_session(db, sess)
+        n_sessions += 1
+    for series in db.scalars(select(Series).where(Series.studio_id == studio.id, Series.is_active)).all():
+        series.is_active = False
+    studio.is_active = False
+    contact = db.get(StudioContact, studio.id)
+    if contact:
+        contact.contact_name = ""          # nom du gérant : donnée personnelle, effacée ; le téléphone du studio reste
+    for m in db.scalars(select(User).where(User.role == "studio", User.studio_id == studio.id)).all():
+        m.name, m.email = "Compte supprimé", f"deleted-{m.id}@invalid"
+        m.password_hash, m.is_active = "", False
+    closure = db.get(StudioClosure, studio.id) or StudioClosure(studio_id=studio.id)
+    closure.closed_at, closure.sessions_cancelled, closure.bookings_refunded = now, n_sessions, len(affected)
+    db.merge(closure)
+    log(db, user, "studio.closed", f"{studio.name} : {n_sessions} séances annulées, {len(affected)} réservations remboursées")
+    db.commit()
+    notify_cancelled(tasks, affected)
+    response.delete_cookie(COOKIE, path="/")
+    return {"ok": True, "sessions": n_sessions, "refunded": len(affected)}
+
+
 @router.get("/studio/dashboard")
 def dashboard(user: User = Depends(studio_user), db: Session = Depends(get_db)):
     logic.ensure_sessions(db)
@@ -723,12 +764,13 @@ def overview(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
     def count(model, *where):
         return db.scalar(select(func.count()).select_from(model).where(*where))
     studios_ = db.scalars(select(Studio).order_by(Studio.city, Studio.name)).all()
+    closed = {c.studio_id: c.closed_at.isoformat(timespec="minutes") for c in db.scalars(select(StudioClosure)).all()}
     series = db.scalars(select(Series).where(Series.is_active).order_by(Series.studio_id, Series.time)).all()
     names = {s.id: s.name for s in studios_}
     return {
         "counts": {"members": count(User, User.role == "member", User.is_active), "studios": count(Studio, Studio.is_active),
                    "bookings": count(Booking, Booking.status.in_(logic.ACTIVE)), "paid": count(Payment, Payment.status == "paid")},
-        "studios": [dict(out_studio(s), **studio_contact(db, s.id)) for s in studios_],
+        "studios": [dict(out_studio(s), **studio_contact(db, s.id), closed_at=closed.get(s.id)) for s in studios_],
         "plans": [out_plan(p) for p in db.scalars(select(Plan).order_by(Plan.sort, Plan.id)).all()],
         "series": [{"id": s.id, "studio": names.get(s.studio_id, ""), "title": s.title, "discipline": s.discipline,
                     "reference_price": s.reference_price, "credits": s.credits} for s in series],

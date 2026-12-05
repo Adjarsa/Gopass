@@ -467,6 +467,15 @@ class StudioDocument(Base):
     reviewed_by: Mapped[int | None] = mapped_column(Integer, nullable=True)
 
 
+class StudioClosure(Base):
+    """Fermeture d'un studio demandée par son gérant. Le studio reste en base pour les virements et la comptabilité."""
+    __tablename__ = "studio_closures"
+    studio_id: Mapped[int] = mapped_column(ForeignKey("studios.id"), primary_key=True)
+    closed_at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
+    sessions_cancelled: Mapped[int] = mapped_column(Integer, default=0)
+    bookings_refunded: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class AdminLog(Base):
     __tablename__ = "admin_logs"
     id: Mapped[int] = mapped_column(primary_key=True)

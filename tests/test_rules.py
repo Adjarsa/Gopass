@@ -1026,3 +1026,46 @@ def test_demo_accounts():
         assert [a["password"] for a in second] != [a["password"] for a in first]
         assert member.post("/api/auth/login", json={"email": first[0]["email"], "password": first[0]["password"]}).status_code != 200
         assert "gp-" not in admin.get("/api/admin/logs").text
+
+
+def test_studio_closes_account():
+    """Le gérant ferme son studio : séances à venir annulées et remboursées, compte effacé, montant dû conservé."""
+    from app import payouts
+    with client() as admin, client() as manager, client() as member:
+        login(admin, "admin@test.dz")
+        admin.post("/api/admin/studios", json={"name": "Studio Fermeture", "city": "Alger", "area": "Hydra", "manager_name": "Gérante Fermeture",
+                   "manager_email": "ferme@test.dz", "manager_password": "motdepasse1", "phone": "0550000077"})
+        login(manager, "ferme@test.dz")
+        body = {"title": "Yoga fermeture", "discipline": "yoga", "time": "23:50", "duration": 45, "capacity": 8, "spots": 3,
+                "reference_price": 1600, "days": [0, 1, 2, 3, 4, 5, 6]}
+        assert manager.post("/api/studio/series", json=body).status_code == 200
+        member.post("/api/auth/register", json={"name": "Membre F", "email": "membref@test.dz", "password": "motdepasse1"})
+        with core.SessionLocal() as db:
+            u = db.scalar(select(core.User).where(core.User.email == "membref@test.dz"))
+            logic.move_credits(db, u, 20, "test"); db.commit(); uid = u.id
+            sid = db.scalar(select(core.User).where(core.User.email == "ferme@test.dz")).studio_id
+            past = core.ClassSession(studio_id=sid, discipline="yoga", title="Passée", starts_at=core.now_local() - timedelta(hours=3),
+                                     duration=45, capacity=8, gopass_spots=3, reference_price=1600, credits=4)
+            db.add(past); db.flush()
+            db.add(core.Booking(user_id=uid, session_id=past.id, credits=4, code="GP-FERME1", status="attended")); db.commit()
+        upcoming = [s for s in member.get("/api/sessions").json() if s["title"] == "Yoga fermeture"]
+        assert member.post("/api/bookings", json={"session_id": upcoming[0]["id"]}).status_code == 200
+        assert member.get("/api/me").json()["credits"] == 16
+        assert manager.post("/api/studio/close", json={"password": "mauvais"}).json()["detail"] == "ePwWrong"
+        r = manager.post("/api/studio/close", json={"password": "motdepasse1"})
+        assert r.status_code == 200 and r.json()["refunded"] == 1 and r.json()["sessions"] >= 1
+        assert manager.get("/api/studio/dashboard").status_code == 401                       # déconnecté
+        assert manager.post("/api/auth/login", json={"email": "ferme@test.dz", "password": "motdepasse1"}).status_code == 401
+        assert member.get("/api/me").json()["credits"] == 20                                    # remboursé
+        assert not [s for s in member.get("/api/sessions").json() if s["studio_id"] == sid]
+        assert not [s for s in member.get("/api/studios").json() if s["id"] == sid]
+        row = [s for s in admin.get("/api/admin/overview").json()["studios"] if s["id"] == sid][0]
+        assert row["active"] is False and row["closed_at"] and "ferme@test.dz" not in str(row) and "Gérante Fermeture" not in str(row)
+        assert row["contact_name"] == "" and row["phone"] == "0550000077"
+        with core.SessionLocal() as db:
+            assert not db.scalars(select(core.Series).where(core.Series.studio_id == sid, core.Series.is_active)).all()
+            cur = [s for s in payouts.overview(db)["studios"] if s["studio_id"] == sid][0]["current"]
+            assert cur["amount"] == 1200                         # la présence passée reste due au studio
+        with client() as other:
+            login(other, "admin@test.dz")
+            assert other.post("/api/studio/close", json={"password": "motdepasse1"}).status_code == 403   # réservé aux studios
