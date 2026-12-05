@@ -1118,3 +1118,36 @@ def test_prelaunch_waitlist(monkeypatch):
         # --- ouverture
         assert admin.put("/api/admin/launch/prelaunch", json={"on": False}).json()["prelaunch"] is False
         assert visitor.post("/api/auth/register", json={"name": "X", "email": "pre@test.dz", "password": "motdepasse1"}).status_code == 200
+
+
+def test_launch_bonus():
+    """Offre de lancement : les 10 premières adresses de la liste d'attente ont 10 % de crédits en plus sur leur première formule."""
+    from datetime import datetime
+    with client() as admin, client() as visitor:
+        login(admin, "admin@test.dz")
+        assert [logic.launch_bonus_credits(c) for c in (10, 25, 45, 20)] == [1, 3, 5, 2]
+        with core.SessionLocal() as db:            # 12 inscrits, du plus ancien au plus récent ; les autres tests n'ont rien de plus ancien
+            for i in range(12):
+                db.add(core.LaunchSignup(email=f"bonus{i}@test.dz", city="Alger", created_at=datetime(2020, 1, 1, 10, i)))
+            db.commit()
+        data = admin.get("/api/admin/launch").json()
+        ranks = {x["email"]: x["bonus_rank"] for x in data["list"]}
+        assert ranks["bonus0@test.dz"] == 1 and ranks["bonus9@test.dz"] == 10 and ranks["bonus10@test.dz"] is None
+        admin.put("/api/admin/launch/prelaunch", json={"on": False})
+        plans = {p["credits"]: p for p in visitor.get("/api/plans").json()}
+        plan = plans.get(25) or list(plans.values())[0]
+        extra = logic.launch_bonus_credits(plan["credits"])
+        for i in (3, 10):
+            with client() as m:
+                assert m.post("/api/auth/register", json={"name": f"B{i}", "email": f"BONUS{i}@test.dz", "password": "motdepasse1"}).status_code == 200
+                me = m.get("/api/me").json()
+                assert ("launch_bonus" in me) == (i == 3)
+                assert admin.post("/api/admin/payments/cash", json={"email": f"bonus{i}@test.dz", "plan_id": plan["id"]}).status_code == 200
+                me = m.get("/api/me").json()
+                assert me["credits"] == plan["credits"] + (extra if i == 3 else 0) and "launch_bonus" not in me
+                admin.post("/api/admin/payments/cash", json={"email": f"bonus{i}@test.dz", "plan_id": plan["id"]})   # deuxième formule : pas de bonus
+                assert m.get("/api/me").json()["credits"] == 2 * plan["credits"] + (extra if i == 3 else 0)
+        row = [x for x in admin.get("/api/admin/launch").json()["list"] if x["email"] == "bonus3@test.dz"][0]
+        assert row["bonus_credits"] == extra and admin.get("/api/admin/launch").json()["bonus"]["used"] == 1
+        with core.SessionLocal() as db:
+            assert db.scalar(select(core.CreditEntry).where(core.CreditEntry.reason == "Offre de lancement : crédits offerts")).delta == extra

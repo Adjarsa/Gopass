@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 
 from . import logic
 from .api import LANGS, _allowed, admin_user, clean_phone, log
-from .core import AppSetting, LaunchSignup, SessionLocal, User, get_db, now_local, settings
+from .core import AppSetting, LaunchBonus, LaunchSignup, SessionLocal, User, get_db, now_local, settings
 
 router = APIRouter(prefix="/api")
 KINDS = ("member", "studio")
@@ -102,8 +102,13 @@ def _summary(db):
 @router.get("/admin/launch")
 def admin_launch(admin: User = Depends(admin_user), db: Session = Depends(get_db)):
     recent = db.scalars(select(LaunchSignup).order_by(LaunchSignup.created_at.desc()).limit(300)).all()
+    first = db.scalars(select(LaunchSignup.id).order_by(LaunchSignup.created_at, LaunchSignup.id).limit(max(0, settings.launch_bonus_slots))).all()
+    rank = {sid: i + 1 for i, sid in enumerate(first)}
+    used = {b.signup_id: b.credits for b in db.scalars(select(LaunchBonus)).all()}
     return {"prelaunch": prelaunch_on(db), "mail": settings.mail_enabled, **_summary(db),
+            "bonus": {"slots": settings.launch_bonus_slots, "rate": settings.launch_bonus_rate, "used": len(used)},
             "list": [{"id": r.id, "email": r.email, "phone": r.phone or "", "city": r.city, "kind": r.kind, "lang": r.lang,
+                      "bonus_rank": rank.get(r.id), "bonus_credits": used.get(r.id),
                       "created_at": r.created_at.isoformat(timespec="minutes"),
                       "notified_at": r.notified_at.isoformat(timespec="minutes") if r.notified_at else None} for r in recent]}
 

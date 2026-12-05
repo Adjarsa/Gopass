@@ -126,6 +126,8 @@ def out_me(db, user):
         data["favorites"] = list(db.scalars(select(Favorite.studio_id).where(Favorite.user_id == user.id)).all())
         if settings.referral_credits > 0:
             data["referral"] = {"code": logic.referral_code(db, user), "credits": settings.referral_credits}
+        if logic.launch_bonus_signup(db, user) and not db.scalar(select(Payment.id).where(Payment.user_id == user.id, Payment.status == "paid").limit(1)):
+            data["launch_bonus"] = {"rate": settings.launch_bonus_rate}
     return data
 
 

@@ -1,4 +1,5 @@
 """Règles de gestion : crédits, séances, réservations, annulations, paiements, relevés."""
+import math
 import secrets
 import smtplib
 
@@ -325,8 +326,47 @@ def apply_payment(db, payment, actor_id=None):
     user.plan_id = payment.plan_id
     user.plan_expires_at = now + timedelta(days=settings.plan_days)
     reward_referral(db, user)
+    give_launch_bonus(db, user, payment)
     db.commit()
     return True
+
+
+# ---------------------------------------------------------------- offre de lancement
+def launch_bonus_credits(plan_credits):
+    """Crédits offerts en plus d'une formule : X % arrondi au-dessus (10 → 1, 25 → 3, 45 → 5)."""
+    return math.ceil(plan_credits * settings.launch_bonus_rate - 1e-9) if settings.launch_bonus_rate > 0 else 0
+
+
+def launch_bonus_signup(db, user):
+    """La ligne de liste d'attente qui rend ce membre éligible (parmi les N premières), ou None.
+    Éligible tant qu'il n'a ni reçu le bonus ni payé de formule auparavant."""
+    from .core import LaunchBonus, LaunchSignup, Payment
+    if settings.launch_bonus_slots <= 0 or user.role != "member" or db.get(LaunchBonus, user.id):
+        return None
+    first = db.scalars(select(LaunchSignup).order_by(LaunchSignup.created_at, LaunchSignup.id).limit(settings.launch_bonus_slots)).all()
+    row = next((r for r in first if r.email == user.email.lower()), None)
+    if not row:
+        return None
+    if db.scalar(select(LaunchBonus.user_id).where(LaunchBonus.signup_id == row.id)):
+        return None
+    return row
+
+
+def give_launch_bonus(db, user, payment):
+    """Appelé au premier paiement d'une formule : ajoute le bonus si le membre fait partie des N premiers inscrits."""
+    from .core import LaunchBonus, Payment
+    row = launch_bonus_signup(db, user)
+    if not row:
+        return 0
+    earlier = db.scalar(select(Payment.id).where(Payment.user_id == user.id, Payment.status == "paid", Payment.id != payment.id).limit(1))
+    if earlier:
+        return 0
+    n = launch_bonus_credits(payment.credits)
+    if n <= 0:
+        return 0
+    move_credits(db, user, n, "Offre de lancement : crédits offerts")
+    db.add(LaunchBonus(user_id=user.id, signup_id=row.id, credits=n, payment_id=payment.id))
+    return n
 
 
 # ---------------------------------------------------------------- relevés

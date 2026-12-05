@@ -37,6 +37,9 @@ class Settings:
     smtp_user = _env("SMTP_USER")
     smtp_password = _env("SMTP_PASSWORD")
     mail_from = _env("MAIL_FROM")
+    # offre de lancement : les N premières adresses de la liste d'attente reçoivent X % de crédits en plus sur leur première formule
+    launch_bonus_slots = int(_env("LAUNCH_BONUS_SLOTS", "10"))
+    launch_bonus_rate = float(_env("LAUNCH_BONUS_RATE", "0.10"))
     referral_credits = int(_env("REFERRAL_CREDITS", "0"))  # crédits offerts au parrain et au filleul ; 0 = parrainage fermé
     # Notifications push des applications : contenu du fichier « compte de service » de Firebase (JSON), tel quel.
     firebase_service_account = _env("FIREBASE_SERVICE_ACCOUNT")
@@ -485,6 +488,16 @@ class LaunchSignup(Base):
     lang: Mapped[str] = mapped_column(String(2), default="fr")
     created_at: Mapped[datetime] = mapped_column(DateTime, default=now_local, index=True)
     notified_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class LaunchBonus(Base):
+    """Bonus de lancement déjà accordé : une seule fois par personne."""
+    __tablename__ = "launch_bonuses"
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    signup_id: Mapped[int] = mapped_column(Integer, unique=True)
+    credits: Mapped[int] = mapped_column(Integer)
+    payment_id: Mapped[int] = mapped_column(Integer)
+    at: Mapped[datetime] = mapped_column(DateTime, default=now_local)
 
 
 class StudioClosure(Base):
