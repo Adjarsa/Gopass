@@ -394,6 +394,16 @@ body.is-admin header.top,body.is-admin footer,body.is-admin .tabbar{display:none
 .prow:first-child{border-top:0}.prow.late{background:#FFF6F2}.prow>div{display:flex;flex-direction:column;gap:3px;min-width:0;overflow-wrap:anywhere}
 .p-big{font-size:20px;font-weight:600}.p-act{align-items:flex-end}.prow .link{font-size:14px}
 @media (max-width:900px){.prow{grid-template-columns:minmax(0,1fr);padding:16px 14px}.p-act{align-items:stretch}.p-act:empty{display:none}}
+.es-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;background:var(--mist);border-radius:14px;position:sticky;top:8px;z-index:5}
+.es-tabs button{min-height:44px;padding:0 6px;border:0;border-radius:10px;background:none;font:inherit;font-size:15px;color:var(--muted);cursor:pointer}
+.es-tabs button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:500}
+.es-body{display:flex;flex-direction:column;gap:18px}.es-body>h2{margin-top:14px;scroll-margin-top:76px}
+.es-todo{display:flex;flex-direction:column;gap:10px;padding:16px 18px;border-radius:16px;background:var(--accent-soft)}
+.es-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.es-steps li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid rgba(18,38,58,.12)}
+.es-steps li:first-child{border-top:0}.es-steps li.done{color:var(--muted)}.es-n{flex:none;width:28px;height:28px;border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.es-steps li.done .es-n{background:var(--teal);color:#fff}
+.es-pay{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 14px;width:100%;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:#fff;font:inherit;color:var(--ink);text-align:start;cursor:pointer}
+@media (max-width:420px){.es-tabs button{font-size:13.5px}}
 .docrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 14px;align-items:center;padding:13px 16px;border-top:1px solid var(--line)}.docrow:first-child{border-top:0}
 .docrow>div:first-child{display:flex;flex-direction:column;gap:3px;min-width:0}.docrow .row{display:flex;flex-direction:row;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px}
 .p-docs{grid-column:1/-1;gap:0 !important;border:1px solid var(--line);border-radius:12px;background:#fff}
@@ -685,6 +695,17 @@ statement: ["Relevé de la période en cours", "Current period statement", "كش
 stCycle: ["Gopass vous paie par périodes de 30 jours, comptées depuis votre date de début.", "Gopass pays you in 30-day periods, counted from your start date.", "تدفع لك Gopass على فترات من 30 يومًا، تُحسب من تاريخ بدايتك."],
 stFrom: ["Du", "From", "من"], stTo: ["au", "to", "إلى"], stDue: ["Virement prévu le", "Transfer planned on", "التحويل مقرّر في"],
 stHist: ["Périodes précédentes", "Previous periods", "الفترات السابقة"], stWait: ["En attente de virement", "Awaiting transfer", "في انتظار التحويل"], stPeriod: ["Période", "Period", "الفترة"],
+esTabToday: ["Aujourd'hui", "Today", "اليوم"], esTabClasses: ["Cours", "Classes", "الحصص"], esTabPay: ["Paiements", "Payments", "المدفوعات"], esTabStudio: ["Studio", "Studio", "الاستوديو"],
+esTodayP: ["Validez les arrivées et suivez vos séances de la semaine.", "Check members in and follow this week's sessions.", "سجّل الحضور وتابع حصص الأسبوع."],
+esClassesP: ["Vos cours réguliers, et le formulaire pour en créer un nouveau.", "Your regular classes, and the form to create a new one.", "حصصك المنتظمة، ونموذج إنشاء حصة جديدة."],
+esPayP: ["Ce que Gopass vous doit, quand vous serez payé, et sur quel compte.", "What Gopass owes you, when you'll be paid, and to which account.", "ما تدين لك به Gopass، ومتى تُدفع لك، وعلى أي حساب."],
+esStudioP: ["Votre fiche vue par les membres, vos coordonnées et vos justificatifs.", "Your page as members see it, your contact details and your documents.", "صفحتك كما يراها الأعضاء، وبيانات الاتصال والوثائق."],
+esAccount: ["Compte", "Account", "الحساب"], esPayNow: ["Période en cours :", "Current period:", "الفترة الحالية:"],
+stepsTitle: ["Pour bien démarrer", "Getting started", "للبدء"], stepLeft1: ["étape restante", "step left", "خطوة متبقية"], stepLeftN: ["étapes restantes", "steps left", "خطوات متبقية"], stepDo: ["Faire", "Do it", "ابدأ"], stepDone: ["(fait)", "(done)", "(تم)"],
+stepPhone: ["Ajoutez votre numéro de téléphone", "Add your phone number", "أضف رقم هاتفك"], stepDoc: ["Déposez votre registre de commerce", "Upload your trade register", "أودِع سجلك التجاري"],
+stepDocAgain: ["Votre registre a été refusé : déposez-le à nouveau", "Your trade register was rejected: upload it again", "رُفض سجلك التجاري: أودِعه من جديد"],
+stepBank: ["Ajoutez votre RIB pour être payé", "Add your RIB to get paid", "أضف RIB لتُدفع لك مستحقاتك"], stepCard: ["Complétez votre fiche : photo et adresse", "Complete your page: photo and address", "أكمل صفحتك: الصورة والعنوان"],
+stepClass: ["Créez votre premier cours", "Create your first class", "أنشئ حصتك الأولى"],
 docsTitle: ["Justificatifs", "Supporting documents", "الوثائق الثبوتية"],
 docsP: ["Photo ou PDF, 5 Mo maximum. Visibles uniquement par vous et par l'équipe Gopass. Vos virements démarrent une fois le registre de commerce vérifié.", "Photo or PDF, 5 MB maximum. Visible only to you and the Gopass team. Your transfers start once the trade register is verified.", "صورة أو PDF، 5 ميغابايت كحد أقصى. لا يراها سواك وفريق Gopass. تبدأ تحويلاتك بعد التحقق من السجل التجاري."],
 docRc: ["Registre de commerce, ou carte d'artisan ou d'auto-entrepreneur", "Trade register, or craftsman / self-employed card", "السجل التجاري، أو بطاقة الحرفي أو المقاول الذاتي"],
@@ -1038,6 +1059,7 @@ function sessionsCount(n) {
   if (n >= 3 && n <= 10) { return n + " حصص"; } return n + " حصة";
 }
 function shortDay(d) { try { return new Intl.DateTimeFormat(LOCALE[L()], { weekday: "short", day: "numeric" }).format(d); } catch (e) { return ymd(d); } }
+function esScroll(id) { var el = document.getElementById(id); if (el) { el.scrollIntoView({ block: "start" }); el.setAttribute("tabindex", "-1"); try { el.focus({ preventScroll: true }); } catch (e) {} } }
 function coachLine(c) { return c && c.coach ? t("coachWith") + " " + c.coach : ""; }
 function placeOf(c) { return c.studio + (c.area ? ", " + c.area : (c.city ? ", " + c.city : "")); }
 /* Une ligne du tableau d'horaires. `sub` : ce qui s'affiche sous l'heure ("day" = le jour, sinon la durée). */
@@ -1394,7 +1416,7 @@ function studioPlanning() {
       return '<button type="button" class="crow" data-act="' + (off ? "restore" : "slot") + '" data-id="' + c.id + '"><span class="timechip num"><b dir="ltr">' + timeOf(c.start) + "</b><span>" + c.duration + " " + t("min") + '</span></span><span class="cr-main"><b>' + esc(c.title) + '</b><span class="cr-sub">' + (off ? t("cancelledTag") + " · " + t("restore") : esc(discName(c.discipline)) + " · " + credits(c.credits) + (c.coach ? " · " + esc(coachLine(c)) : "")) + '</span></span><span class="cr-side">' + (off ? '<span class="tt-state off">' + t("cancelledTag") + "</span>" : '<b class="num" dir="ltr">' + n + '</b><span class="tt-state' + (c.taken ? "" : " off") + '">' + t("spBooked") + "</span>" + (c.waiting ? '<span class="tt-state mine">' + c.waiting + " " + t("spWaiting") + "</span>" : "")) + "</span></button>"; }).join("") + "</div></section>"; }).join("");
   return '<div class="wrap page narrow app"><h1>' + t("nPlanning") + '</h1><p class="small">' + esc(dash.studio.name) + " · " + t("spHint") + "</p>" +
     '<form class="cols" data-form="checkin" novalidate>' + field("ck-code", t("checkLabel"), 'name="code" dir="ltr" autocomplete="off" placeholder="GP-XXXXXX"', "") + '<button class="btn dark" type="submit">' + t("check") + '</button><button class="btn" type="button" data-act="scan">' + t("scan") + "</button></form>" + note("checkin") +
-    (days || '<div class="hollow">' + CAL_ART + "<b>" + t("spEmptyT") + '</b><p class="small">' + t("noSlot") + '</p><a class="btn accent" href="#espace-studio">' + t("addTitle") + "</a></div>") + "</div>";
+    (days || '<div class="hollow">' + CAL_ART + "<b>" + t("spEmptyT") + '</b><p class="small">' + t("noSlot") + '</p><button type="button" class="btn accent" data-act="es-go" data-id="cours:es-add">' + t("addTitle") + "</button></div>") + "</div>";
 }
 PAGES.planning = function () {
   if (D.me && D.me.role === "studio" && D.dash) { return studioPlanning(); }
@@ -1447,42 +1469,66 @@ PAGES["espace-studio"] = function () {
   var lines = (D.statement ? D.statement.lines : []).map(function (l) {
     return "<tr><td>" + esc(fmtShort(dateOf(l.date))) + " · " + timeOf(l.date) + "</td><td>" + esc(l.title) + "</td><td>" + t({ attended: "kAttended", no_show: "kNoShow", late_cancel: "kLate" }[l.kind]) + '</td><td class="num">' + money(l.amount) + "</td></tr>";
   }).join("");
-  return '<div class="wrap page"><h1>' + esc(st.name) + '</h1><p class="lead">' + t("esP") + "</p>" +
-    '<div class="stat"><div><span class="small">' + t("esClasses") + "</span><b>" + dash.stats.upcoming + '</b></div><div><span class="small">' + t("esBookings") + "</span><b>" + dash.stats.bookings + '</b></div><div><span class="small">' + t("esChecked") + "</span><b>" + dash.stats.attended + "</b></div></div>" +
-    "<h2>" + t("checkTitle") + '</h2><p class="small">' + t("checkHint") + "</p>" +
-    '<form class="cols" data-form="checkin" novalidate>' + field("ck-code", t("checkLabel"), 'name="code" dir="ltr" autocomplete="off" placeholder="GP-XXXXXX"', "") + '<button class="btn dark" type="submit">' + t("check") + '</button><button class="btn" type="button" data-act="scan">' + t("scan") + "</button></form>" + note("checkin") +
-    "<h2>" + t("planTitle") + '</h2><p class="small">' + t("planHint") + '</p><div class="planner"><div class="week">' + (week || '<p class="notice">' + t("noSlot") + "</p>") + "</div></div>" +
-    "<h2>" + t("seriesTitle") + '</h2><div class="list">' + (ser || '<p class="notice">' + t("noSeries") + "</p>") + "</div>" +
-    "<h2>" + t("addTitle") + '</h2><form class="cols" data-form="addclass" novalidate>' + field("c-title", t("cTitle"), 'name="title"') + field("c-coach", t("coachOpt"), 'name="coach" maxlength="60" autocomplete="off"') +
+  /* Quatre onglets, un sujet chacun : ce que je fais aujourd'hui, mes cours, mes paiements, mon studio.
+     Au-dessus, tant que le studio n'est pas prêt, la liste des étapes qui restent, chacune avec son bouton. */
+  var TABS = [["today", "esTabToday"], ["cours", "esTabClasses"], ["pay", "esTabPay"], ["studio", "esTabStudio"]];
+  var tab = TABS.some(function (x) { return x[0] === D.esTab; }) ? D.esTab : "today";
+  var rc = (D.docs || {}).rc;
+  var steps = [
+    { done: Boolean(D.phone), t: "stepPhone", go: "studio:es-tel" },
+    { done: Boolean(rc && rc.status !== "rejected"), t: rc && rc.status === "rejected" ? "stepDocAgain" : "stepDoc", go: "studio:es-docs", wait: Boolean(rc && rc.status === "received") },
+    { done: Boolean(D.bank), t: "stepBank", go: "pay:es-bank" },
+    { done: Boolean(st.photo && st.address), t: "stepCard", go: "studio:es-card" },
+    { done: dash.series.length > 0 || dash.sessions.length > 0, t: "stepClass", go: "cours:es-add" }
+  ];
+  var left = steps.filter(function (x) { return !x.done; }).length;
+  var todo = left ? '<section class="es-todo" aria-labelledby="es-todo-h"><div class="between" style="align-items:baseline"><h2 id="es-todo-h">' + t("stepsTitle") + '</h2><span class="small num">' + lvPlural(left, t("stepLeft1"), t("stepLeftN")) + '</span></div><ol class="es-steps">' + steps.map(function (x, i) { if (x.done) { return ""; }
+    return '<li class="' + (x.done ? "done" : "") + '"><span class="es-n" aria-hidden="true">' + (x.done ? "✓" : i + 1) + '</span><span class="grow">' + t(x.t) + (x.done && x.wait ? ' <span class="small">· ' + t("docReceived") + "</span>" : "") + (x.done ? '<span class="sr"> ' + t("stepDone") + "</span>" : "") + "</span>" +
+      (x.done ? "" : '<button type="button" class="btn small dark" data-act="es-go" data-id="' + x.go + '">' + t("stepDo") + "</button>") + "</li>"; }).join("") + "</ol></section>" : "";
+  var nav = '<div class="es-tabs" role="group" aria-label="' + esc(st.name) + '">' + TABS.map(function (x) { return '<button type="button" data-act="es-tab" data-id="' + x[0] + '" aria-pressed="' + (tab === x[0]) + '">' + t(x[1]) + "</button>"; }).join("") + "</div>";
+  var payLine = D.statement && D.statement.due_date ? '<button type="button" class="es-pay" data-act="es-tab" data-id="pay"><span>' + t("esPayNow") + ' <b class="num">' + money(D.statement.total) + '</b></span><span class="small">' + t("stDue") + " " + esc(fmtDate(dateOf(D.statement.due_date + "T12:00:00"))) + "</span></button>" : "";
+  var BODY = {
+    today: function () { return '<p class="lead">' + t("esTodayP") + "</p>" + 
+      '<div class="stat"><div><span class="small">' + t("esClasses") + "</span><b>" + dash.stats.upcoming + '</b></div><div><span class="small">' + t("esBookings") + "</span><b>" + dash.stats.bookings + '</b></div><div><span class="small">' + t("esChecked") + "</span><b>" + dash.stats.attended + "</b></div></div>" + payLine + 
+      "<h2>" + t("checkTitle") + '</h2><p class="small">' + t("checkHint") + "</p>" +
+    '<form class="cols" data-form="checkin" novalidate>' + field("ck-code", t("checkLabel"), 'name="code" dir="ltr" autocomplete="off" placeholder="GP-XXXXXX"', "") + '<button class="btn dark" type="submit">' + t("check") + '</button><button class="btn" type="button" data-act="scan">' + t("scan") + "</button></form>" + note("checkin") + 
+      "<h2>" + t("planTitle") + '</h2><p class="small">' + t("planHint") + '</p><div class="planner"><div class="week">' + (week || '<p class="notice">' + t("noSlot") + "</p>") + "</div></div>"; },
+    cours: function () { return '<p class="lead">' + t("esClassesP") + "</p>" + (dash.series.length ? 
+      "<h2>" + t("seriesTitle") + '</h2><div class="list">' + (ser || '<p class="notice">' + t("noSeries") + "</p>") + "</div>" : "") + 
+      '<h2 id="es-add">' + t("addTitle") + '</h2><form class="cols" data-form="addclass" novalidate>' + field("c-title", t("cTitle"), 'name="title"') + field("c-coach", t("coachOpt"), 'name="coach" maxlength="60" autocomplete="off"') +
     '<div class="field"><label for="c-disc">' + t("fDisc") + '</label><input id="c-disc" name="discipline" type="text" list="c-disc-list" maxlength="40" autocomplete="off" aria-describedby="c-disc-hint" placeholder="' + t("discPh") + '"><datalist id="c-disc-list">' + dOpts + "</datalist></div>" +
-    '<div class="field"><label for="c-mode">' + t("cMode") + '</label><select id="c-mode" name="mode"><option value="weekly">' + t("recurring") + '</option><option value="once">' + t("once") + "</option></select></div>" +
     '<p class="small rowhint" id="c-disc-hint">' + t("discHint") + "</p>" +
+    '<div class="field"><label for="c-mode">' + t("cMode") + '</label><select id="c-mode" name="mode"><option value="weekly">' + t("recurring") + '</option><option value="once">' + t("once") + "</option></select></div>" +
     '<fieldset class="field wide" id="c-days-box"><legend>' + t("cDays") + '</legend><div class="checks">' + checks + "</div></fieldset>" +
     '<div class="field" id="c-date-box" hidden><label for="c-date">' + t("cDate") + '</label><input id="c-date" name="date" type="date"></div>' +
     field("c-time", t("cTime"), 'name="time" type="time" value="18:00"') + field("c-dur", t("cDur"), 'name="duration" type="number" min="15" max="180" value="60"') +
     field("c-cap", t("cap"), 'name="capacity" type="number" min="1" max="60" value="12"') + field("c-spots", t("cSpots"), 'name="spots" type="number" min="1" max="60" value="4"') +
     field("c-ref", t("cRef"), 'name="reference_price" type="number" min="100" max="50000" step="50" value="800"') +
-    '<p class="notice" id="c-live" role="status" style="flex:1 1 100%"></p><p class="small" style="flex:1 1 100%">' + t("refHint") + '</p><button class="btn dark" type="submit">' + t("add") + "</button></form>" + note("addclass") +
-    "<h2>" + t("statement") + '</h2><p class="small">' + t("stCycle") + (D.statement && D.statement.from ? " " + t("stFrom") + " " + esc(fmtDate(dateOf(D.statement.from + "T12:00:00"))) + " " + t("stTo") + " " + esc(fmtDate(dateOf(D.statement.to + "T12:00:00"))) + ". " + t("stDue") + " " + esc(fmtDate(dateOf(D.statement.due_date + "T12:00:00"))) + "." : "") + "</p>" +
+    '<p class="notice" id="c-live" role="status" style="flex:1 1 100%"></p><p class="small" style="flex:1 1 100%">' + t("refHint") + '</p><button class="btn dark" type="submit">' + t("add") + "</button></form>" + note("addclass"); },
+    pay: function () { return '<p class="lead">' + t("esPayP") + "</p>" + 
+      "<h2>" + t("statement") + '</h2><p class="small">' + t("stCycle") + (D.statement && D.statement.from ? " " + t("stFrom") + " " + esc(fmtDate(dateOf(D.statement.from + "T12:00:00"))) + " " + t("stTo") + " " + esc(fmtDate(dateOf(D.statement.to + "T12:00:00"))) + ". " + t("stDue") + " " + esc(fmtDate(dateOf(D.statement.due_date + "T12:00:00"))) + "." : "") + "</p>" +
     (lines ? '<div class="tablebox"><table><thead><tr><th>' + t("cDate") + "</th><th>" + t("cTitle") + "</th><th></th><th>" + t("stTotal") + "</th></tr></thead><tbody>" + lines + '</tbody><tfoot><tr><td colspan="3">' + t("stTotal") + '</td><td class="num">' + money(D.statement.total) + "</td></tr></tfoot></table></div>" : '<p class="notice">' + t("noLines") + "</p>") +
     (D.statement && D.statement.history && D.statement.history.length ? "<h3>" + t("stHist") + '</h3><div class="plist">' + D.statement.history.map(function (h) {
-      return '<div class="hrow"><span class="num">' + esc(fmtShort(dateOf(h.from + "T12:00:00"))) + " – " + esc(fmtShort(dateOf(h.to + "T12:00:00"))) + '</span><b class="num">' + money(h.amount) + '</b><span class="h-state ' + (h.paid_at ? "ok" : "small") + '">' + (h.paid_at ? t("stPaid") + " " + esc(fmtDate(dateOf(h.paid_at))) : t("stWait")) + "</span></div>"; }).join("") + "</div>" : "") +
-    "<h2>" + t("docsTitle") + '</h2><p class="small">' + t("docsP") + "</p>" + (D.docs && D.docs.rc ? "" : '<p class="warnbox">' + t("docNeed") + "</p>") +
-    '<div class="plist">' + docRows(D.docs, "/api/studio/documents", function (k) { return k; }) + "</div>" + note("docs") +
-    "<h2>" + t("telTitle") + '</h2><p class="small">' + t("telP") + "</p>" + (D.phone ? "" : '<p class="warnbox">' + t("telMissing") + "</p>") +
-    '<form class="cols" data-form="phone" novalidate>' + field("tl-phone", t("telLabel"), 'name="phone" type="tel" dir="ltr" maxlength="24" autocomplete="tel" value="' + esc(D.phone || "") + '"') + '<button class="btn dark" type="submit">' + t("save") + "</button></form>" + note("phone") +
-    "<h2>" + t("bankTitle") + '</h2><p class="small">' + t("bankP") + "</p>" + (D.bank ? "" : '<p class="warnbox">' + t("bankMissing") + "</p>") +
+      return '<div class="hrow"><span class="num">' + esc(fmtShort(dateOf(h.from + "T12:00:00"))) + " – " + esc(fmtShort(dateOf(h.to + "T12:00:00"))) + '</span><b class="num">' + money(h.amount) + '</b><span class="h-state ' + (h.paid_at ? "ok" : "small") + '">' + (h.paid_at ? t("stPaid") + " " + esc(fmtDate(dateOf(h.paid_at))) : t("stWait")) + "</span></div>"; }).join("") + "</div>" : "") + 
+      '<h2 id="es-bank">' + t("bankTitle") + '</h2><p class="small">' + t("bankP") + "</p>" + (D.bank ? "" : '<p class="warnbox">' + t("bankMissing") + "</p>") +
     '<form class="cols" data-form="bank" novalidate>' + field("bk-holder", t("bankHolder"), 'name="holder" maxlength="120" autocomplete="off" value="' + esc(D.bank ? D.bank.holder : "") + '"') + field("bk-bank", t("bankName"), 'name="bank" maxlength="80" autocomplete="off" value="' + esc(D.bank ? D.bank.bank : "") + '"') +
-    field("bk-rib", t("bankRib"), 'name="rib" dir="ltr" inputmode="numeric" maxlength="32" autocomplete="off" value="' + esc(D.bank ? ribFmt(D.bank.rib) : "") + '"') + '<button class="btn dark" type="submit">' + t("save") + "</button></form>" + note("bank") +
-    "<h2>" + t("myCard") + '</h2><p class="small">' + t("cardP") + "</p>" +
+    field("bk-rib", t("bankRib"), 'name="rib" dir="ltr" inputmode="numeric" maxlength="32" autocomplete="off" value="' + esc(D.bank ? ribFmt(D.bank.rib) : "") + '"') + '<button class="btn dark" type="submit">' + t("save") + "</button></form>" + note("bank"); },
+    studio: function () { return '<p class="lead">' + t("esStudioP") + "</p>" + 
+      '<h2 id="es-card">' + t("myCard") + '</h2><p class="small">' + t("cardP") + "</p>" +
     '<div class="row" style="align-items:flex-start">' + (st.photo ? '<img class="thumb" style="width:120px;height:90px" src="' + esc(st.photo) + '" alt="">' : '<span class="thumb" style="width:120px;height:90px" aria-hidden="true">' + esc(st.name.charAt(0).toUpperCase()) + "</span>") +
     '<div style="display:flex;flex-direction:column;gap:8px"><label class="btn small" for="ph-file" style="cursor:pointer">' + t("photoBtn") + '</label><input class="sr" id="ph-file" type="file" accept="image/jpeg,image/png,image/webp" data-photo="1">' + note("photo") + "</div></div>" +
     '<form class="cols" data-form="profile" novalidate>' + field("pf-area", t("pArea"), 'name="area" value="' + esc(st.area || "") + '"') + field("pf-addr", t("pAddr"), 'name="address" value="' + esc(st.address || "") + '"') +
     '<div class="field wide"><label for="pf-desc">' + t("pDesc") + '</label><textarea id="pf-desc" name="description" rows="4" maxlength="2000">' + esc(st.desc || "") + "</textarea></div>" +
     '<div class="field wide"><span style="font-size:14px;font-weight:500">' + t("pPos") + '</span><p class="small">' + t("pPosHint") + ' <span id="posState" role="status">' + (st.lat != null ? t("pPosSet") : t("pPosNone")) + '</span></p><div id="pickmap"></div></div>' +
     '<input type="hidden" name="lat" value="' + (st.lat != null ? st.lat : "") + '"><input type="hidden" name="lng" value="' + (st.lng != null ? st.lng : "") + '">' +
-    '<button class="btn dark" type="submit">' + t("save") + "</button></form>" + note("profile") +
-    '<div class="row"><a class="btn small" href="#studio=' + st.id + '">' + t("seeClasses") + '</a><a class="btn small" href="#compte">' + t("pwTitle") + '</a><button class="btn small" data-act="logout">' + t("logout") + "</button></div></div>";
+    '<button class="btn dark" type="submit">' + t("save") + "</button></form>" + note("profile") + 
+      '<h2 id="es-tel">' + t("telTitle") + '</h2><p class="small">' + t("telP") + "</p>" + (D.phone ? "" : '<p class="warnbox">' + t("telMissing") + "</p>") +
+    '<form class="cols" data-form="phone" novalidate>' + field("tl-phone", t("telLabel"), 'name="phone" type="tel" dir="ltr" maxlength="24" autocomplete="tel" value="' + esc(D.phone || "") + '"') + '<button class="btn dark" type="submit">' + t("save") + "</button></form>" + note("phone") + 
+      '<h2 id="es-docs">' + t("docsTitle") + '</h2><p class="small">' + t("docsP") + "</p>" + (D.docs && D.docs.rc ? "" : '<p class="warnbox">' + t("docNeed") + "</p>") +
+    '<div class="plist">' + docRows(D.docs, "/api/studio/documents", function (k) { return k; }) + "</div>" + note("docs") + "<h2>" + t("esAccount") + "</h2>" + 
+      '<div class="row"><a class="btn small" href="#studio=' + st.id + '">' + t("seeClasses") + '</a><a class="btn small" href="#compte">' + t("pwTitle") + '</a><button class="btn small" data-act="logout">' + t("logout") + "</button></div>"; }
+  };
+  return '<div class="wrap page"><h1>' + esc(st.name) + "</h1>" + todo + nav + '<div class="es-body">' + BODY[tab]() + "</div></div>";
 };
 
 /* Indicateurs de l'administration : une période au choix, comparée à la période précédente de même durée. */
@@ -1833,6 +1879,7 @@ function render(isNav) {
   app.innerHTML = D.ready ? PAGES[route()]() : '<div class="wrap page"><p class="notice">' + t("loading") + "</p></div>";
   if (isNav) { window.scrollTo(0, 0); try { app.focus({ preventScroll: true }); } catch (e) {} }
   addEyes(app);
+  if (D.esGo && route() === "espace-studio" && document.querySelector(".es-tabs")) { var esId = D.esGo; D.esGo = ""; esScroll(esId); }
   if (isNav && D.askBook && D.ready) { if (route() === "seance" && String(D.pageId) === D.askBook) { askBookNow(); } else { D.askBook = ""; } }
   if (D.ready) { drawStudioMap(); drawPickMap(); drawMiniMap(); refreshPriceInfo(); }
 }
@@ -2042,6 +2089,8 @@ var ACT = {
   "plan-yes": function (id) { closeDlg(); run(async function () { var r = await api("POST", "/payments/checkout", { plan_id: Number(id) }); location.href = r.url; }); },
   "del-account": function () { confirmDlg(t("delAccount"), "<p>" + t("delQ") + "</p>", "del-yes", ""); },
   "del-yes": function () { closeDlg(); run(async function () { await api("DELETE", "/me"); D.me = null; await loadSessions(); go("accueil"); }, t("delOk")); },
+  "es-tab": function (id) { D.esTab = id; formMsg = {}; render(false); var nav = document.querySelector(".es-tabs"); if (nav) { window.scrollTo(0, Math.max(0, nav.getBoundingClientRect().top + window.scrollY - 12)); var b = nav.querySelector('[aria-pressed="true"]'); if (b) { b.focus({ preventScroll: true }); } } },
+  "es-go": function (id) { var k = String(id).split(":"); D.esTab = k[0]; formMsg = {}; if (route() !== "espace-studio") { D.esGo = k[1]; go("espace-studio"); return; } render(false); esScroll(k[1]); },
   "series-coach": function (id) {
     var x = D.dash.series.filter(function (r) { return String(r.id) === String(id); })[0]; if (!x) { return; }
     openDlg("<h2>" + t("coachTitle") + "</h2><p><b>" + esc(x.title) + '</b></p><form class="dform" data-form="series-coach" data-id="' + x.id + '" novalidate><div class="field"><label for="sc-coach">' + t("coachOpt") + '</label><input id="sc-coach" name="coach" maxlength="60" autocomplete="off" value="' + esc(x.coach || "") + '"><span class="small">' + t("coachSeriesHint") + '</span></div><p class="err" role="status"></p>' +
