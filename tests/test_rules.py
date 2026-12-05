@@ -1089,13 +1089,17 @@ def test_prelaunch_waitlist(monkeypatch):
         assert sign().status_code == 200 and sign(city="  alger ").status_code == 200          # même adresse : mise à jour
         assert sign(email="Studio.Oran@test.dz", city="Oran", kind="studio", lang="ar", phone="0770 12 34 56").status_code == 200
         assert sign(email="x@test.dz", phone="pas un numéro").json()["detail"] == "badPhone"
+        w = launch.wa_number
+        assert w("0550 12 34 56") == "+213550123456" and w("+213 550 12 34 56") == "+213550123456" and w("00213 550 12 34 56") == "+213550123456"
+        assert w("+213 (0)550 12 34 56") == "+213550123456" and w("06 12 34 56 78", "+33") == "+33612345678" and w("+33 6 12 34 56 78", "+213") == "+33612345678"
+        assert w("12") is None and w("abc") is None
         data = admin.get("/api/admin/launch").json()
         assert data["prelaunch"] is True and data["total"] == 2 and data["members"] == 1 and data["studios"] == 1 and data["to_notify"] == 2
         assert {(c["city"], c["member"], c["studio"]) for c in data["cities"]} == {("alger", 1, 0), ("Oran", 0, 1)}
         assert {x["email"] for x in data["list"]} == {"attente1@test.dz", "studio.oran@test.dz"}
         csv_ = admin.get("/api/admin/launch.csv")
-        assert csv_.status_code == 200 and "studio.oran@test.dz;0770123456;Oran;studio;ar" in csv_.text
-        assert data["with_phone"] == 1 and [x["phone"] for x in data["list"] if x["email"] == "studio.oran@test.dz"] == ["0770123456"]
+        assert csv_.status_code == 200 and "studio.oran@test.dz;+213770123456;Oran;studio;ar" in csv_.text
+        assert data["with_phone"] == 1 and [x["phone"] for x in data["list"] if x["email"] == "studio.oran@test.dz"] == ["+213770123456"]
         assert visitor.get("/api/admin/launch.csv").status_code == 401 and manager.get("/api/admin/launch").status_code == 403
         # --- annonce : refusée sans e-mail configuré ; sinon une seule fois par adresse, et seulement si l'envoi a réussi
         assert admin.post("/api/admin/launch/announce").json()["detail"] == "eMailOff"

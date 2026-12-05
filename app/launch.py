@@ -22,6 +22,26 @@ router = APIRouter(prefix="/api")
 KINDS = ("member", "studio")
 
 
+def wa_number(text, code="+213"):
+    """Numéro WhatsApp au format international (+213550123456), ou None.
+
+    Accepte l'indicatif écrit (+213…, 00213…, +213 (0)550…) ; sans indicatif, le numéro local
+    (0550…) prend celui choisi dans la liste, l'Algérie par défaut."""
+    raw = str(text or "").replace("(0)", " ").strip()
+    if raw.startswith("00"):
+        raw = "+" + raw[2:]
+    phone = clean_phone(raw)
+    if not phone:
+        return None
+    if not phone.startswith("+"):
+        code = "+" + "".join(ch for ch in str(code) if ch.isdigit())
+        if len(code) < 2:
+            return None
+        phone = code + phone.lstrip("0")
+    digits = len(phone) - 1
+    return phone if 8 <= digits <= 15 else None
+
+
 def prelaunch_on(db):
     row = db.get(AppSetting, "prelaunch")
     return bool(row and row.value == "1")
@@ -31,7 +51,8 @@ class SignupIn(BaseModel):
     email: EmailStr
     city: str = Field(min_length=2, max_length=60)
     kind: str = "member"
-    phone: str = Field(default="", max_length=24)       # WhatsApp, facultatif
+    phone: str = Field(default="", max_length=30)       # WhatsApp, facultatif
+    code: str = Field(default="+213", max_length=5)     # indicatif choisi, si le numéro n'en a pas
     lang: str = "fr"
     consent: bool
 
@@ -47,7 +68,7 @@ def signup(data: SignupIn, request: Request, db: Session = Depends(get_db)):
     email, city = data.email.lower(), " ".join(data.city.split())[:60]
     phone = None
     if data.phone.strip():
-        phone = clean_phone(data.phone)
+        phone = wa_number(data.phone, data.code)
         if not phone:
             raise HTTPException(422, "badPhone")
     row = db.scalar(select(LaunchSignup).where(LaunchSignup.email == email))
